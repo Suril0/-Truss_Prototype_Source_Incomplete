@@ -745,3 +745,45 @@ body[data-screen="home"] .view { padding-right: 12px; padding-left: 12px; }
 .circle-directory-image > span { position: relative; z-index: 1; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: var(--orange); background: white; font-size: 16px; }
 .circle-directory-title { margin: 7px 6px 2px; overflow: hidden; font-size: 9px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .circle-directory-meta { margin: 0 6px 7px; overflow: hidden; color: var(--muted); font-size: 7px; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 599px) {
+  .header-actions { gap: 10px; }
+  .icon-btn, .avatar-button { width: 44px; height: 44px; }
+  .home-filter, .result-tabs button, .recent-chip { min-height: 40px; font-size: 12px; }
+  .feed-author { min-height: 60px; }
+  .feed-avatar { width: 40px; height: 40px; font-size: 13px; }
+  .feed-author-copy strong { font-size: 14px; }
+  .feed-author-copy small { font-size: 11px; }
+  .feed-cover-caption strong { font-size: 15px; }
+  .feed-cover-caption small { font-size: 11px; }
+  .feed-category, .feed-tag, .feed-tags span { font-size: 10px; }
+  .feed-copy { font-size: 13px; line-height: 1.5; }
+  .feed-actions { min-height: 48px; gap: 6px; }
+  .feed-actions button { min-height: 44px; font-size: 12px; }
+  .feed-actions button span { font-size: 11px; }
+  .feed-actions .entry-button, .feed-actions .save-spot { min-height: 40px; font-size: 11px; }
+  .feed-star { width: 40px; height: 40px; font-size: 18px; }
+  .crew-heading { min-height: 48px; }
+  .crew-heading strong { font-size: 12px; }
+  .crew-heading small { font-size: 10px; }
+  .home-cta { min-height: 76px; }
+  .home-cta strong { font-size: 13px; }
+  .home-cta small { font-size: 11px; }
+  .home-cta b { min-height: 40px; display: grid; place-items: center; font-size: 11px; }
+  .navbar { min-height: 80px; }
+  .navitem { min-width: 48px; min-height: 52px; place-content: center; }
+  .navitem small { font-size: 11px; }
+  .section-heading p, .artist-info p { font-size: 12px; }
+  .artist-stats { font-size: 11px; }
+  .follow-btn, .feed-follow { min-height: 40px; font-size: 12px; }
+  .search-box input, .people-search input { font-size: 16px; }
+  .search-results-heading small, .sort-button, .subsection-heading button { font-size: 12px; }
+  .sort-button, .subsection-heading button { min-height: 40px; }
+  .hidden-spot strong { font-size: 13px; }
+  .hidden-spot small { font-size: 11px; }
+  .crew-profile-post-heading strong { font-size: 14px; }
+  .crew-profile-post-heading small { font-size: 11px; }
+  .crew-profile-post > p { font-size: 13px; }
+  .circle-directory-title { font-size: 11px; }
+  .circle-directory-meta { font-size: 10px; }
+}
