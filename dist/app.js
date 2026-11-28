@@ -1,5 +1,455 @@
 'use strict';
 
+/* ============================================================
+   TRUSS AUTH SYSTEM — mock authentication + motion
+   feature/app-motion-interactions
+   ============================================================ */
+
+// ── Auth state ──────────────────────────────────────────────
+const authKey = 'truss-auth-v1';
+let authState = (() => {
+  try { return JSON.parse(localStorage.getItem(authKey) || 'null') || { signedIn: false, user: null }; }
+  catch { return { signedIn: false, user: null }; }
+})();
+
+function saveAuth() {
+  try { localStorage.setItem(authKey, JSON.stringify(authState)); } catch {}
+}
+
+// ── Auth screen router ──────────────────────────────────────
+let authScreen = 'welcome'; // welcome | login | signup | forgot | success
+let authTransitionDir = 'forward'; // forward | back
+
+// ── Splash ──────────────────────────────────────────────────
+function initSplash() {
+  const splash = document.getElementById('splash');
+  if (!splash) return;
+  const duration = authState.signedIn ? 900 : 1200;
+  setTimeout(() => {
+    splash.classList.add('splash-out');
+    setTimeout(() => {
+      splash.remove();
+      if (!authState.signedIn) renderAuth('welcome');
+      else { renderApp(); }
+    }, 380);
+  }, duration);
+}
+
+// ── Auth rendering ──────────────────────────────────────────
+function renderAuth(screen, dir = 'forward') {
+  authScreen = screen;
+  authTransitionDir = dir;
+  const appEl = document.getElementById('app');
+  appEl.innerHTML = '';
+
+  const screens = {
+    welcome: authWelcomeScreen,
+    login: authLoginScreen,
+    signup: authSignupScreen,
+    forgot: authForgotScreen,
+    success: authSuccessScreen
+  };
+  const html = (screens[screen] || authWelcomeScreen)();
+  appEl.innerHTML = html;
+  document.body.dataset.authScreen = screen;
+  delete document.body.dataset.screen;
+
+  // Animate in
+  if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    const view = appEl.firstElementChild;
+    if (view) {
+      const cls = dir === 'back' ? 'slide-right-enter' : (screen === 'welcome' ? 'page-enter' : 'slide-left-enter');
+      view.classList.add(cls);
+      requestAnimationFrame(() => requestAnimationFrame(() => view.classList.remove(cls)));
+    }
+  }
+
+  renderDevPanel();
+  bindAuthEvents();
+}
+
+function renderApp() {
+  document.body.removeAttribute('data-auth-screen');
+  renderDevPanel();
+  render();
+}
+
+// ── Mock auth helpers ───────────────────────────────────────
+const mockUsers = [{ email: 'demo@truss.app', password: 'truss123', name: 'Demo User', role: 'Designer', city: 'Delhi' }];
+
+function validateEmail(val) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val.trim()); }
+function validatePassword(val) { return val.length >= 6; }
+function validateName(val) { return val.trim().length >= 2; }
+
+function mockLogin(email, password) {
+  return new Promise(resolve => {
+    setTimeout(() => {
+      const found = mockUsers.find(u => u.email.toLowerCase() === email.trim().toLowerCase());
+      if (!found) return resolve({ ok: false, error: 'No account found with that email.' });
+      if (found.password !== password) return resolve({ ok: false, error: 'Incorrect password. Try again.' });
+      resolve({ ok: true, user: found });
+    }, 1100);
+  });
+}
+
+function mockSignup(email, name, password) {
+  return new Promise(resolve => {
+    setTimeout(() => {
+      if (mockUsers.some(u => u.email.toLowerCase() === email.trim().toLowerCase())) {
+        return resolve({ ok: false, error: 'An account with this email already exists.' });
+      }
+      const user = { email: email.trim(), password, name: name.trim(), role: 'Designer', city: '' };
+      mockUsers.push(user);
+      resolve({ ok: true, user });
+    }, 1200);
+  });
+}
+
+function mockForgot(email) {
+  return new Promise(resolve => setTimeout(() => resolve({ ok: true }), 900));
+}
+
+// ── Auth screen HTML generators ─────────────────────────────
+function authWelcomeScreen() {
+  return `<div class="auth-screen welcome-screen">
+    <div class="welcome-hero">
+      <img class="welcome-hero-bg" src="assets/home-feature.png" alt="">
+      <div class="welcome-hero-overlay"></div>
+      <img class="welcome-hero-logo" src="assets/truss-logo.png" alt="Truss">
+      <div class="welcome-hero-copy">
+        <h1>Find your people and places.</h1>
+        <p>Connect with creators, discover events, and explore the city with your crew.</p>
+      </div>
+    </div>
+    <div class="welcome-actions">
+      <button class="primary-button welcome-actions" data-auth-action="go-signup" style="min-height:52px;border-radius:14px;font-size:15px;font-weight:700;">Create account</button>
+      <button class="secondary-button" data-auth-action="go-login" style="min-height:52px;border-radius:14px;font-size:15px;font-weight:600;border:1.5px solid #ebe6df;background:transparent;color:#171615;">Sign in</button>
+      <button data-auth-action="guest" style="padding:4px 0;border:0;background:transparent;color:#77716c;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;">Continue as guest</button>
+      <p class="welcome-legal">By continuing you agree to Truss's Terms of Service and Privacy Policy. This prototype collects no personal data.</p>
+    </div>
+  </div>`;
+}
+
+function authLoginScreen() {
+  return `<div class="auth-form-screen">
+    <div class="auth-form-header">
+      <button class="auth-back-btn" data-auth-action="back" aria-label="Back">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        Back
+      </button>
+    </div>
+    <div class="auth-form-body">
+      <img class="auth-form-logo" src="assets/truss-logo.png" alt="Truss">
+      <h1 class="auth-form-title">Welcome back.</h1>
+      <p class="auth-form-subtitle">Sign in to access your spots, crew, and events.</p>
+      <form id="auth-login-form" novalidate>
+        <div class="auth-field">
+          <label for="auth-email">Email</label>
+          <input id="auth-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" inputmode="email">
+          <span class="auth-field-error" id="auth-email-error"></span>
+        </div>
+        <div class="auth-field auth-pw-wrap">
+          <label for="auth-password">Password</label>
+          <input id="auth-password" name="password" type="password" autocomplete="current-password" placeholder="Your password">
+          <button type="button" class="auth-pw-toggle" data-auth-action="toggle-pw" data-target="auth-password" aria-label="Show password">
+            <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+          <span class="auth-field-error" id="auth-password-error"></span>
+        </div>
+        <div class="auth-forgot"><button type="button" data-auth-action="go-forgot">Forgot password?</button></div>
+        <button class="auth-submit" type="submit" id="auth-login-btn">
+          <span class="btn-label">Sign in</span>
+          <span class="btn-spinner"></span>
+        </button>
+      </form>
+      <div class="auth-link-row">Don't have an account? <button data-auth-action="go-signup">Create one</button></div>
+      <div class="auth-notice">Demo credentials — email: <strong>demo@truss.app</strong> · password: <strong>truss123</strong>. No real data is collected.</div>
+    </div>
+  </div>`;
+}
+
+function authSignupScreen() {
+  return `<div class="auth-form-screen">
+    <div class="auth-form-header">
+      <button class="auth-back-btn" data-auth-action="back" aria-label="Back">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        Back
+      </button>
+    </div>
+    <div class="auth-form-body">
+      <img class="auth-form-logo" src="assets/truss-logo.png" alt="Truss">
+      <h1 class="auth-form-title">Create your account.</h1>
+      <p class="auth-form-subtitle">Join the Truss community. It only takes a moment.</p>
+      <form id="auth-signup-form" novalidate>
+        <div class="auth-field">
+          <label for="signup-name">Full name</label>
+          <input id="signup-name" name="name" type="text" autocomplete="name" placeholder="Your name">
+          <span class="auth-field-error" id="signup-name-error"></span>
+        </div>
+        <div class="auth-field">
+          <label for="signup-email">Email</label>
+          <input id="signup-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" inputmode="email">
+          <span class="auth-field-error" id="signup-email-error"></span>
+        </div>
+        <div class="auth-field auth-pw-wrap">
+          <label for="signup-password">Password <span style="font-weight:400;color:#9e9790">(min 6 characters)</span></label>
+          <input id="signup-password" name="password" type="password" autocomplete="new-password" placeholder="Choose a password">
+          <button type="button" class="auth-pw-toggle" data-auth-action="toggle-pw" data-target="signup-password" aria-label="Show password">
+            <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+          <span class="auth-field-error" id="signup-password-error"></span>
+        </div>
+        <button class="auth-submit" type="submit" id="auth-signup-btn">
+          <span class="btn-label">Create account</span>
+          <span class="btn-spinner"></span>
+        </button>
+      </form>
+      <div class="auth-link-row">Already have an account? <button data-auth-action="go-login">Sign in</button></div>
+      <div class="auth-notice">This is a prototype. No real account is created. Email and password are stored only in this browser.</div>
+    </div>
+  </div>`;
+}
+
+function authForgotScreen() {
+  return `<div class="auth-form-screen">
+    <div class="auth-form-header">
+      <button class="auth-back-btn" data-auth-action="back" aria-label="Back">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        Back
+      </button>
+    </div>
+    <div class="auth-form-body">
+      <img class="auth-form-logo" src="assets/truss-logo.png" alt="Truss">
+      <h1 class="auth-form-title">Reset password.</h1>
+      <p class="auth-form-subtitle">Enter your email and we'll send reset instructions.</p>
+      <form id="auth-forgot-form" novalidate>
+        <div class="auth-field">
+          <label for="forgot-email">Email</label>
+          <input id="forgot-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" inputmode="email">
+          <span class="auth-field-error" id="forgot-email-error"></span>
+        </div>
+        <button class="auth-submit" type="submit" id="auth-forgot-btn">
+          <span class="btn-label">Send reset link</span>
+          <span class="btn-spinner"></span>
+        </button>
+      </form>
+      <div class="auth-link-row">Remembered it? <button data-auth-action="go-login">Back to sign in</button></div>
+      <div class="auth-notice">Demo prototype. No email is sent. This simulates the forgot-password flow only.</div>
+    </div>
+  </div>`;
+}
+
+function authSuccessScreen() {
+  return `<div class="auth-success-screen">
+    <div class="auth-success-icon">✓</div>
+    <h1>You're in!</h1>
+    <p>Welcome to Truss. Your community is waiting.</p>
+    <button class="auth-submit" data-auth-action="enter-app" style="max-width:280px;">
+      <span class="btn-label">Go to Truss</span>
+    </button>
+  </div>`;
+}
+
+// ── Inline validation helpers ────────────────────────────────
+function showFieldError(inputEl, errorEl, msg) {
+  inputEl.classList.add('error');
+  errorEl.textContent = msg;
+  errorEl.classList.add('show');
+}
+function clearFieldError(inputEl, errorEl) {
+  inputEl.classList.remove('error');
+  errorEl.classList.remove('show');
+}
+
+// ── Auth event binding ───────────────────────────────────────
+function bindAuthEvents() {
+  const appEl = document.getElementById('app');
+  if (!appEl) return;
+
+  // Live validation on blur
+  appEl.addEventListener('blur', e => {
+    const inp = e.target;
+    if (inp.type === 'email') {
+      const err = document.getElementById(inp.id + '-error') || inp.parentElement.querySelector('.auth-field-error');
+      if (err && inp.value && !validateEmail(inp.value)) showFieldError(inp, err, 'Enter a valid email address.');
+      else if (err) clearFieldError(inp, err);
+    }
+    if (inp.id === 'signup-password' && inp.value && !validatePassword(inp.value)) {
+      const err = document.getElementById('signup-password-error');
+      if (err) showFieldError(inp, err, 'Password must be at least 6 characters.');
+    }
+  }, true);
+
+  // Clear errors on input
+  appEl.addEventListener('input', e => {
+    const inp = e.target;
+    if (inp.classList.contains('error')) {
+      const err = inp.parentElement.querySelector('.auth-field-error');
+      if (err) clearFieldError(inp, err);
+    }
+  });
+
+  // Click delegation
+  appEl.addEventListener('click', async e => {
+    const btn = e.target.closest('[data-auth-action]');
+    if (!btn) return;
+    const action = btn.dataset.authAction;
+
+    if (action === 'go-signup') { renderAuth('signup', 'forward'); return; }
+    if (action === 'go-login')  { renderAuth('login',  authScreen === 'signup' ? 'back' : 'forward'); return; }
+    if (action === 'go-forgot') { renderAuth('forgot', 'forward'); return; }
+    if (action === 'back') {
+      const prev = { signup: 'welcome', login: 'welcome', forgot: 'login', success: 'login' };
+      renderAuth(prev[authScreen] || 'welcome', 'back'); return;
+    }
+    if (action === 'guest') {
+      authState = { signedIn: false, user: null };
+      saveAuth();
+      renderApp(); return;
+    }
+    if (action === 'enter-app') { renderApp(); return; }
+    if (action === 'toggle-pw') {
+      const target = document.getElementById(btn.dataset.target);
+      if (target) target.type = target.type === 'password' ? 'text' : 'password';
+      return;
+    }
+  });
+
+  // Form submissions
+  appEl.addEventListener('submit', async e => {
+    e.preventDefault();
+    const form = e.target;
+
+    if (form.id === 'auth-login-form') {
+      const emailEl = document.getElementById('auth-email');
+      const pwEl    = document.getElementById('auth-password');
+      const emailErr = document.getElementById('auth-email-error');
+      const pwErr    = document.getElementById('auth-password-error');
+      let valid = true;
+      if (!validateEmail(emailEl.value)) { showFieldError(emailEl, emailErr, 'Enter a valid email address.'); valid = false; }
+      if (!pwEl.value) { showFieldError(pwEl, pwErr, 'Enter your password.'); valid = false; }
+      if (!valid) return;
+
+      const btn = document.getElementById('auth-login-btn');
+      btn.classList.add('loading'); btn.disabled = true;
+      const result = await mockLogin(emailEl.value, pwEl.value);
+      btn.classList.remove('loading'); btn.disabled = false;
+
+      if (!result.ok) { showFieldError(pwEl, pwErr, result.error); return; }
+      authState = { signedIn: true, user: result.user };
+      saveAuth();
+      // Update seed profile name from auth user
+      state.profile.name = result.user.name || state.profile.name;
+      save();
+      renderAuth('success', 'forward');
+      return;
+    }
+
+    if (form.id === 'auth-signup-form') {
+      const nameEl  = document.getElementById('signup-name');
+      const emailEl = document.getElementById('signup-email');
+      const pwEl    = document.getElementById('signup-password');
+      const nameErr  = document.getElementById('signup-name-error');
+      const emailErr = document.getElementById('signup-email-error');
+      const pwErr    = document.getElementById('signup-password-error');
+      let valid = true;
+      if (!validateName(nameEl.value))    { showFieldError(nameEl, nameErr, 'Enter your full name.'); valid = false; }
+      if (!validateEmail(emailEl.value))  { showFieldError(emailEl, emailErr, 'Enter a valid email address.'); valid = false; }
+      if (!validatePassword(pwEl.value))  { showFieldError(pwEl, pwErr, 'Password must be at least 6 characters.'); valid = false; }
+      if (!valid) return;
+
+      const btn = document.getElementById('auth-signup-btn');
+      btn.classList.add('loading'); btn.disabled = true;
+      const result = await mockSignup(emailEl.value, nameEl.value, pwEl.value);
+      btn.classList.remove('loading'); btn.disabled = false;
+
+      if (!result.ok) { showFieldError(emailEl, emailErr, result.error); return; }
+      authState = { signedIn: true, user: result.user };
+      saveAuth();
+      state.profile.name = result.user.name || state.profile.name;
+      save();
+      renderAuth('success', 'forward');
+      return;
+    }
+
+    if (form.id === 'auth-forgot-form') {
+      const emailEl  = document.getElementById('forgot-email');
+      const emailErr = document.getElementById('forgot-email-error');
+      if (!validateEmail(emailEl.value)) { showFieldError(emailEl, emailErr, 'Enter a valid email address.'); return; }
+      const btn = document.getElementById('auth-forgot-btn');
+      btn.classList.add('loading'); btn.disabled = true;
+      await mockForgot(emailEl.value);
+      btn.classList.remove('loading'); btn.disabled = false;
+      toast('Reset link sent! (demo — no email delivered)');
+      renderAuth('login', 'back');
+    }
+  });
+}
+
+// ── Dev preview panel ────────────────────────────────────────
+const DEV_SCREENS = [
+  { id: 'splash-preview',  label: 'Splash screen',       tag: 'auth' },
+  { id: 'welcome',         label: 'Welcome screen',       tag: 'auth' },
+  { id: 'login',           label: 'Login screen',         tag: 'auth' },
+  { id: 'signup',          label: 'Signup screen',        tag: 'auth' },
+  { id: 'forgot',          label: 'Forgot password',      tag: 'auth' },
+  { id: 'success',         label: 'Auth success',         tag: 'auth' },
+  { id: 'home',            label: 'Home feed',            tag: 'app'  },
+  { id: 'profile',         label: 'Profile',              tag: 'app'  },
+  { id: 'crews',           label: 'People & Crew',        tag: 'app'  },
+];
+
+function renderDevPanel() {
+  const panel = document.getElementById('dev-panel');
+  if (!panel) return;
+  const currentAuthScreen = document.body.dataset.authScreen || '';
+  const currentAppPage = page || '';
+  panel.innerHTML = `
+    <div class="dev-drawer" id="dev-drawer">
+      <div class="dev-drawer-title">🛠 Dev Preview</div>
+      ${DEV_SCREENS.map(s => {
+        const isActive = s.id === currentAuthScreen || s.id === currentAppPage;
+        return `<button class="dev-screen-btn${isActive ? ' active' : ''}" data-dev-screen="${s.id}">${s.label}<span class="dev-tag">${s.tag}</span></button>`;
+      }).join('')}
+      <button class="dev-reset-btn" id="dev-reset-auth">Reset auth session</button>
+    </div>
+    <button class="dev-toggle" id="dev-toggle" aria-label="Dev tools" title="Dev tools">🛠</button>`;
+
+  document.getElementById('dev-toggle').addEventListener('click', () => {
+    document.getElementById('dev-drawer').classList.toggle('open');
+  });
+  document.getElementById('dev-reset-auth').addEventListener('click', () => {
+    authState = { signedIn: false, user: null };
+    saveAuth();
+    document.getElementById('dev-drawer').classList.remove('open');
+    renderAuth('welcome');
+    toast('Auth session reset');
+  });
+  panel.querySelectorAll('[data-dev-screen]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.devScreen;
+      document.getElementById('dev-drawer').classList.remove('open');
+      if (target === 'splash-preview') {
+        // Re-render splash temporarily
+        const splash = document.createElement('div');
+        splash.id = 'splash';
+        splash.innerHTML = '<img class="splash-logo" src="assets/truss-logo.png" alt="Truss"><span class="splash-tagline">Find your people and places.</span>';
+        document.body.appendChild(splash);
+        setTimeout(() => { splash.classList.add('splash-out'); setTimeout(() => splash.remove(), 380); }, 1800);
+      } else if (['welcome','login','signup','forgot','success'].includes(target)) {
+        renderAuth(target);
+      } else {
+        page = target;
+        renderApp();
+      }
+    });
+  });
+}
+
+// ── Logout action ────────────────────────────────────────────
+// Hooked into the existing settings reset action block below
+
+
 const app = document.getElementById('app');
 const storageKey = 'truss-wireframes-v2';
 const seed = {
@@ -685,9 +1135,9 @@ function filterSheet() {
 }
 
 function loginPage() {
-  return `${backButton('Welcome')}<div class="auth-panel"><img src="assets/truss-logo.png" alt="Truss"><h1>Find your people and places.</h1><p>Sign-in and account creation are not connected in this local prototype.</p>
-    <button class="primary-button wide" data-action="auth-preview">Preview sign in</button><button class="secondary-button wide" data-page="home">Continue as guest</button>
-    <small>No email or password is collected or stored.</small></div>`;
+  // Redirect to full auth flow instead of stub
+  setTimeout(() => renderAuth('login'), 0);
+  return `<div style="display:flex;align-items:center;justify-content:center;min-height:60vh;color:var(--muted)">Loading…</div>`;
 }
 
 function notificationsPage() {
@@ -699,7 +1149,9 @@ function notificationsPage() {
 function settingsPage() {
   const toggle = (id, label, detail) => `<button class="settings-toggle" data-action="toggle-setting" data-id="${id}" aria-pressed="${state.settings[id]}"><span><strong>${label}</strong><small>${detail}</small></span><i class="${state.settings[id] ? 'on' : ''}"></i></button>`;
   return `${backButton('Profile')}<div class="page-heading"><h1>Settings</h1><p>Preferences for this browser preview.</p></div>
-    <div class="settings-section"><h2>Account</h2><div class="settings-list"><button data-page="login">Sign in / create account <span>›</span></button><button data-page="edit-profile">Edit profile <span>›</span></button><button data-action="share">Share profile preview <span>›</span></button></div></div>
+    <div class="settings-section"><h2>Account</h2><div class="settings-list">${authState.signedIn
+      ? `<button data-action="sign-out">Sign out <span>›</span></button>`
+      : `<button data-page="login">Sign in / create account <span>›</span></button>`}<button data-page="edit-profile">Edit profile <span>›</span></button><button data-action="share">Share profile preview <span>›</span></button></div></div>
     <div class="settings-section"><h2>Preferences</h2><div class="settings-list">${toggle('notifications', 'Notifications', 'Show sample updates in this browser')}${toggle('publicProfile', 'Public profile preview', 'Controls only this local demo')}${toggle('location', 'Use location', 'No device location is collected')}</div></div>
     <div class="settings-section"><h2>Data</h2><div class="settings-list"><button data-action="reset">Reset demo data <span>›</span></button></div></div>
     <div class="notice">No real account, cloud sync, payment, or location service is connected. Your demo data stays in browser storage.</div>`;
@@ -926,6 +1378,11 @@ app.addEventListener('click', async event => {
       render();
       toast(state.circleMembers.includes(id) ? 'Join request saved in this browser.' : 'Join request removed from this browser.');
     } else if (action === 'auth-preview') toast('Sign-in is a visual preview only. Continue as guest to use the prototype.');
+    else if (action === 'sign-out') {
+      authState = { signedIn: false, user: null };
+      saveAuth();
+      renderAuth('welcome');
+      return;
     else if (action === 'share') {
       if (!state.settings.publicProfile) toast('Profile preview sharing is turned off in Settings.');
       else await shareLink('Truss profile', `Preview ${state.profile.name}'s profile`, shareUrl('profile'));
@@ -1092,6 +1549,7 @@ app.addEventListener('submit', async event => {
   }
 });
 
+// ── Boot sequence ─────────────────────────────────────────────
 const sharedRoute = new URLSearchParams(window.location.hash.slice(1));
 const routeFromHash = ['post', 'event', 'venue', 'artist', 'profile', 'circle', 'crews'].find(key => sharedRoute.has(key) || window.location.hash === `#${key}`);
 if (routeFromHash && views[routeFromHash]) {
@@ -1099,5 +1557,11 @@ if (routeFromHash && views[routeFromHash]) {
   selectedId = sharedRoute.get(routeFromHash) || '';
 }
 
-render();
-if (storageLoadError) toast(storageLoadError);
+// If arriving via a deep-link hash, skip auth
+if (routeFromHash) {
+  document.getElementById('splash').remove();
+  renderApp();
+} else {
+  initSplash();
+}
+if (storageLoadError) setTimeout(() => toast(storageLoadError), 1600);
