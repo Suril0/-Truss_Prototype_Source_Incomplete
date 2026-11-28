@@ -355,7 +355,7 @@ function feedPost(post) {
     </div>`;
   return `<article class="feed-post" data-open="post" data-id="${esc(post.id)}" tabindex="0" role="article" aria-label="Post by ${esc(post.author)}">
     <div class="feed-author">
-      <span class="feed-avatar ${post.kind === 'event' ? 'has-image' : ''}" aria-hidden="true">${post.kind === 'event' ? '<img src="assets/profile.png" alt="">' : esc(initials(post.author))}</span>
+      <span class="feed-avatar ${post.kind === 'event' ? 'has-image' : ''}" aria-hidden="true">${post.kind === 'event' ? `<img src="${esc(state.profile.avatar || 'assets/profile.png')}" alt="">` : esc(initials(post.author))}</span>
       <div class="feed-author-copy"><strong>${esc(post.author)} <i>✿</i></strong><small>${esc(post.handle)} · ${esc(post.time)}</small></div>
       ${post.kind === 'crew' ? `<button class="feed-follow ${following ? 'following' : ''}" data-action="feed-follow" data-id="${esc(post.id)}">${following ? 'Following' : 'Follow'}</button>` : '<button class="feed-more" data-action="feed-more" aria-label="More options">···</button>'}
     </div>
