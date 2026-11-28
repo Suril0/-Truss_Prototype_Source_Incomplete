@@ -2,7 +2,7 @@ TRUSS — LOCAL WIREFRAME PROTOTYPE
 
 PREVIEW
 
-In VS Code, open the workspace-level index.html and select Go Live. The page redirects to dist/index.html.
+In VS Code, open the workspace-level index.html and select Go Live. This loads the prototype from dist at the site root.
 
 Alternatively, open a terminal in dist and run:
   python -m http.server 4173
