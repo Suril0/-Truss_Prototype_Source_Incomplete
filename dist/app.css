@@ -747,6 +747,7 @@ body[data-screen="home"] .view { padding-right: 12px; padding-left: 12px; }
 .circle-directory-meta { margin: 0 6px 7px; overflow: hidden; color: var(--muted); font-size: 7px; text-overflow: ellipsis; white-space: nowrap; }
 
 @media (max-width: 599px) {
+  #app { max-width: none; margin: 0; border-radius: 0; box-shadow: none; }
   .header-actions { gap: 10px; }
   .icon-btn, .avatar-button { width: 44px; height: 44px; }
   .home-filter, .result-tabs button, .recent-chip { min-height: 40px; font-size: 12px; }
@@ -770,7 +771,7 @@ body[data-screen="home"] .view { padding-right: 12px; padding-left: 12px; }
   .home-cta strong { font-size: 13px; }
   .home-cta small { font-size: 11px; }
   .home-cta b { min-height: 40px; display: grid; place-items: center; font-size: 11px; }
-  .navbar { min-height: 80px; }
+  .navbar { width: 100%; min-height: 80px; }
   .navitem { min-width: 48px; min-height: 52px; place-content: center; }
   .navitem small { font-size: 11px; }
   .section-heading p, .artist-info p { font-size: 12px; }
