@@ -10,8 +10,126 @@ const seed = {
     { id: 'e3', title: 'Afterlight Live', category: 'Music', date: 'Friday, 8 PM', venue: 'The Black Box Annex, Mumbai', venueId: 'v1', price: '$18', detail: 'General admission', image: 'assets/event-1.png', lineup: ['Afterlight', 'Rhea'], spots: 'Tickets available', saved: false }
   ],
   feedPosts: [
-    { id: 'fp1', kind: 'event', audience: 'Designer', author: 'ANSH', handle: '@ANSH.INTENT', time: '18m ago', category: 'FIGCOM', title: 'DESIGNER JAMMING', location: 'Bengaluru, Karnataka · 0.8 mi away', tag: 'CONFERENCE', tags: ['#designer', '#figma', '#conference'], body: 'Had an opportunity to work with figma to organize figcom as an event speaker. Had great experience', likes: 142, comments: 28, liked: false, featured: true, eventId: 'e1' },
-    { id: 'fp2', kind: 'crew', audience: 'Manager', author: 'Rahul', handle: '@Rahul.collective', time: '2h ago', title: 'Need crew', location: 'IIT Delhi · Innovation Park Spot', images: ['assets/home-photo-1.png', 'assets/home-photo-2.png', 'assets/home-photo-3.png', 'assets/home-photo-1.png'], body: 'We are organizing a hackathon for designer and for other creative field need designer, speaker,...', likes: 89, comments: 12, liked: false, saved: false, circleId: 'c1' }
+    {
+      id: 'fp1', kind: 'event', audience: 'Designer', author: 'ANSH', handle: '@ansh.intent', time: '18m ago',
+      category: 'FIGCOM', title: 'DESIGNER JAMMING', location: 'Bengaluru, Karnataka · 0.8 mi away',
+      tag: 'CONFERENCE', tags: ['#designer', '#figma', '#conference'],
+      image: 'assets/post-design-studio.jpg',
+      images: ['assets/post-design-studio.jpg', 'assets/home-photo-1.png', 'assets/post-gallery-night.jpg'],
+      body: 'Had an opportunity to collaborate with the Bengaluru design community to organize FigCom as an event speaker and workshop lead. Over 90 product and visual designers joined for live system critiques, rapid prototyping sprints, and open portfolio reviews.',
+      projectMeta: { timeline: 'Nov 2026 · 1-day sprint', team: 'ANSH + 6 workshop mentors', deliverables: 'Live talk, Figma kit & showcase' },
+      likes: 142, comments: 28, liked: false, saved: false, featured: true, eventId: 'e1'
+    },
+    {
+      id: 'fp2', kind: 'crew', audience: 'Manager', author: 'Rahul', handle: '@rahul.collective', time: '2h ago',
+      category: 'HACKATHON', title: 'Need crew', location: 'IIT Delhi · Innovation Park Spot',
+      tag: 'CREW CALL', tags: ['#hackathon', '#manager', '#crew'],
+      image: 'assets/home-photo-1.png',
+      images: ['assets/home-photo-1.png', 'assets/home-photo-2.png', 'assets/home-photo-3.png', 'assets/post-design-studio.jpg'],
+      body: 'We are organizing a 36-hour creative hackathon at IIT Delhi Innovation Park bringing together product designers, stage managers, speakers, and visual storytellers. Looking for hands-on crew members to co-run stage ops, hospitality, and live documentation.',
+      projectMeta: { timeline: 'Dec 2026 · Weekend build', team: 'Rahul Collective · 12 crew', deliverables: 'Stage ops, mentorship & showcase night' },
+      likes: 89, comments: 12, liked: false, saved: false, circleId: 'c1'
+    },
+    {
+      id: 'fp3', kind: 'event', audience: 'Musician', author: 'Keshav', handle: '@keshav.sound', time: '3h ago',
+      category: 'LIVE SET', title: 'AFTERHOURS WAREHOUSE', location: 'The Black Box Annex, Mumbai',
+      tag: 'MUSIC', tags: ['#musician', '#live', '#synth'],
+      image: 'assets/post-sound-stage.jpg',
+      images: ['assets/post-sound-stage.jpg', 'assets/home-feature.png', 'assets/event-1.png'],
+      body: 'Dialed in a quadraphonic analog synth and percussion rig inside The Black Box Annex for an intimate late-night live session. Blending deep house textures with live modular loops and reactive beam lighting.',
+      projectMeta: { timeline: 'Friday · 9 PM – 2 AM', team: 'Keshav + Afterlight AV', deliverables: '90-min live set & spatial audio mix' },
+      likes: 196, comments: 31, liked: false, saved: false, featured: true, eventId: 'e3'
+    },
+    {
+      id: 'fp4', kind: 'crew', audience: 'Filmmaker', author: 'Maya Sen', handle: '@maya.frames', time: '4h ago',
+      category: 'SHORT FILM', title: 'Twilight Rooftop Reel', location: 'Hauz Khas Terrace, Delhi',
+      tag: 'CINEMA', tags: ['#filmmaker', '#cinema', '#bts'],
+      image: 'assets/post-film-set.jpg',
+      images: ['assets/post-film-set.jpg', 'assets/home-photo-2.png', 'assets/post-sound-stage.jpg', 'assets/post-gallery-night.jpg'],
+      body: 'Wrapped golden-hour principal photography for a 7-minute visual essay capturing Delhi’s independent rooftop music and art spaces. Shot anamorphic with a compact 5-person handheld crew.',
+      projectMeta: { timeline: 'In post-production', team: 'Maya Sen + 4-person camera unit', deliverables: '7-min short film & 35mm stills' },
+      likes: 164, comments: 19, liked: false, saved: false
+    },
+    {
+      id: 'fp5', kind: 'event', audience: 'Curator', author: 'Tara Mehta', handle: '@tara.curates', time: '5h ago',
+      category: 'EXHIBITION', title: 'TERRACOTTA & LIGHT', location: 'Ballard Estate Loft, Mumbai',
+      tag: 'CURATION', tags: ['#curator', '#exhibition', '#sculpture'],
+      image: 'assets/post-gallery-night.jpg',
+      images: ['assets/post-gallery-night.jpg', 'assets/home-photo-1.png', 'assets/venue-1.png'],
+      body: 'Curated a three-night pop-up exhibition pairing tactile terracotta sculptures with frosted glass and warm tungsten light installations by nine independent makers from Mumbai and Pune.',
+      projectMeta: { timeline: 'Open through Sunday', team: 'Tara Mehta · 9 featured artists', deliverables: 'Pop-up gallery & catalog zine' },
+      likes: 218, comments: 24, liked: false, saved: false, featured: true
+    },
+    {
+      id: 'fp6', kind: 'event', audience: 'Anchor', author: 'Aradhya', handle: '@aradhya.live', time: '6h ago',
+      category: 'STAGE NIGHT', title: 'OPEN MIC & CONVERSATIONS', location: 'Indiranagar Courtyard, Bengaluru',
+      tag: 'ANCHOR', tags: ['#anchor', '#hosting', '#community'],
+      image: 'assets/home-feature.png',
+      images: ['assets/home-feature.png', 'assets/home-photo-3.png', 'assets/post-sound-stage.jpg'],
+      body: 'Hosted an unscripted night of indie performances, rapid-fire founder stories, and live Q&A sessions with a packed courtyard crowd in Indiranagar.',
+      projectMeta: { timeline: 'Bi-weekly series · Vol. 6', team: 'Aradhya + Courtyard Collective', deliverables: 'Live hosting & community recap' },
+      likes: 112, comments: 15, liked: false, saved: false
+    },
+    {
+      id: 'fp7', kind: 'crew', audience: 'Photographer', author: 'Vikram Patel', handle: '@vikram.lens', time: '8h ago',
+      category: 'PHOTO WALK', title: 'Golden Hour Portrait Series', location: 'Lodhi Art District, Delhi',
+      tag: 'EDITORIAL', tags: ['#photographer', '#portraits', '#editorial'],
+      image: 'assets/post-film-set.jpg',
+      images: ['assets/post-film-set.jpg', 'assets/post-gallery-night.jpg', 'assets/home-photo-1.png', 'assets/post-design-studio.jpg'],
+      body: 'Documented fourteen neighborhood artists, muralists, and musicians across Lodhi Colony during twilight using natural bounce light and medium-format film stocks.',
+      projectMeta: { timeline: 'Editorial zine · Issue 03', team: 'Vikram Patel + 2 photo assistants', deliverables: '42-frame print series & digital gallery' },
+      likes: 134, comments: 17, liked: false, saved: false
+    },
+    {
+      id: 'fp8', kind: 'event', audience: 'Producer', author: 'Kabir', handle: '@kabir.stage', time: '11h ago',
+      category: 'PRODUCTION', title: 'MODULAR STAGE BUILD 04', location: 'Lower Parel Warehouse, Mumbai',
+      tag: 'PRODUCER', tags: ['#producer', '#stage', '#lighting'],
+      image: 'assets/venue-1.png',
+      images: ['assets/venue-1.png', 'assets/post-sound-stage.jpg', 'assets/home-photo-2.png'],
+      body: 'Designed and produced a full 360-degree timber-and-steel stage build with overhead warm tungsten trusses, acoustic baffling, and modular bar seating for 400 guests.',
+      projectMeta: { timeline: '48-hour load-in', team: 'Kabir Stage Works · 18 crew', deliverables: 'Spatial design, rigging & lighting plot' },
+      likes: 178, comments: 21, liked: false, saved: false, featured: true
+    },
+    {
+      id: 'fp9', kind: 'event', audience: 'Sound Artist', author: 'Ananya Roy', handle: '@ananya.audio', time: '1d ago',
+      category: 'SOUND LAB', title: 'ANALOG SYNTH SESSION', location: 'Baner Sound Studio, Pune',
+      tag: 'SOUND', tags: ['#soundartist', '#modular', '#audio'],
+      image: 'assets/event-1.png',
+      images: ['assets/event-1.png', 'assets/post-sound-stage.jpg', 'assets/home-feature.png'],
+      body: 'Recorded an all-hardware ambient and percussive soundscape built for an upcoming architectural light projection. Open patch notes and stems shared with studio attendees.',
+      projectMeta: { timeline: 'Studio residency · Week 2', team: 'Ananya Roy + acoustic engineer', deliverables: 'Spatial audio score & live stem pack' },
+      likes: 151, comments: 14, liked: false, saved: false
+    },
+    {
+      id: 'fp10', kind: 'crew', audience: 'Designer', author: 'Sofia', handle: '@sofia.type', time: '1d ago',
+      category: 'PRINT JAM', title: 'Type & Risograph Workshop', location: 'Jubilee Hills Studio, Hyderabad',
+      tag: 'DESIGN', tags: ['#designer', '#typography', '#print'],
+      image: 'assets/post-design-studio.jpg',
+      images: ['assets/post-design-studio.jpg', 'assets/post-gallery-night.jpg', 'assets/event-2.png', 'assets/home-photo-3.png'],
+      body: 'Ran a weekend risograph and kinetic poster jam exploring bilingual Devanagari-Latin display typography. Every participant printed a limited edition of 25 posters to trade.',
+      projectMeta: { timeline: 'Weekend workshop · 24 makers', team: 'Sofia Type Studio', deliverables: '120 limited risograph prints' },
+      likes: 205, comments: 29, liked: false, saved: false, eventId: 'e2'
+    },
+    {
+      id: 'fp11', kind: 'event', audience: 'Manager', author: 'Siddharth', handle: '@sid.produces', time: '2d ago',
+      category: 'POP-UP', title: 'INDEPENDENT MAKERS MARKET', location: 'Dhan Mill Compound, Delhi',
+      tag: 'COMMUNITY', tags: ['#manager', '#popup', '#makers'],
+      image: 'assets/event-2.png',
+      images: ['assets/event-2.png', 'assets/home-photo-1.png', 'assets/post-gallery-night.jpg'],
+      body: 'Coordinated 32 independent studios, vinyl selectors, and specialty coffee counters across Dhan Mill Compound for a sunlit Sunday showcase.',
+      projectMeta: { timeline: '1,200+ visitors', team: 'Studio Truss Ops', deliverables: 'Vendor curation, layout & schedule' },
+      likes: 129, comments: 11, liked: false, saved: false
+    },
+    {
+      id: 'fp12', kind: 'event', audience: 'Anchor', author: 'Yash', handle: '@yash.hosts', time: '2d ago',
+      category: 'FIRESIDE', title: 'CREATIVE FOUNDERS NIGHT', location: 'Koramangala Loft, Bengaluru',
+      tag: 'DIALOGUE', tags: ['#anchor', '#founders', '#design'],
+      image: 'assets/home-photo-2.png',
+      images: ['assets/home-photo-2.png', 'assets/post-design-studio.jpg', 'assets/venue-1.png'],
+      body: 'Moderated an intimate fireside conversation with independent studio founders, venue owners, and festival directors on building sustainable creative collectives.',
+      projectMeta: { timeline: 'Sold-out evening · 80 seats', team: 'Yash + Koramangala Loft', deliverables: 'Moderated panel & audio archive' },
+      likes: 94, comments: 9, liked: false, saved: false
+    }
   ],
   venues: [
     { id: 'v1', name: 'The Black Box Annex', area: 'Mumbai · Multi-Tier Soundspace', image: 'assets/venue-1.png', rating: '4.9', events: '1 sample event', hours: 'Hours not verified' },
@@ -40,11 +158,59 @@ const seed = {
   circleMembers: [],
   settings: { notifications: true, publicProfile: true, location: false },
   following: [],
-  version: 3
+  version: 4
 };
 
+const homeFields = [
+  'All Spots',
+  'Designer',
+  'Manager',
+  'Anchor',
+  'Musician',
+  'Photographer',
+  'Producer',
+  'Filmmaker',
+  'Curator',
+  'Sound Artist'
+];
+
+const extraFieldDirectory = [
+  { name: 'Visual Artist', detail: 'Installations, murals, and exhibition design' },
+  { name: 'Stage Tech', detail: 'Lighting plots, rigging, and AV engineering' },
+  { name: 'Community Host', detail: 'Meetups, salons, and neighborhood pop-ups' },
+  { name: 'Stylist', detail: 'Wardrobe direction for shoots and live sets' }
+];
+
 const crewPeople = [
-  { name: 'Sid', verified: true, image: 'assets/profile.png' },
+  {
+    name: 'Aarav Mehta', handle: '@aarav.mehta', role: 'Creative Director', city: 'Mumbai',
+    verified: true, featuredDiscover: true, image: 'assets/avatar-aarav.jpg',
+    bio: 'Leading brand systems, spatial visual identities, and interactive event art direction for independent cultural collectives.',
+    interests: ['Brand systems', 'Spatial design', 'Creative direction'],
+    update: 'Wrapping visual identity and signage specs for an upcoming winter design showcase in Mumbai.'
+  },
+  {
+    name: 'Pooja Sundaram', handle: '@pooja.sundaram', role: 'Sound Designer', city: 'Bengaluru',
+    verified: true, featuredDiscover: true, image: 'assets/avatar-pooja.jpg',
+    bio: 'Crafting spatial soundscapes, live synth arrangements, and acoustic setups for galleries and intimate music rooms.',
+    interests: ['Spatial audio', 'Modular synth', 'Live sound'],
+    update: 'Testing a four-channel ambient rig for an upcoming exhibition night in Indiranagar.'
+  },
+  {
+    name: 'Rohan Varma', handle: '@rohan.varma', role: 'Stage Producer', city: 'New Delhi',
+    verified: true, featuredDiscover: true, image: 'assets/avatar-rohan.jpg',
+    bio: 'Producing modular live stages, lighting plots, and end-to-end festival crew operations across North India.',
+    interests: ['Stage builds', 'Lighting design', 'Live production'],
+    update: 'Assembling lighting and rigging crew for two warehouse showcases in New Delhi next month.'
+  },
+  {
+    name: 'Elena Rostova', handle: '@elena.rostova', role: 'Exhibition Curator', city: 'Goa',
+    verified: true, featuredDiscover: true, image: 'assets/avatar-elena.jpg',
+    bio: 'Curating contemporary pop-up exhibitions, tactile sculpture installations, and coastal artist residencies.',
+    interests: ['Curation', 'Contemporary art', 'Residencies'],
+    update: 'Open call for sculptural and light-based works for our winter courtyard salon in Goa.'
+  },
+  { name: 'Sid', handle: '@sid.truss', role: 'Visual Designer', city: 'Delhi', verified: true, featuredDiscover: true, image: 'assets/profile.png' },
   { name: 'Mohit' },
   { name: 'Aradhya', verified: true },
   { name: 'Rudra' },
@@ -80,7 +246,8 @@ let state;
 let storageLoadError = '';
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
-  state = saved && (saved.version === 2 || saved.version === 3) ? saved : structuredClone(seed);
+  const isV4 = saved && saved.version === 4;
+  state = saved && (saved.version >= 2 && saved.version <= 4) ? saved : structuredClone(seed);
   state.profile = { ...seed.profile, ...(state.profile || {}) };
   const savedEvents = Array.isArray(state.events) ? state.events : [];
   state.events = seed.events.map(defaultEvent => ({
@@ -89,13 +256,20 @@ try {
   })).concat(savedEvents.filter(item => !seed.events.some(defaultEvent => defaultEvent.id === item.id)));
   state.venues = structuredClone(seed.venues);
   state.artists = structuredClone(seed.artists);
-  state.feedPosts = Array.isArray(state.feedPosts) ? state.feedPosts : structuredClone(seed.feedPosts);
-  seed.feedPosts.forEach(post => {
-    if (!state.feedPosts.some(item => item.id === post.id)) state.feedPosts.push(structuredClone(post));
-  });
+  const savedPosts = Array.isArray(state.feedPosts) ? state.feedPosts : [];
+  const customPosts = savedPosts.filter(item => !seed.feedPosts.some(seedPost => seedPost.id === item.id));
+  state.feedPosts = [
+    ...customPosts,
+    ...seed.feedPosts.map(seedPost => {
+      const existing = savedPosts.find(item => item.id === seedPost.id);
+      if (!existing) return structuredClone(seedPost);
+      return isV4
+        ? { ...structuredClone(seedPost), ...existing, handle: String(existing.handle || seedPost.handle).trim().toLowerCase() }
+        : { ...structuredClone(seedPost), liked: Boolean(existing.liked), saved: Boolean(existing.saved), likes: existing.likes ?? seedPost.likes, comments: existing.comments ?? seedPost.comments };
+    })
+  ];
   state.feedPosts.forEach(post => {
-    const defaults = seed.feedPosts.find(item => item.id === post.id);
-    if (defaults) Object.keys(defaults).forEach(key => { if (post[key] === undefined) post[key] = defaults[key]; });
+    if (post.handle) post.handle = String(post.handle).trim().toLowerCase();
   });
   state.notifications = Array.isArray(state.notifications) ? state.notifications.map((item, index) => typeof item === 'string' ? { id: `migrated-${index}`, text: item, page: 'notifications' } : item) : [];
   state.recentSearches = Array.isArray(state.recentSearches) ? state.recentSearches : structuredClone(seed.recentSearches);
@@ -104,7 +278,7 @@ try {
   state.circleMembers = Array.isArray(state.circleMembers) ? state.circleMembers : [];
   state.settings = { ...seed.settings, ...(state.settings || {}) };
   state.following = Array.isArray(state.following) ? state.following : [];
-  state.version = 3;
+  state.version = 4;
 } catch (error) {
   state = structuredClone(seed);
   storageLoadError = error.name === 'SecurityError' ? 'Browser storage is unavailable; changes will not persist.' : 'Saved demo data could not be read; starting with fresh data.';
@@ -120,6 +294,8 @@ let searchType = 'All';
 let searchCity = 'All locations';
 let searchSort = 'Relevance';
 let showFilterSheet = false;
+let searchExpanded = false;
+let activeSuggestionIndex = -1;
 let createAudience = 'Designer';
 let profileTab = 'activity';
 let savedTab = 'events';
@@ -133,6 +309,7 @@ let selectedId = '';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 }[char]));
+const normalizeHandle = value => String(value || '').trim().toLowerCase();
 const initials = name => String(name || '?').trim().split(/\s+/).slice(0, 2).map(part => part[0] || '').join('').toUpperCase();
 const crewPersonId = person => person.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const profileAvatar = () => esc(state.profile.avatar || 'assets/profile.png');
@@ -194,6 +371,8 @@ function shareUrl(route, id = '') {
 }
 
 function go(nextPage, id) {
+  searchExpanded = false;
+  activeSuggestionIndex = -1;
   if (nextPage === 'events') { activeFilter = 'All'; }
   if (nextPage === 'search') { query = ''; searchCategory = 'All'; searchType = 'All'; searchCity = 'All locations'; searchSort = 'Relevance'; }
   if (nextPage === 'circle') circleTab = 'overview';
@@ -207,14 +386,23 @@ function go(nextPage, id) {
 }
 
 function back() {
+  searchExpanded = false;
+  activeSuggestionIndex = -1;
   page = historyStack.pop() || 'home';
   render();
   window.scrollTo(0, 0);
 }
 
-const header = () => `
-  <header class="header">
-    <a class="brand" href="#" data-page="home" aria-label="Truss home"><img src="assets/truss-logo.png" alt="Truss"></a>
+const homeSliderHeader = () => `
+  <header class="home-slider-header" aria-label="Browse creative fields">
+    <div class="home-filters" role="tablist" aria-label="Creative fields">
+      ${homeFields.map(filter => `<button class="home-filter ${homeFilter === filter ? 'active' : ''}" data-home-filter="${esc(filter)}" role="tab" aria-selected="${homeFilter === filter}">${esc(filter)}</button>`).join('')}
+      <button class="home-filter home-filter-more" data-page="fields" aria-label="See more creative fields">See More →</button>
+    </div>
+  </header>`;
+
+const header = () => page === 'home' ? homeSliderHeader() : `
+  <header class="header header-no-logo">
     <div class="header-actions">
       <button class="icon-btn notification-btn" data-page="notifications" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>${state.notifications.length && state.settings.notifications ? '<span class="bubble"></span>' : ''}</button>
       <button class="avatar-button" data-page="profile" aria-label="Open profile"><img src="${profileAvatar()}" alt=""></button>
@@ -254,16 +442,313 @@ const sectionHeading = (title, subtitle = '', actionLabel = '', action = '') => 
   </div>`;
 const backButton = label => `<button class="back" data-action="back">‹ <span>${label}</span></button>`;
 
+const suggestionIcons = {
+  recent: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+  search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>',
+  event: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M8 3.5v4M16 3.5v4M4 10h16"/></svg>',
+  venue: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10z"/><circle cx="12" cy="10.5" r="2.2"/></svg>',
+  artist: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5.5 19.5a6.5 6.5 0 0 1 13 0"/></svg>',
+  crew: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9.5" cy="8.5" r="3"/><path d="M3.5 19.5a6 6 0 0 1 12 0M16 5.5a2.8 2.8 0 0 1 0 5.4M17 13.8a4.8 4.8 0 0 1 3.5 4.7"/></svg>',
+  post: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5 14 9l4.8.5-3.6 3.2 1.1 4.8L12 15l-4.3 2.5 1.1-4.8-3.6-3.2L10 9z"/></svg>',
+  trending: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 5.5-5.5 4 4L20 8M15 8h5v5"/></svg>'
+};
+
+function highlightSuggestion(label, rawTerm) {
+  const text = String(label || '');
+  const term = String(rawTerm || '').trim();
+  if (!term) return esc(text);
+  const idx = text.toLowerCase().indexOf(term.toLowerCase());
+  if (idx === -1) return esc(text);
+  return `${esc(text.slice(0, idx))}<mark class="suggestion-match">${esc(text.slice(idx, idx + term.length))}</mark>${esc(text.slice(idx + term.length))}`;
+}
+
+function buildSearchSuggestions(rawQuery) {
+  const term = String(rawQuery || '').trim();
+  const lower = term.toLowerCase();
+  const matchesLocation = text => searchCity === 'All locations' || String(text || '').toLowerCase().includes(searchCity.toLowerCase());
+
+  if (!lower) {
+    const recentItems = state.recentSearches.slice(0, 4).map(item => ({
+      kind: 'recent',
+      icon: 'recent',
+      label: item,
+      subtitle: 'Recent search',
+      badge: '',
+      query: item,
+      removable: true
+    }));
+    const suggestedPool = [
+      ...state.events.filter(event => matchesLocation(event.venue)).slice(0, 2).map(event => ({
+        kind: 'event',
+        icon: 'trending',
+        label: event.title,
+        subtitle: `${event.category} · ${event.venue}`,
+        badge: 'Event',
+        query: event.title
+      })),
+      ...state.venues.filter(venue => matchesLocation(venue.area)).slice(0, 1).map(venue => ({
+        kind: 'venue',
+        icon: 'venue',
+        label: venue.name,
+        subtitle: venue.area,
+        badge: 'Venue',
+        query: venue.name
+      })),
+      ...state.artists.filter(artist => matchesLocation(artist.city)).slice(0, 2).map(artist => ({
+        kind: 'artist',
+        icon: 'artist',
+        label: artist.name,
+        subtitle: `${artist.role} · ${artist.city}`,
+        badge: 'Artist',
+        query: artist.name
+      })),
+      ...state.feedPosts.filter(post => matchesLocation(post.location)).slice(0, 1).map(post => ({
+        kind: 'post',
+        icon: 'post',
+        label: normalizeHandle(post.handle),
+        subtitle: `${post.title} · ${post.location}`,
+        badge: 'Creator',
+        query: normalizeHandle(post.handle),
+        targetPage: 'post',
+        targetId: post.id
+      }))
+    ];
+    const seen = new Set(recentItems.map(item => item.label.toLowerCase()));
+    const suggestions = suggestedPool.filter(item => {
+      const key = item.label.toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    }).slice(0, 5);
+    return { mode: 'idle', recentItems, suggestions };
+  }
+
+  const scoreText = (label, haystack, bonus = 0) => {
+    const l = String(label || '').toLowerCase();
+    const h = String(haystack || '').toLowerCase();
+    if (l === lower) return 120 + bonus;
+    if (l.startsWith(lower)) return 100 + bonus;
+    if (l.split(/[\s.@·,-]+/).some(word => word.startsWith(lower))) return 85 + bonus;
+    if (l.includes(lower)) return 68 + bonus;
+    if (h.includes(lower)) return 46 + bonus;
+    return 0;
+  };
+
+  const candidates = [];
+  state.recentSearches.forEach(item => {
+    const score = scoreText(item, item, 12);
+    if (score > 0) {
+      candidates.push({ kind: 'recent', icon: 'recent', label: item, subtitle: 'Recent search', badge: '', query: item, removable: true, score });
+    }
+  });
+
+  state.events.forEach(event => {
+    if (!matchesLocation(event.venue)) return;
+    const haystack = `${event.title} ${event.venue} ${event.category} ${event.date} ${(event.lineup || []).join(' ')}`;
+    const score = scoreText(event.title, haystack, 6);
+    if (score > 0) {
+      candidates.push({ kind: 'event', icon: 'event', label: event.title, subtitle: `${event.category} · ${event.venue}`, badge: 'Event', query: event.title, score });
+    }
+  });
+
+  state.artists.forEach(artist => {
+    if (!matchesLocation(artist.city)) return;
+    const haystack = `${artist.name} ${artist.role} ${artist.city || ''}`;
+    const score = scoreText(artist.name, haystack, 6);
+    if (score > 0) {
+      candidates.push({ kind: 'artist', icon: 'artist', label: artist.name, subtitle: `${artist.role} · ${artist.city || 'Community'}`, badge: 'Artist', query: artist.name, score });
+    }
+  });
+
+  state.venues.forEach(venue => {
+    if (!matchesLocation(venue.area)) return;
+    const haystack = `${venue.name} ${venue.area}`;
+    const score = scoreText(venue.name, haystack, 5);
+    if (score > 0) {
+      candidates.push({ kind: 'venue', icon: 'venue', label: venue.name, subtitle: venue.area, badge: 'Venue', query: venue.name, score });
+    }
+  });
+
+  state.feedPosts.forEach(post => {
+    if (!matchesLocation(post.location)) return;
+    const handle = normalizeHandle(post.handle);
+    const haystack = `${handle} ${post.author} ${post.title} ${post.location} ${post.category || ''} ${(post.tags || []).join(' ')}`;
+    const handleScore = scoreText(handle, `${handle} ${post.author}`, 4);
+    const postScore = scoreText(post.title, haystack, 2);
+    if (handleScore >= postScore && handleScore > 0) {
+      candidates.push({ kind: 'post', icon: 'post', label: handle, subtitle: `${post.title} · ${post.location}`, badge: 'Post', query: handle, targetPage: 'post', targetId: post.id, score: handleScore });
+    } else if (postScore > 0) {
+      candidates.push({ kind: 'post', icon: 'post', label: post.title, subtitle: `${handle} · ${post.location}`, badge: 'Post', query: post.title, targetPage: 'post', targetId: post.id, score: postScore });
+    }
+  });
+
+  crewPeople.forEach((person, index) => {
+    const details = crewProfileSamples[index % crewProfileSamples.length];
+    if (!matchesLocation(details.city)) return;
+    const haystack = `${person.name} ${details.role} ${details.city} ${details.interests.join(' ')}`;
+    const score = scoreText(person.name, haystack, 1);
+    if (score > 0) {
+      candidates.push({ kind: 'crew', icon: 'crew', label: person.name, subtitle: `${details.role} · ${details.city}`, badge: 'Crew', query: person.name, targetPage: 'crew-person', targetId: crewPersonId(person), score });
+    }
+  });
+
+  ['Delhi', 'Mumbai', 'Bengaluru', 'Design', 'Music', 'Show', 'Workshop', 'Conference'].forEach(topic => {
+    const score = scoreText(topic, topic, 0);
+    if (score > 0) {
+      candidates.push({ kind: 'topic', icon: 'search', label: topic, subtitle: 'Explore topic', badge: '', query: topic, score });
+    }
+  });
+
+  candidates.sort((a, b) => b.score - a.score || a.label.localeCompare(b.label));
+  const seen = new Set();
+  const matches = [];
+  for (const item of candidates) {
+    const key = `${item.kind === 'post' || item.kind === 'crew' ? item.targetId : item.label.toLowerCase()}`;
+    const labelKey = item.label.toLowerCase();
+    if (seen.has(key) || seen.has(labelKey)) continue;
+    seen.add(key);
+    seen.add(labelKey);
+    matches.push(item);
+    if (matches.length >= 7) break;
+  }
+
+  return { mode: 'typing', term, matches };
+}
+
+function renderSuggestionRow(item, index, rawTerm = '') {
+  const isActive = index === activeSuggestionIndex;
+  const targetAttrs = item.targetPage
+    ? ` data-target-page="${esc(item.targetPage)}" data-target-id="${esc(item.targetId || '')}"`
+    : '';
+  const auxButton = item.removable
+    ? `<button class="suggestion-aux" type="button" data-action="remove-recent" data-value="${esc(item.label)}" aria-label="Remove ${esc(item.label)} from recent searches">×</button>`
+    : `<button class="suggestion-aux" type="button" data-action="fill-suggestion" data-value="${esc(item.query || item.label)}" aria-label="Fill ${esc(item.label)} into search">↖</button>`;
+  return `<div class="suggestion-row${isActive ? ' active' : ''}" role="option" aria-selected="${isActive}" data-suggestion-index="${index}">
+    <button class="suggestion-main" type="button" data-action="select-suggestion" data-value="${esc(item.query || item.label)}" data-kind="${esc(item.kind)}"${targetAttrs}>
+      <span class="suggestion-icon kind-${esc(item.icon)}" aria-hidden="true">${suggestionIcons[item.icon] || suggestionIcons.search}</span>
+      <span class="suggestion-copy">
+        <span class="suggestion-title">${highlightSuggestion(item.label, rawTerm)}</span>
+        ${item.subtitle ? `<small class="suggestion-sub">${esc(item.subtitle)}</small>` : ''}
+      </span>
+      ${item.badge ? `<span class="suggestion-badge">${esc(item.badge)}</span>` : ''}
+    </button>
+    ${auxButton}
+  </div>`;
+}
+
+function searchSuggestionsMarkup() {
+  const data = buildSearchSuggestions(query);
+  const filterPill = searchCity !== 'All locations'
+    ? `<div class="suggestion-filter-bar"><span>Filtering in <strong>${esc(searchCity)}</strong></span><button type="button" data-action="filters">Change</button></div>`
+    : '';
+
+  if (data.mode === 'idle') {
+    let idx = 0;
+    const recentSection = data.recentItems.length
+      ? `<div class="suggestion-group"><div class="suggestion-group-head"><span>Recent searches</span><button type="button" data-action="clear-recent-searches">Clear</button></div>${data.recentItems.map(item => renderSuggestionRow(item, idx++, '')).join('')}</div>`
+      : '';
+    const suggestedSection = data.suggestions.length
+      ? `<div class="suggestion-group"><div class="suggestion-group-head"><span>Suggested for you</span></div>${data.suggestions.map(item => renderSuggestionRow(item, idx++, '')).join('')}</div>`
+      : '';
+    return `${filterPill}${recentSection}${suggestedSection}`;
+  }
+
+  let idx = 0;
+  const rows = data.matches.map(item => renderSuggestionRow(item, idx++, data.term)).join('');
+  const exactAlreadyListed = data.matches.some(item => item.label.toLowerCase() === data.term.toLowerCase());
+  const footerRow = !exactAlreadyListed
+    ? `<div class="suggestion-row suggestion-search-all${idx === activeSuggestionIndex ? ' active' : ''}" role="option" aria-selected="${idx === activeSuggestionIndex}" data-suggestion-index="${idx}">
+        <button class="suggestion-main" type="button" data-action="select-suggestion" data-value="${esc(data.term)}" data-kind="search-query">
+          <span class="suggestion-icon kind-search" aria-hidden="true">${suggestionIcons.search}</span>
+          <span class="suggestion-copy"><span class="suggestion-title">Search for “<mark class="suggestion-match">${esc(data.term)}</mark>”</span><small class="suggestion-sub">${data.matches.length ? 'View all matching results' : 'No instant matches · search across Truss'}</small></span>
+        </button>
+      </div>`
+    : '';
+  return `${filterPill}<div class="suggestion-group">${rows}${footerRow}</div>`;
+}
+
 function searchControls() {
   const filters = ['All', 'Events', 'Location', 'Venue', 'Artist'];
-  return `<div class="search-controls">
-    <form id="search-form" class="search-row">
-      <label class="search-box"><span aria-hidden="true">⌕</span><input id="search" type="search" value="${esc(query)}" placeholder="Search spots, artists, venues" aria-label="Search spots, artists, venues"></label>
-      <button class="filter-button" type="button" data-action="filters" aria-label="Filter results">☷<i></i></button>
-      <button class="search-submit" type="submit" aria-label="Search">→</button>
-    </form>
+  const hasActiveFilters = searchCity !== 'All locations' || searchSort !== 'Relevance';
+  return `<div class="search-backdrop${searchExpanded ? ' active' : ''}" data-action="close-search" aria-hidden="${!searchExpanded}"></div>
+  <div class="search-controls${searchExpanded ? ' is-focused' : ''}">
+    <div class="search-bar-shell">
+      <form id="search-form" class="search-row" autocomplete="off">
+        <div class="search-box" data-action="focus-search">
+          <button class="search-back-btn" type="button" data-action="close-search" aria-label="Close search suggestions" tabindex="${searchExpanded ? '0' : '-1'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>
+          <span class="search-leading-icon" aria-hidden="true">⌕</span>
+          <input id="search" type="search" value="${esc(query)}" placeholder="Search spots, artists, venues" aria-label="Search spots, artists, venues" aria-autocomplete="list" aria-controls="search-suggestions" aria-expanded="${searchExpanded}">
+          <button class="search-clear" type="button" data-action="clear-search" aria-label="Clear search"${query ? '' : ' hidden'}>×</button>
+        </div>
+        <button class="filter-button${hasActiveFilters ? ' has-filter' : ''}" type="button" data-action="filters" aria-label="Filter results">☷<i></i></button>
+        <button class="search-submit" type="submit" aria-label="Search" tabindex="${searchExpanded ? '-1' : '0'}">→</button>
+      </form>
+      <div id="search-suggestions" class="search-suggestions" role="listbox" aria-label="Search recommendations" aria-hidden="${!searchExpanded}">${searchExpanded ? searchSuggestionsMarkup() : ''}</div>
+    </div>
     <div class="chips" role="group" aria-label="Search categories">${filters.map(item => `<button class="chip ${searchCategory === item ? 'active' : ''}" data-search-category="${item}">${item}</button>`).join('')}</div>
   </div>`;
+}
+
+function updateSearchSuggestions() {
+  const menu = document.getElementById('search-suggestions');
+  if (!menu) return;
+  menu.innerHTML = searchSuggestionsMarkup();
+}
+
+function updateSearchClearButton() {
+  const clearBtn = app.querySelector('.search-clear');
+  if (clearBtn) clearBtn.hidden = !query.length;
+}
+
+function expandSearch() {
+  if (page !== 'search') return;
+  const controls = app.querySelector('.search-controls');
+  const backdrop = app.querySelector('.search-backdrop');
+  const menu = document.getElementById('search-suggestions');
+  const input = document.getElementById('search');
+  const backBtn = app.querySelector('.search-back-btn');
+  const submitBtn = app.querySelector('.search-submit');
+  if (!controls) return;
+  searchExpanded = true;
+  activeSuggestionIndex = -1;
+  updateSearchSuggestions();
+  controls.classList.add('is-focused');
+  if (backdrop) {
+    backdrop.classList.add('active');
+    backdrop.setAttribute('aria-hidden', 'false');
+  }
+  if (menu) menu.setAttribute('aria-hidden', 'false');
+  if (input) input.setAttribute('aria-expanded', 'true');
+  if (backBtn) backBtn.tabIndex = 0;
+  if (submitBtn) submitBtn.tabIndex = -1;
+}
+
+function collapseSearch(shouldBlur = true) {
+  const controls = app.querySelector('.search-controls');
+  const backdrop = app.querySelector('.search-backdrop');
+  const menu = document.getElementById('search-suggestions');
+  const input = document.getElementById('search');
+  const backBtn = app.querySelector('.search-back-btn');
+  const submitBtn = app.querySelector('.search-submit');
+  searchExpanded = false;
+  activeSuggestionIndex = -1;
+  if (controls) controls.classList.remove('is-focused');
+  if (backdrop) {
+    backdrop.classList.remove('active');
+    backdrop.setAttribute('aria-hidden', 'true');
+  }
+  if (menu) menu.setAttribute('aria-hidden', 'true');
+  if (input) {
+    input.setAttribute('aria-expanded', 'false');
+    if (shouldBlur) input.blur();
+  }
+  if (backBtn) backBtn.tabIndex = -1;
+  if (submitBtn) submitBtn.tabIndex = 0;
+}
+
+function updateDiscoveryBody() {
+  const body = document.getElementById('search-results-body');
+  if (body) body.innerHTML = discoveryBody();
 }
 
 function eventCard(event, compact = false) {
@@ -297,7 +782,7 @@ function artistRow(artist) {
   </article>`;
 }
 
-function discovery() {
+function discoveryBody() {
   const term = query.trim().toLowerCase();
   const isLanding = !term && searchCategory === 'All';
   const matchesLocation = text => searchCity === 'All locations' || String(text || '').toLowerCase().includes(searchCity.toLowerCase());
@@ -322,16 +807,14 @@ function discovery() {
   if (isLanding) {
     const landingArtists = state.artists.filter(artist => matchesLocation(artist.city));
     const recents = state.recentSearches.map(item => `<button class="recent-chip" data-action="use-recent" data-value="${esc(item)}">⌕ ${esc(item)} <span>×</span></button>`).join('');
-    return `${searchControls()}
-      <section class="recent-searches"><div class="subsection-heading"><h2>Recent Searches</h2><button data-action="clear-recent-searches">Clear all</button></div><div class="recent-chip-list">${recents || '<p class="muted-copy">Your recent searches will appear here.</p>'}</div></section>
+    return `<section class="recent-searches"><div class="subsection-heading"><h2>Recent Searches</h2><button data-action="clear-recent-searches">Clear all</button></div><div class="recent-chip-list">${recents || '<p class="muted-copy">Your recent searches will appear here.</p>'}</div></section>
       ${sectionHeading('Featured Artists', 'Creators shaping sound, visuals, and nights', 'View all', 'artists')}
       <div class="artist-list">${landingArtists.length ? landingArtists.slice(0, 3).map(artistRow).join('') : '<div class="empty">No creators match this location.</div>'}</div>
       <button class="crew-discovery-link" data-page="crews"><span class="crew-discovery-icon">♟</span><span><strong>Find your crew</strong><small>Explore community circles and open roles.</small></span><b>→</b></button>
-      <button class="hidden-spot" data-action="hidden-spot"><span class="spot-icon">◎</span><span><strong>Found a hidden spot?</strong><small>Create a local spot preview.</small></span><b>+</b></button>
-      ${showFilterSheet ? filterSheet() : ''}`;
+      <button class="hidden-spot" data-action="hidden-spot"><span class="spot-icon">◎</span><span><strong>Found a hidden spot?</strong><small>Create a local spot preview.</small></span><b>+</b></button>`;
   }
 
-  return `${searchControls()}${resultHeading}
+  return `${resultHeading}
     <div class="result-tabs" role="group" aria-label="Search result types">
       <button class="${searchType === 'All' ? 'active' : ''}" data-search-type="All">All ${allPeopleCount + allSpotsCount}</button>
       <button class="${searchType === 'People & Crew' ? 'active' : ''}" data-search-type="People &amp; Crew">Artists &amp; Crew ${allPeopleCount}</button>
@@ -340,44 +823,131 @@ function discovery() {
     ${filteredArtists.length ? `${sectionHeading('People & Creators', 'Artists and community members', '', '')}<div class="artist-list">${sortedArtists.map(artistRow).join('')}</div>` : ''}
     ${filteredEvents.length ? `${sectionHeading('Events', 'Upcoming events that match', '', '')}<div class="event-list">${sortedEvents.map(event => eventCard(event)).join('')}</div>` : ''}
     ${filteredVenues.length ? `${sectionHeading('Spots & Venues', 'Places that match your search', '', '')}<div class="venue-list">${sortedVenues.map(venueCard).join('')}</div>` : ''}
-    ${resultCount ? '' : '<div class="empty">No matches yet. Try a different name, category, or location.</div>'}
-    ${showFilterSheet ? filterSheet() : ''}`;
+    ${resultCount ? '' : '<div class="empty">No matches yet. Try a different name, category, or location.</div>'}`;
+}
+
+function discovery() {
+  return `${searchControls()}<div id="search-results-body">${discoveryBody()}</div>${showFilterSheet ? filterSheet() : ''}`;
 }
 
 function feedPost(post) {
   const following = state.following.includes(post.author.toLowerCase());
-  const gallery = post.kind === 'crew' ? `<div class="feed-gallery">${post.images.slice(0, 4).map((src, index) => `
-    <div class="feed-gallery-cell"><img src="${esc(src)}" alt="Crew event photo ${index + 1}" loading="lazy">${index === 3 ? '<span>+4 Photos</span>' : ''}</div>`).join('')}</div>` : `
-    <div class="feed-cover">
-      <img class="feed-cover-photo" src="${esc(post.image || 'assets/home-feature.png')}" alt="${esc(post.title || 'Community post image')}" loading="lazy">
-      <span class="feed-category">${esc(post.category)}</span><button class="feed-star ${post.featured !== false ? 'active' : ''}" data-action="feed-feature" data-id="${esc(post.id)}" aria-label="Featured spot" aria-pressed="${post.featured !== false}">★</button>
-      <div class="feed-cover-caption"><strong>${esc(post.title)}</strong><small>⌖ ${esc(post.location)}</small></div><span class="feed-tag">${esc(post.tag)}</span>
+  const galleryImages = Array.isArray(post.images) && post.images.length >= 2
+    ? post.images.slice(0, 4)
+    : [post.image || 'assets/home-feature.png'];
+  const coverImage = post.image || galleryImages[0] || 'assets/home-feature.png';
+  const gallery = post.kind === 'crew'
+    ? `<div class="feed-gallery">${galleryImages.map((src, index) => `
+    <div class="feed-gallery-cell"><img src="${esc(src)}" alt="${esc(post.title || 'Crew')} photo ${index + 1}">${index === 3 ? '<span>+4 Photos</span>' : ''}</div>`).join('')}</div>`
+    : `<div class="feed-cover">
+      <img class="feed-cover-photo" src="${esc(coverImage)}" alt="${esc(post.title || 'Community post image')}">
+      ${post.category ? `<span class="feed-category">${esc(post.category)}</span>` : ''}<button class="feed-star ${post.featured !== false ? 'active' : ''}" data-action="feed-feature" data-id="${esc(post.id)}" aria-label="Featured spot" aria-pressed="${post.featured !== false}">★</button>
+      <div class="feed-cover-caption"><strong>${esc(post.title)}</strong><small>⌖ ${esc(post.location)}</small></div>${post.tag ? `<span class="feed-tag">${esc(post.tag)}</span>` : ''}
     </div>`;
   return `<article class="feed-post" data-open="post" data-id="${esc(post.id)}" tabindex="0" role="article" aria-label="Post by ${esc(post.author)}">
     <div class="feed-author">
-      <span class="feed-avatar ${post.kind === 'event' ? 'has-image' : ''}" aria-hidden="true">${post.kind === 'event' ? `<img src="${esc(state.profile.avatar || 'assets/profile.png')}" alt="">` : esc(initials(post.author))}</span>
-      <div class="feed-author-copy"><strong>${esc(post.author)} <i>✿</i></strong><small>${esc(post.handle)} · ${esc(post.time)}</small></div>
-      ${post.kind === 'crew' ? `<button class="feed-follow ${following ? 'following' : ''}" data-action="feed-follow" data-id="${esc(post.id)}">${following ? 'Following' : 'Follow'}</button>` : '<button class="feed-more" data-action="feed-more" aria-label="More options">···</button>'}
+      <span class="feed-avatar ${post.id === 'fp1' ? 'has-image' : ''}" aria-hidden="true">${post.id === 'fp1' ? `<img src="${esc(state.profile.avatar || 'assets/profile.png')}" alt="">` : esc(initials(post.author))}</span>
+      <div class="feed-author-copy"><strong>${esc(post.author)} <i>✿</i></strong><small>${esc(normalizeHandle(post.handle))} · ${esc(post.time)}</small></div>
+      ${post.kind === 'crew' ? `<button class="feed-follow ${following ? 'following' : ''}" data-action="feed-follow" data-id="${esc(post.id)}">${following ? 'Following' : 'Follow'}</button>` : '<button class="feed-more" data-action="feed-more" data-id="' + esc(post.id) + '" aria-label="More options">···</button>'}
     </div>
-    ${post.kind === 'crew' ? `<button class="crew-heading" data-page="circle" data-id="${esc(post.circleId || 'c1')}"><span class="crew-icon">♟</span><span class="crew-heading-copy"><strong>${esc(post.title)}</strong><small>${esc(post.location)}</small></span><span class="chevron">›</span></button>` : ''}
+    ${post.kind === 'crew' ? `<button class="crew-heading" data-page="${post.circleId ? 'circle' : 'post'}" data-id="${esc(post.circleId || post.id)}"><span class="crew-icon">♟</span><span class="crew-heading-copy"><strong>${esc(post.title)}</strong><small>${esc(post.location)}</small></span><span class="chevron">›</span></button>` : ''}
     ${gallery}
-    ${post.tags ? `<div class="feed-tags">${post.tags.map(tag => `<span>${esc(tag)}</span>`).join('')}</div>` : ''}
-    <p class="feed-copy">${esc(post.body)}</p>
     <div class="feed-actions">
       <button data-action="feed-like" data-id="${esc(post.id)}" aria-label="Like post">${post.liked ? '♥' : '♡'} <span>${post.likes}</span></button>
       <button data-action="feed-comments" data-id="${esc(post.id)}" aria-label="View comments">▱ <span>${post.comments}</span></button>
-      <button data-action="feed-share" data-id="${esc(post.id)}" aria-label="Share spot">♧</button>
-      ${post.eventId ? `<button class="entry-button" data-action="feed-entry" data-id="${esc(post.id)}">◉ Entry</button>` : `<button class="save-spot ${post.saved ? 'saved' : ''}" data-action="feed-save" data-id="${esc(post.id)}" aria-pressed="${Boolean(post.saved)}">${post.saved ? '★ Saved' : `♧ Save ${post.kind === 'spot' || post.kind === 'crew' ? 'Spot' : 'Post'}`}</button>`}
+      <button data-action="feed-share" data-id="${esc(post.id)}" aria-label="Share project">♧</button>
+      <button class="feed-save-icon ${post.saved ? 'saved' : ''}" data-action="feed-save" data-id="${esc(post.id)}" aria-label="${post.saved ? 'Remove saved project' : 'Save project'}" aria-pressed="${Boolean(post.saved)}">${post.saved ? '★' : '☆'}</button>
+      <button class="entry-button read-button" data-action="feed-read" data-id="${esc(post.id)}">Read →</button>
     </div>
   </article>`;
 }
 
+function discoverPeopleSection() {
+  const people = crewPeople.filter(person => person.featuredDiscover);
+  const pinSvg = '<svg viewBox="0 0 12 14" aria-hidden="true"><path d="M6 13s4.5-3.8 4.5-7.4a4.5 4.5 0 1 0-9 0C1.5 9.2 6 13 6 13z"/><circle cx="6" cy="5.6" r="1.6"/></svg>';
+  const checkSvg = '<svg viewBox="0 0 12 10" aria-hidden="true"><path d="M1.5 5.2 4.5 8.2 10.5 2"/></svg>';
+  return `<section class="discover-people-section" aria-labelledby="discover-people-heading">
+    <div class="discover-people-header">
+      <div class="discover-people-title">
+        <h2 id="discover-people-heading">People to discover</h2>
+        <span class="discover-dot" aria-hidden="true"></span>
+      </div>
+      <button class="discover-see-all" type="button" data-page="crews">See all</button>
+    </div>
+    <div class="discover-people-carousel" role="list" aria-label="Suggested professionals">
+      ${people.map(person => {
+        const id = crewPersonId(person);
+        const following = state.following.includes(`crew-${id}`);
+        return `<article class="discover-person-card" role="listitem">
+          <button class="discover-person-link" type="button" data-page="crew-person" data-id="${esc(id)}" aria-label="View ${esc(person.name)}'s profile">
+            <span class="discover-avatar-wrap">
+              ${person.image ? `<img src="${esc(person.image)}" alt="${esc(person.name)}">` : `<span class="discover-avatar-fallback">${esc(initials(person.name))}</span>`}
+              ${person.verified ? `<span class="discover-verified" aria-label="Verified">${checkSvg}</span>` : ''}
+            </span>
+            <h3>${esc(person.name)}</h3>
+            <p>${esc(person.role || 'Creator')}</p>
+            <span class="discover-location-pill">${pinSvg}<span>${esc(person.city || 'India')}</span></span>
+          </button>
+          <button class="discover-follow-btn ${following ? 'following' : ''}" type="button" data-action="follow-crew-person" data-id="${esc(id)}" aria-pressed="${following}">${following ? 'Following' : 'Follow'}</button>
+        </article>`;
+      }).join('')}
+    </div>
+  </section>`;
+}
+
 function home() {
-  const filters = ['All Spots', 'Manager', 'Anchor', 'Designer'];
   const posts = state.feedPosts.filter(post => homeFilter === 'All Spots' || post.audience === homeFilter);
-  return `<div class="home-filter-row"><div class="home-filters">${filters.map(filter => `<button class="home-filter ${homeFilter === filter ? 'active' : ''}" data-home-filter="${filter}">${filter}</button>`).join('')}</div></div>
-    <div class="home-feed">${posts.length ? posts.map(feedPost).join('') : `<div class="empty">No ${esc(homeFilter.toLowerCase())} spots yet.<br><button class="inline-action" data-action="${homeFilter === 'Anchor' ? 'create-spot' : 'create-post'}" data-audience="${esc(homeFilter)}">Add the first one</button></div>`}</div>
+  const feedContent = posts.length
+    ? `${feedPost(posts[0])}${discoverPeopleSection()}${posts.slice(1).map(feedPost).join('')}`
+    : `<div class="empty">No ${esc(homeFilter.toLowerCase())} spots yet.<br><button class="inline-action" data-action="${homeFilter === 'Anchor' ? 'create-spot' : 'create-post'}" data-audience="${esc(homeFilter)}">Add the first one</button></div>${discoverPeopleSection()}`;
+  return `<div class="home-feed">${feedContent}</div>
     <button class="home-cta" data-action="create-spot"><span><strong>Found an undiscovered nook?</strong><small>Add the details to create a local preview.</small></span><b>+ Drop Spot</b></button>`;
+}
+
+function fieldsPage() {
+  const primaryFields = homeFields.filter(item => item !== 'All Spots').map(name => ({
+    name,
+    count: state.feedPosts.filter(post => post.audience === name).length,
+    detail: {
+      Designer: 'Product, visual, typography & spatial design',
+      Manager: 'Event ops, hackathons, and community logistics',
+      Anchor: 'Stage hosts, moderators, and live speakers',
+      Musician: 'Live performers, bands, and indie sets',
+      Photographer: 'Editorial portraits, photowalks, and event stills',
+      Producer: 'Stage builds, show direction, and creative production',
+      Filmmaker: 'Short films, reels, and documentary crews',
+      Curator: 'Pop-up galleries, exhibitions, and lineups',
+      'Sound Artist': 'Modular synths, spatial sound, and audio design'
+    }[name] || 'Creative projects and community spots'
+  }));
+  const extraFields = extraFieldDirectory.map(item => ({
+    ...item,
+    count: state.feedPosts.filter(post => post.audience === item.name).length
+  }));
+  return `${backButton('Home')}
+    <div class="page-heading"><h1>Explore Fields</h1><p>Choose a creative discipline to filter the feed or discover collaborators.</p></div>
+    <button class="fields-all-card ${homeFilter === 'All Spots' ? 'active' : ''}" data-action="select-field" data-value="All Spots">
+      <div><strong>All Spots</strong><small>View every project across all creative fields</small></div>
+      <span>${state.feedPosts.length} projects →</span>
+    </button>
+    <div class="fields-section-label">Active fields</div>
+    <div class="fields-grid">${primaryFields.map(field => `
+      <button class="field-card ${homeFilter === field.name ? 'active' : ''}" data-action="select-field" data-value="${esc(field.name)}">
+        <div class="field-card-top"><strong>${esc(field.name)}</strong><span>${field.count} ${field.count === 1 ? 'post' : 'posts'}</span></div>
+        <small>${esc(field.detail)}</small>
+      </button>`).join('')}
+    </div>
+    <div class="fields-section-label">More disciplines</div>
+    <div class="fields-grid">${extraFields.map(field => `
+      <button class="field-card ${homeFilter === field.name ? 'active' : ''}" data-action="select-field" data-value="${esc(field.name)}">
+        <div class="field-card-top"><strong>${esc(field.name)}</strong><span>${field.count ? `${field.count} posts` : 'Explore'}</span></div>
+        <small>${esc(field.detail)}</small>
+      </button>`).join('')}
+    </div>
+    <div class="fields-quick-links">
+      <button class="secondary-button" data-page="search">Search Truss</button>
+      <button class="primary-button" data-page="crews">Browse Crew</button>
+    </div>`;
 }
 
 function eventListing() {
@@ -542,18 +1112,62 @@ function createSpotPage() {
 }
 
 function createPostPage() {
+  const audiences = homeFields.filter(item => item !== 'All Spots');
   return `${backButton('Create')}<div class="page-heading"><h1>Share a post</h1><p>Start a conversation with your community.</p></div>
     <form id="post-form"><div class="field"><label for="post-text">What’s happening?</label><textarea id="post-text" name="body" rows="5" required maxlength="500" placeholder="Share an update, ask for help, or invite people along."></textarea></div>
-    <div class="field"><label for="post-audience">Audience</label><select id="post-audience" name="audience"><option ${createAudience === 'Designer' ? 'selected' : ''}>Designer</option><option ${createAudience === 'Manager' ? 'selected' : ''}>Manager</option><option ${createAudience === 'Anchor' ? 'selected' : ''}>Anchor</option></select></div>
+    <div class="field"><label for="post-audience">Field</label><select id="post-audience" name="audience">${audiences.map(item => `<option ${createAudience === item ? 'selected' : ''}>${esc(item)}</option>`).join('')}</select></div>
     <div class="field"><label for="post-image">Photo (optional)</label><input id="post-image" name="image" type="file" accept="image/*"><small>Image limit: 1.5 MB.</small></div>
     <div class="notice">Local demo post. It will appear in this browser only.</div><button class="primary-button wide" type="submit">Publish preview</button></form>`;
 }
 
 function postPage() {
   const post = state.feedPosts.find(item => item.id === selectedId);
-  if (!post) return '<div class="empty">This post is no longer available.</div>';
+  if (!post) return '<div class="empty">This project is no longer available.</div>';
   const comments = state.commentsByPost[post.id] || [];
-  return `${backButton('Post')}<div class="post-detail">${feedPost(post)}</div>
+  const following = state.following.includes(post.author.toLowerCase());
+  const galleryImages = Array.isArray(post.images) && post.images.length
+    ? post.images
+    : [post.image || 'assets/home-feature.png'];
+  const heroImage = post.image || galleryImages[0] || 'assets/home-feature.png';
+  const extraImages = galleryImages.filter((src, index) => index > 0 || src !== heroImage).slice(0, 4);
+  const meta = post.projectMeta || {};
+  return `${backButton('Project')}
+    <article class="project-page">
+      <div class="project-hero-wrap">
+        <img class="project-hero-image" src="${esc(heroImage)}" alt="${esc(post.title || 'Project image')}">
+        ${post.category ? `<span class="project-category-pill">${esc(post.category)}</span>` : ''}
+        ${post.tag ? `<span class="project-tag-pill">${esc(post.tag)}</span>` : ''}
+      </div>
+      <div class="project-header">
+        <div class="feed-author project-author-bar">
+          <span class="feed-avatar ${post.id === 'fp1' ? 'has-image' : ''}" aria-hidden="true">${post.id === 'fp1' ? `<img src="${esc(state.profile.avatar || 'assets/profile.png')}" alt="">` : esc(initials(post.author))}</span>
+          <div class="feed-author-copy"><strong>${esc(post.author)} <i>✿</i></strong><small>${esc(normalizeHandle(post.handle))} · ${esc(post.time)}</small></div>
+          <button class="feed-follow ${following ? 'following' : ''}" data-action="feed-follow" data-id="${esc(post.id)}">${following ? 'Following' : 'Follow'}</button>
+        </div>
+        <h1 class="project-title">${esc(post.title || 'Community Project')}</h1>
+        <p class="location-line"><span>⌖</span> ${esc(post.location)}</p>
+      </div>
+      <section class="project-story">
+        <h2>About this project</h2>
+        <p>${esc(post.body)}</p>
+        ${post.tags && post.tags.length ? `<div class="project-tags">${post.tags.map(tag => `<span>${esc(tag)}</span>`).join('')}</div>` : ''}
+      </section>
+      <div class="detail-panel project-meta-panel">
+        <div class="detail-row"><span>Field</span><b>${esc(post.audience || 'Community')}</b></div>
+        <div class="detail-row"><span>Location</span><b>${esc(post.location)}</b></div>
+        ${meta.timeline ? `<div class="detail-row"><span>Timeline</span><b>${esc(meta.timeline)}</b></div>` : ''}
+        ${meta.team ? `<div class="detail-row"><span>Team</span><b>${esc(meta.team)}</b></div>` : ''}
+        ${meta.deliverables ? `<div class="detail-row"><span>Deliverables</span><b>${esc(meta.deliverables)}</b></div>` : ''}
+      </div>
+      ${extraImages.length ? `<section class="project-gallery-section"><h2>Project gallery</h2><div class="project-gallery-grid">${extraImages.map((src, index) => `<div class="project-gallery-tile"><img src="${esc(src)}" alt="${esc(post.title || 'Project')} gallery photo ${index + 1}"></div>`).join('')}</div></section>` : ''}
+      <div class="project-action-bar">
+        <button class="secondary-button" data-action="feed-like" data-id="${esc(post.id)}">${post.liked ? '♥ Liked' : '♡ Like'} (${post.likes})</button>
+        <button class="secondary-button" data-action="feed-save" data-id="${esc(post.id)}">${post.saved ? '★ Saved' : '☆ Save'}</button>
+        <button class="secondary-button" data-action="feed-share" data-id="${esc(post.id)}">Share</button>
+      </div>
+      ${post.circleId ? `<button class="primary-button wide project-link-btn" data-page="circle" data-id="${esc(post.circleId)}">Open Crew Circle →</button>` : ''}
+      ${post.eventId ? `<button class="primary-button wide project-link-btn" data-page="event" data-id="${esc(post.eventId)}">View Linked Event →</button>` : ''}
+    </article>
     <section class="post-comments"><div class="section-heading"><div><h2>Comments</h2><p>${post.comments} total · sample comments shown below</p></div></div>
     ${comments.length ? comments.map(comment => `<article class="comment-row"><span class="list-avatar">${esc(initials(comment.author))}</span><div><strong>${esc(comment.author)}</strong><small>${esc(comment.time)}</small><p>${esc(comment.text)}</p></div></article>`).join('') : '<div class="empty">No comments yet. Start the conversation.</div>'}
     <form id="comment-form" class="comment-form"><input type="hidden" name="postId" value="${esc(post.id)}"><label for="comment-text">Add a comment</label><textarea id="comment-text" name="text" rows="3" maxlength="300" required placeholder="Write something helpful..."></textarea><button class="primary-button" type="submit">Post comment</button></form>
@@ -612,7 +1226,7 @@ function crewsPage() {
     </span>
   </button>`).join('');
   const circleCards = filteredCircles.map(post => `<button class="circle-directory-card" data-page="circle" data-id="${esc(post.circleId || 'c1')}">
-    <span class="circle-directory-image"><img src="${esc(post.image || 'assets/home-feature.png')}" alt=""><span>♟</span></span>
+    <span class="circle-directory-image"><img src="${esc(post.image || (post.images && post.images[0]) || 'assets/home-feature.png')}" alt=""><span>♟</span></span>
     <span class="circle-directory-title">${esc(post.title)}</span><span class="circle-directory-meta">${esc(post.location)}</span>
   </button>`).join('');
   const cards = crewCategory === 'Circle' ? circleCards : `${personCards}${crewCategory === 'All' ? circleCards : ''}`;
@@ -629,9 +1243,17 @@ function crewPersonPage() {
   const person = crewPeople.find(item => crewPersonId(item) === selectedId);
   if (!person) return '<div class="empty">This profile is no longer available.</div>';
   const personIndex = crewPeople.indexOf(person);
-  const details = crewProfileSamples[personIndex % crewProfileSamples.length];
+  const sample = crewProfileSamples[personIndex % crewProfileSamples.length];
+  const details = {
+    role: person.role || sample.role,
+    city: person.city || sample.city,
+    bio: person.bio || sample.bio,
+    interests: person.interests || sample.interests,
+    update: person.update || sample.update
+  };
   const personId = `crew-${crewPersonId(person)}`;
   const following = state.following.includes(personId);
+  const handleText = person.handle ? `${normalizeHandle(person.handle)} · ` : '';
   const avatar = person.image
     ? `<img src="${esc(person.image)}" alt="${esc(person.name)}">`
     : `<span class="crew-profile-avatar" aria-hidden="true">${esc(initials(person.name))}</span>`;
@@ -650,7 +1272,7 @@ function crewPersonPage() {
   return `${backButton('People & Crew')}
     <section class="profile-card other-profile-card">
       <div class="profile-cover"><span>COMMUNITY PROFILE</span><i></i><b></b></div>
-      <div class="profile-identity">${avatar}<div><span class="badge">${esc(details.role.toUpperCase())}${person.verified ? ' · VERIFIED' : ''}</span><h1>${esc(person.name)}</h1><p>${esc(details.city)}${person.online ? ' · Available now' : ''}</p></div></div>
+      <div class="profile-identity">${avatar}<div><span class="badge">${esc(details.role.toUpperCase())}${person.verified ? ' · VERIFIED' : ''}</span><h1>${esc(person.name)}</h1><p>${esc(handleText)}${esc(details.city)}${person.online ? ' · Available now' : ''}</p></div></div>
       <p class="profile-bio">${esc(details.bio)}</p>
       <div class="profile-actions"><button class="primary-button" data-action="follow-crew-person" data-id="${esc(crewPersonId(person))}" aria-pressed="${following}">${following ? 'Following' : 'Follow'}</button><button class="secondary-button" data-action="message-crew-person" data-id="${esc(crewPersonId(person))}">Message</button></div>
     </section>
@@ -685,7 +1307,7 @@ function filterSheet() {
 }
 
 function loginPage() {
-  return `${backButton('Welcome')}<div class="auth-panel"><img src="assets/truss-logo.png" alt="Truss"><h1>Find your people and places.</h1><p>Sign-in and account creation are not connected in this local prototype.</p>
+  return `${backButton('Welcome')}<div class="auth-panel"><h1>Find your people and places.</h1><p>Sign-in and account creation are not connected in this local prototype.</p>
     <button class="primary-button wide" data-action="auth-preview">Preview sign in</button><button class="secondary-button wide" data-page="home">Continue as guest</button>
     <small>No email or password is collected or stored.</small></div>`;
 }
@@ -706,7 +1328,7 @@ function settingsPage() {
 }
 
 const views = {
-  home, search: discovery, events: eventListing, event: eventDetail, map: mapPage,
+  home, fields: fieldsPage, search: discovery, events: eventListing, event: eventDetail, map: mapPage,
   venues: venuesPage, venue: venueDetail, artists: artistsPage, artist: artistDetail,
   messages: messagesPage, conversation: conversationPage, profile: profilePage, post: postPage,
   crews: crewsPage, circle: circlePage, 'crew-person': crewPersonPage, 'ticket-preview': ticketPreviewPage, login: loginPage,
@@ -718,6 +1340,12 @@ const views = {
 function render() {
   app.innerHTML = shell((views[page] || home)());
   document.body.dataset.screen = page;
+  if (page === 'home') {
+    const activeChip = app.querySelector('.home-slider-header .home-filter.active');
+    if (activeChip && typeof activeChip.scrollIntoView === 'function') {
+      activeChip.scrollIntoView({ behavior: 'auto', inline: 'nearest', block: 'nearest' });
+    }
+  }
 }
 
 function readImage(input) {
@@ -841,10 +1469,13 @@ app.addEventListener('click', async event => {
       state.following = state.following.includes(key) ? state.following.filter(item => item !== key) : [...state.following, key];
       if (!save()) return;
       render();
+    } else if (action === 'feed-read') {
+      go('post', id);
     } else if (action === 'feed-entry') {
-      const post = state.feedPosts.find(item => item.id === id);
-      const event = state.events.find(item => item.id === (post && post.eventId)) || state.events[0];
-      go('ticket-preview', event.id);
+      go('post', id);
+    } else if (action === 'select-field') {
+      homeFilter = actionButton.dataset.value || 'All Spots';
+      go('home');
     }
     else if (action === 'feed-more') go('post', id);
     else if (action === 'feed-comments') go('post', id);
@@ -905,13 +1536,80 @@ app.addEventListener('click', async event => {
       createAudience = ['Designer', 'Manager', 'Anchor'].includes(actionButton.dataset.audience) ? actionButton.dataset.audience : 'Designer';
       go('create-post');
     }
-    else if (action === 'clear-recent-searches') { state.recentSearches = []; if (!save()) return; render(); }
-    else if (action === 'use-recent') {
+    else if (action === 'focus-search') {
+      const input = document.getElementById('search');
+      if (input && document.activeElement !== input) input.focus();
+      if (!searchExpanded) expandSearch();
+    } else if (action === 'close-search') {
+      collapseSearch(true);
+    } else if (action === 'clear-search') {
+      query = '';
+      activeSuggestionIndex = -1;
+      const input = document.getElementById('search');
+      if (input) {
+        input.value = '';
+        input.focus();
+      }
+      updateSearchClearButton();
+      if (!searchExpanded) expandSearch();
+      else updateSearchSuggestions();
+      updateDiscoveryBody();
+    } else if (action === 'remove-recent') {
+      const value = actionButton.dataset.value || '';
+      state.recentSearches = state.recentSearches.filter(item => item.toLowerCase() !== value.toLowerCase());
+      if (!save()) return;
+      if (searchExpanded) {
+        updateSearchSuggestions();
+        updateDiscoveryBody();
+      } else {
+        render();
+      }
+    } else if (action === 'fill-suggestion') {
+      const value = actionButton.dataset.value || '';
+      query = value;
+      activeSuggestionIndex = -1;
+      const input = document.getElementById('search');
+      if (input) {
+        input.value = query;
+        input.focus();
+        input.setSelectionRange(query.length, query.length);
+      }
+      updateSearchClearButton();
+      if (!searchExpanded) expandSearch();
+      else updateSearchSuggestions();
+      updateDiscoveryBody();
+    } else if (action === 'select-suggestion') {
+      const value = actionButton.dataset.value || '';
+      const targetPage = actionButton.dataset.targetPage;
+      const targetId = actionButton.dataset.targetId || '';
+      addRecentSearch(value);
+      if (targetPage) {
+        go(targetPage, targetId);
+      } else {
+        query = value;
+        searchCategory = 'All';
+        searchType = 'All';
+        searchExpanded = false;
+        activeSuggestionIndex = -1;
+        render();
+      }
+    } else if (action === 'clear-recent-searches') {
+      state.recentSearches = [];
+      if (!save()) return;
+      if (searchExpanded) {
+        updateSearchSuggestions();
+        updateDiscoveryBody();
+      } else {
+        render();
+      }
+    } else if (action === 'use-recent') {
       historyStack.push(page);
       page = 'search';
       query = actionButton.dataset.value || '';
       searchCategory = 'All';
       searchType = 'All';
+      searchExpanded = false;
+      activeSuggestionIndex = -1;
       render();
     } else if (action === 'toggle-setting') {
       const key = id;
@@ -934,7 +1632,7 @@ app.addEventListener('click', async event => {
       if (window.confirm('Reset all Truss demo data in this browser?')) {
         state = structuredClone(seed);
         if (!save()) return;
-        page = 'home'; historyStack = []; query = ''; activeFilter = 'All'; searchCategory = 'All'; searchType = 'All'; searchCity = 'All locations'; searchSort = 'Relevance'; homeFilter = 'All Spots'; createAudience = 'Designer'; profileTab = 'activity'; savedTab = 'events'; circleTab = 'overview'; showFilterSheet = false; render();
+        page = 'home'; historyStack = []; query = ''; activeFilter = 'All'; searchCategory = 'All'; searchType = 'All'; searchCity = 'All locations'; searchSort = 'Relevance'; homeFilter = 'All Spots'; createAudience = 'Designer'; profileTab = 'activity'; savedTab = 'events'; circleTab = 'overview'; showFilterSheet = false; searchExpanded = false; activeSuggestionIndex = -1; render();
       }
     }
     return;
@@ -952,7 +1650,44 @@ app.addEventListener('click', async event => {
   if (card && !event.target.closest('button')) go(card.dataset.open, card.dataset.id);
 });
 
+app.addEventListener('focusin', event => {
+  if (event.target.id === 'search' && page === 'search' && !searchExpanded) {
+    expandSearch();
+  }
+});
+
 app.addEventListener('keydown', event => {
+  if (event.target.id === 'search' && page === 'search') {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      collapseSearch(true);
+      return;
+    }
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      if (!searchExpanded) expandSearch();
+      const rows = [...app.querySelectorAll('#search-suggestions .suggestion-row')];
+      if (!rows.length) return;
+      event.preventDefault();
+      activeSuggestionIndex = event.key === 'ArrowDown'
+        ? (activeSuggestionIndex + 1) % rows.length
+        : (activeSuggestionIndex <= 0 ? rows.length - 1 : activeSuggestionIndex - 1);
+      rows.forEach((row, index) => {
+        const isCurrent = index === activeSuggestionIndex;
+        row.classList.toggle('active', isCurrent);
+        row.setAttribute('aria-selected', String(isCurrent));
+        if (isCurrent) row.scrollIntoView({ block: 'nearest' });
+      });
+      return;
+    }
+    if (event.key === 'Enter' && searchExpanded && activeSuggestionIndex >= 0) {
+      const activeMain = app.querySelector(`#search-suggestions .suggestion-row[data-suggestion-index="${activeSuggestionIndex}"] .suggestion-main`);
+      if (activeMain) {
+        event.preventDefault();
+        activeMain.click();
+        return;
+      }
+    }
+  }
   if ((event.key === 'Enter' || event.key === ' ') && event.target.matches('[data-open]')) {
     event.preventDefault();
     go(event.target.dataset.open, event.target.dataset.id);
@@ -961,12 +1696,12 @@ app.addEventListener('keydown', event => {
 
 app.addEventListener('input', event => {
   if (event.target.id === 'search') {
-    const position = event.target.selectionStart;
     query = event.target.value;
-    render();
-    const input = document.getElementById('search');
-    input.focus();
-    if (position !== null) input.setSelectionRange(position, position);
+    activeSuggestionIndex = -1;
+    updateSearchClearButton();
+    if (!searchExpanded) expandSearch();
+    else updateSearchSuggestions();
+    updateDiscoveryBody();
   } else if (event.target.id === 'crew-search') {
     const position = event.target.selectionStart;
     crewSearch = event.target.value;
@@ -991,6 +1726,8 @@ app.addEventListener('submit', async event => {
   try {
     if (form.id === 'search-form') {
       addRecentSearch(query);
+      searchExpanded = false;
+      activeSuggestionIndex = -1;
       render();
     } else if (form.id === 'event-form') {
       const image = await readImage(form.querySelector('#image'));
