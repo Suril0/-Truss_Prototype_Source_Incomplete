@@ -2,8 +2,9 @@
 
 const app = document.getElementById('app');
 const storageKey = 'truss-wireframes-v2';
+const defaultUserAvatar = 'assets/avatar-aarav.jpg';
 const seed = {
-  profile: { name: 'Ansh Kapadia', handle: '@ansh.intent', role: 'Designer', city: 'Greenpoint, Brooklyn • NY', bio: 'founder of intent studio, designer by profession', website: 'https://intentstudio.design', affiliations: ['Intent Studio'], showVerifiedBadge: true, showDisciplineBadge: true, avatar: '', interests: ['Design', 'Venue Acoustics', 'Rigging'], stats: { projects: '42', followers: '3.4k', following: '582' } },
+  profile: { signedIn: true, name: 'Ansh Kapadia', handle: '@ansh.intent', role: 'Designer', city: 'Greenpoint, Brooklyn • NY', bio: 'founder of intent studio, designer by profession', website: 'https://intentstudio.design', affiliations: ['Intent Studio'], showVerifiedBadge: true, showDisciplineBadge: true, avatar: defaultUserAvatar, interests: ['Design', 'Venue Acoustics', 'Rigging'], stats: { projects: '42', followers: '3.4k', following: '582' } },
   events: [
     { id: 'e1', title: 'seedhe maut show', category: 'Show', date: 'Tonight, 10 PM', venue: 'JNS Stadium, Delhi', venueId: 'v3', price: '$24', detail: 'Tier 2', image: 'assets/event-1.png', lineup: ['encore', 'calm', '+2 more'], spots: '180 spots left', saved: false },
     { id: 'e2', title: 'design workshop', category: 'Design', date: 'Saturday, 4 PM', venue: 'IIT Delhi · Innovation Park', venueId: 'v2', price: 'Free', detail: 'Limited entry', image: 'assets/event-2.png', lineup: ['Studio Truss', 'ansh'], spots: 'Limited entry', saved: false },
@@ -14,7 +15,7 @@ const seed = {
       id: 'fp1', kind: 'event', audience: 'Designer', author: 'ANSH', handle: '@ansh.intent', time: '18m ago',
       category: 'FIGCOM', title: 'DESIGNER JAMMING', location: 'Bengaluru, Karnataka · 0.8 mi away',
       tag: 'CONFERENCE', tags: ['#designer', '#figma', '#conference'],
-      avatar: 'assets/profile.png',
+      avatar: defaultUserAvatar,
       image: 'assets/post-design-studio.jpg',
       images: ['assets/post-design-studio.jpg', 'assets/home-photo-1.png', 'assets/post-gallery-night.jpg'],
       body: 'Had an opportunity to work for figma to organize figcom as an event speaker. had great experience',
@@ -305,6 +306,8 @@ try {
     ? {
         ...seed.profile,
         ...(state.profile || {}),
+        signedIn: state.profile && state.profile.signedIn !== undefined ? state.profile.signedIn : true,
+        avatar: (state.profile && state.profile.avatar) ? state.profile.avatar : seed.profile.avatar,
         affiliations: Array.isArray(state.profile && state.profile.affiliations) ? state.profile.affiliations : structuredClone(seed.profile.affiliations),
         stats: { ...seed.profile.stats, ...((state.profile && state.profile.stats) || {}) }
       }
@@ -381,7 +384,7 @@ const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({
 const normalizeHandle = value => String(value || '').trim().toLowerCase();
 const initials = name => String(name || '?').trim().split(/\s+/).slice(0, 2).map(part => part[0] || '').join('').toUpperCase();
 const crewPersonId = person => person.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const profileAvatar = () => esc(state.profile.avatar || 'assets/profile.png');
+const profileAvatar = () => esc(state.profile.avatar || defaultUserAvatar);
 
 function toast(message) {
   const node = document.getElementById('toast');
@@ -449,12 +452,41 @@ function resetEditProfileDrafts() {
 
 const postFlowPages = new Set(['create', 'create-post', 'create-details', 'create-tag-people', 'create-event-dir', 'create-prod-shift']);
 let disciplineReturnTarget = 'edit-profile';
+let navBarAnimate = true;
+let lastRenderedPage = '';
+let lastStepProgress = 0;
+let currentRenderBarAnimate = true;
+let currentStepFromPct = 0;
+
+function getStepBarProgress() {
+  if (page === 'create' || page === 'create-post') return 35;
+  if (page === 'create-details') return 72;
+  if (page === 'create-tag-people' || page === 'create-event-dir') return 86;
+  if (page === 'create-prod-shift') return 92;
+  if (page === 'primary-discipline' && disciplineReturnTarget === 'create-details') return 86;
+  return null;
+}
+
+function screenLoadingBar(mode = 'nav', progressPct = 100) {
+  if (mode === 'step') {
+    const target = Math.max(8, Math.min(100, Number(progressPct) || 35));
+    const from = currentRenderBarAnimate ? currentStepFromPct : target;
+    return `<div class="truss-load-bar is-step ${currentRenderBarAnimate ? 'is-animating' : ''}" role="progressbar" aria-label="Post creation progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${target}">
+      <span class="truss-load-bar-fill" style="--load-from:${from}%;--load-target:${target}%"></span>
+    </div>`;
+  }
+  return `<div class="truss-load-bar is-nav ${currentRenderBarAnimate ? 'is-animating' : 'is-settled'}" role="progressbar" aria-label="Screen loading indicator" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+    <span class="truss-load-bar-fill"></span>
+  </div>`;
+}
 
 function go(nextPage, id) {
   searchExpanded = false;
   activeSuggestionIndex = -1;
   shareModalProfile = null;
   shareCopied = false;
+  if (postFlow) postFlow.albumMenuOpen = false;
+  navBarAnimate = true;
   const editFlow = new Set(['edit-profile', 'primary-discipline']);
   if (!editFlow.has(page) && nextPage === 'edit-profile') resetEditProfileDrafts();
   if (editFlow.has(page) && !editFlow.has(nextPage) && !postFlowPages.has(nextPage)) resetEditProfileDrafts();
@@ -478,6 +510,8 @@ function back() {
   activeSuggestionIndex = -1;
   shareModalProfile = null;
   shareCopied = false;
+  if (postFlow) postFlow.albumMenuOpen = false;
+  navBarAnimate = true;
   const prevPage = historyStack.pop() || 'home';
   const editFlow = new Set(['edit-profile', 'primary-discipline']);
   if (editFlow.has(page) && !editFlow.has(prevPage) && !postFlowPages.has(prevPage)) resetEditProfileDrafts();
@@ -499,18 +533,14 @@ const homeSliderHeader = () => `
       <button class="home-filter home-filter-more" data-page="fields" aria-label="See more creative fields"><span>See More →</span></button>
     </div>
     <button class="home-notifications" data-page="notifications" aria-label="Notifications">${bellIconSvg}${state.notifications.length && state.settings.notifications ? '<span class="bubble"></span>' : ''}</button>
+    ${screenLoadingBar('nav')}
   </header>`;
+
+const customHeaderPages = new Set(['home', 'crew-person', 'artist', 'profile', 'edit-profile', 'primary-discipline', 'settings', ...postFlowPages]);
 
 const header = () => {
   if (page === 'home') return homeSliderHeader();
-  if (page === 'crew-person' || page === 'artist' || page === 'profile' || page === 'edit-profile' || page === 'primary-discipline' || page === 'settings' || postFlowPages.has(page)) return '';
-  return `
-  <header class="header header-no-logo">
-    <div class="header-actions">
-      <button class="icon-btn notification-btn" data-page="notifications" aria-label="Notifications">${bellIconSvg}${state.notifications.length && state.settings.notifications ? '<span class="bubble"></span>' : ''}</button>
-      <button class="avatar-button" data-page="profile" aria-label="Open profile"><img src="${profileAvatar()}" alt=""></button>
-    </div>
-  </header>`;
+  return '';
 };
 
 const navIcons = {
@@ -530,12 +560,17 @@ const navItems = [
 
 function nav() {
   const hasUnreadMessages = state.messages.some(item => item.unread);
+  const isSignedIn = state.profile && state.profile.signedIn !== false;
   return `<nav class="navbar" aria-label="Main navigation">${navItems.map(([id, icon, label]) => {
     const active = page === id || (id === 'messages' && page === 'conversation') || (id === 'search' && (page === 'crews' || page === 'circle' || page === 'crew-person'));
     const dot = id === 'messages' && hasUnreadMessages ? '<span class="nav-dot" aria-hidden="true"></span>' : '';
+    const isProfileAvatar = id === 'profile' && isSignedIn;
+    const symbolInner = isProfileAvatar
+      ? `<span class="nav-avatar"><img src="${profileAvatar()}" alt="${esc(state.profile.name || 'Profile')}"></span>`
+      : `${icon}${dot}`;
     return `
-    <button class="navitem ${active ? 'active ' : ''}${id === 'create' ? 'create' : ''}" data-nav="${id}" aria-label="${label}"${active ? ' aria-current="page"' : ''}>
-      <span class="symbol">${icon}${dot}</span>
+    <button class="navitem ${active ? 'active ' : ''}${id === 'create' ? 'create' : ''}${isProfileAvatar ? 'profile-avatar' : ''}" data-nav="${id}" aria-label="${label}"${active ? ' aria-current="page"' : ''}>
+      <span class="symbol">${symbolInner}</span>
     </button>`;
   }).join('')}</nav>`;
 }
@@ -679,7 +714,7 @@ function shareProfileModal() {
   </div>`;
 }
 
-const shell = content => `${header()}<main class="view">${content}</main>${page === 'edit-profile' || page === 'primary-discipline' || page === 'settings' || postFlowPages.has(page) ? '' : nav()}${shareProfileModal()}`;
+const shell = content => `${header()}${customHeaderPages.has(page) ? '' : `<div class="top-load-anchor">${screenLoadingBar('nav')}</div>`}<main class="view">${content}</main>${page === 'edit-profile' || page === 'primary-discipline' || page === 'settings' || postFlowPages.has(page) ? '' : nav()}${shareProfileModal()}`;
 const sectionHeading = (title, subtitle = '', actionLabel = '', action = '') => `
   <div class="section-heading">
     <div><h2>${title}</h2>${subtitle ? `<p>${subtitle}</p>` : ''}</div>
@@ -1131,7 +1166,10 @@ function feedPost(post) {
     ? post.images.slice(0, 4)
     : [post.image || 'assets/home-feature.png'];
   const coverImage = post.image || galleryImages[0] || 'assets/home-feature.png';
-  const avatarSrc = post.avatar || (post.id === 'fp1' || post.id === 'fp-sid' ? (state.profile.avatar || 'assets/profile.png') : '');
+  const isOwnPost = normalizeHandle(post.handle) === normalizeHandle(state.profile.handle || '@ansh.intent');
+  const avatarSrc = isOwnPost
+    ? (state.profile.avatar || defaultUserAvatar)
+    : (post.avatar || (post.id === 'fp-sid' ? 'assets/profile.png' : ''));
   const tags = Array.isArray(post.tags) ? post.tags : [];
   const mediaBlock = post.kind === 'crew'
     ? `<div class="feed-gallery">${galleryImages.map((src, index) => `
@@ -1505,7 +1543,8 @@ function profilePage() {
       : allOwnCards.filter(item => item.category === profileSubCategory));
   const myPostsCount = 28 + userCreatedPosts.length;
   const savedCount = 14 + savedCardsFromFeed.length;
-  const hasAvatarImg = Boolean(state.profile.avatar);
+  const ownAvatarSrc = state.profile.avatar || defaultUserAvatar;
+  const hasAvatarImg = Boolean(ownAvatarSrc);
   const handle = normalizeHandle(state.profile.handle || `@${String(state.profile.name || 'ansh').toLowerCase().split(/\s+/)[0]}.intent`);
 
   return `<div class="own-profile-screen">
@@ -1514,12 +1553,13 @@ function profilePage() {
         ${bellIconSvg}
         ${state.notifications.length && state.settings.notifications ? '<span class="up-notif-dot" aria-hidden="true"></span>' : ''}
       </button>
+      ${screenLoadingBar('nav')}
     </header>
     <div class="up-scroll-body">
       <section class="up-header-section">
         <div class="up-identity-row">
           <div class="up-avatar-wrap">
-            <div class="up-avatar-circle">${hasAvatarImg ? `<img src="${esc(state.profile.avatar)}" alt="${esc(state.profile.name)}">` : ownProfileIcons.avatarSilhouette}</div>
+            <div class="up-avatar-circle">${hasAvatarImg ? `<img src="${esc(ownAvatarSrc)}" alt="${esc(state.profile.name)}">` : ownProfileIcons.avatarSilhouette}</div>
             ${state.profile.showVerifiedBadge !== false ? `<span class="up-avatar-verified" aria-label="Verified">${ownProfileIcons.check}</span>` : ''}
           </div>
           <div class="up-identity-copy">
@@ -1644,6 +1684,7 @@ function primaryDisciplinePage() {
       <button class="pd-close-btn" type="button" data-action="close-primary-discipline" aria-label="Close Primary Discipline">${disciplineIcons.close}</button>
       <h1>Primary Discipline</h1>
       <button class="pd-save-btn" type="button" data-action="save-primary-discipline">Save</button>
+      ${disciplineReturnTarget === 'create-details' ? screenLoadingBar('step', 86) : screenLoadingBar('nav')}
     </header>
 
     <div class="pd-content">
@@ -1716,13 +1757,14 @@ function editProfilePage() {
   const verifiedOn = editProfileDraftVerified !== null
     ? editProfileDraftVerified
     : (state.profile.showVerifiedBadge !== false);
-  const avatarPreview = editProfileDraftAvatar !== null ? editProfileDraftAvatar : (state.profile.avatar || '');
+  const avatarPreview = editProfileDraftAvatar !== null ? editProfileDraftAvatar : (state.profile.avatar || defaultUserAvatar);
 
   return `<div class="edit-profile-screen">
     <header class="ep-topbar">
       <button class="ep-cancel-btn" type="button" data-action="cancel-edit-profile">${editProfileIcons.chevronLeft}<span>Cancel</span></button>
       <h1>Edit Profile</h1>
       <button class="ep-done-btn" type="submit" form="profile-form">Done</button>
+      ${screenLoadingBar('nav')}
     </header>
 
     <form id="profile-form" class="ep-form">
@@ -2020,12 +2062,15 @@ const productionShifts = [
   { id: 'shift-04', shortLabel: 'Shift 04', title: 'Strike & De-rig', time: '00:00 – 08:00 (8 hrs call)', hoursPerDay: 8, rightTag: 'LOAD OUT', lead: 'Kabir Mehta (#RIG-882)' }
 ];
 
+const postAlbumOptions = ['Recents', 'Stage & Rigging', 'FOH & Lighting', 'Videos'];
+
 let postFlow = null;
 function createDefaultPostFlow() {
   return {
     selectedMediaIds: ['m1', 'm2', 'm3'],
     multiSelect: true,
     album: 'Recents',
+    albumMenuOpen: false,
     proofOnly: false,
     carouselIndex: 0,
     aspectRatio: '1:1',
@@ -2088,6 +2133,7 @@ function createHubPage() {
       </button>
       <h1>Media Pick</h1>
       <span class="pf-header-spacer" aria-hidden="true"></span>
+      ${screenLoadingBar('step', 35)}
     </header>
 
     <section class="pf-s1-banner">
@@ -2108,11 +2154,28 @@ function createHubPage() {
     </section>
 
     <section class="pf-s1-controls">
-      <button class="pf-s1-album-btn" type="button" data-action="pf-cycle-album">
-        <img src="${postFlowIcons.s1Folder}" alt="" width="15" height="12">
-        <span>${esc(pf.album)}</span>
-        <img src="${postFlowIcons.s1ChevronDown}" alt="" width="9" height="6">
-      </button>
+      <div class="pf-s1-album-wrap ${pf.albumMenuOpen ? 'open' : ''}">
+        <button class="pf-s1-album-btn ${pf.albumMenuOpen ? 'open' : ''}" type="button" data-action="pf-toggle-album-menu" aria-haspopup="listbox" aria-expanded="${Boolean(pf.albumMenuOpen)}">
+          <img src="${postFlowIcons.s1Folder}" alt="" width="15" height="12">
+          <span>${esc(pf.album)}</span>
+          <img class="pf-s1-album-caret" src="${postFlowIcons.s1ChevronDown}" alt="" width="9" height="6">
+        </button>
+        ${pf.albumMenuOpen ? `<div class="pf-s1-album-menu" role="listbox" aria-label="Select media album">
+          ${postAlbumOptions.map(opt => {
+            const count = opt === 'Recents'
+              ? postMediaLibrary.length
+              : postMediaLibrary.filter(item => item.album === opt).length;
+            const active = pf.album === opt;
+            return `<button class="pf-s1-album-opt ${active ? 'active' : ''}" type="button" role="option" aria-selected="${active}" data-action="pf-select-album" data-value="${esc(opt)}">
+              <span class="pf-s1-album-opt-label">${esc(opt)}</span>
+              <span class="pf-s1-album-opt-meta">
+                <span class="pf-s1-album-opt-count">${count}</span>
+                ${active ? '<svg class="pf-s1-album-opt-check" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 5"/></svg>' : ''}
+              </span>
+            </button>`;
+          }).join('')}
+        </div>` : ''}
+      </div>
       <div class="pf-s1-controls-right">
         <button class="pf-s1-multi-pill ${pf.multiSelect ? 'active' : ''}" type="button" data-action="pf-toggle-multiselect" aria-pressed="${pf.multiSelect}">
           <img src="${postFlowIcons.s1MultiSelect}" alt="" width="15" height="10">
@@ -2192,7 +2255,7 @@ function createDetailsPage() {
       })()
     : '<span class="pf-s2-placeholder-chip">Tag verified crew</span>';
 
-  const avatarSrc = state.profile.avatar || 'assets/post-flow/step2_details_preview_14.jpg';
+  const avatarSrc = state.profile.avatar || defaultUserAvatar;
 
   return `<div class="pf-screen pf-step2">
     <header class="pf-header pf-header-56">
@@ -2201,6 +2264,7 @@ function createDetailsPage() {
       </button>
       <h1>New Entry</h1>
       <span class="pf-header-spacer" aria-hidden="true"></span>
+      ${screenLoadingBar('step', 72)}
     </header>
 
     <section class="pf-s2-carousel ${pf.aspectRatio === '4:5' ? 'ratio-45' : ''}">
@@ -2299,12 +2363,14 @@ function createDetailsPage() {
           </span>
         </button>
       </div>
+    </section>
 
+    <div class="pf-sticky-footer pf-s2-sticky-footer">
       <button class="pf-s2-share-btn" type="button" data-action="pf-share-project">
         <img src="${postFlowIcons.s2ShareCheck}" alt="" width="18" height="10">
         <span>SHARE PROJECT</span>
       </button>
-    </section>
+    </div>
   </div>`;
 }
 
@@ -2539,6 +2605,7 @@ function createTagPeoplePage() {
       </button>
       <h1>Tag People</h1>
       <span class="pf-header-spacer" aria-hidden="true"></span>
+      ${screenLoadingBar('step', 86)}
     </header>
 
     <div class="pf-tp-search-section">
@@ -2673,6 +2740,7 @@ function createEventDirectoryPage() {
       </button>
       <h1>Event Details</h1>
       <span class="pf-header-spacer" aria-hidden="true"></span>
+      ${screenLoadingBar('step', 86)}
     </header>
 
     <div class="pf-ed-content">
@@ -2738,6 +2806,7 @@ function createProductionShiftPage() {
       </button>
       <h1>Production Shift</h1>
       <span class="pf-header-spacer" aria-hidden="true"></span>
+      ${screenLoadingBar('step', 92)}
     </header>
 
     <div class="pf-ps-content">
@@ -2905,7 +2974,10 @@ function postPage() {
         <div class="feed-author project-author-bar">
           ${(() => {
             const authorSlug = resolveCrewProfileId(post.author, post.handle);
-            const avatarSrc = post.avatar || (post.id === 'fp1' || post.id === 'fp-sid' ? (state.profile.avatar || 'assets/profile.png') : '');
+            const isOwnPost = normalizeHandle(post.handle) === normalizeHandle(state.profile.handle || '@ansh.intent');
+  const avatarSrc = isOwnPost
+    ? (state.profile.avatar || defaultUserAvatar)
+    : (post.avatar || (post.id === 'fp-sid' ? 'assets/profile.png' : ''));
             const inner = `<span class="feed-avatar ${avatarSrc ? 'has-image' : ''}" aria-hidden="true">${avatarSrc ? `<img src="${esc(avatarSrc)}" alt="">` : esc(initials(post.author))}</span>
             <div class="feed-author-copy"><div class="feed-author-name-row"><strong>${esc(post.author)}</strong><span class="feed-verified-badge" aria-label="Verified">${cardIcons.check}</span></div><small>${esc(normalizeHandle(post.handle))} • ${esc(post.time)}</small></div>`;
             return authorSlug
@@ -3242,6 +3314,7 @@ function renderOtherProfilePage(profile) {
         <h1>${esc(profile.name)}</h1>
       </div>
       <button class="op-icon-btn" type="button" data-action="share-other-profile" data-name="${esc(profile.name)}" data-handle="${esc(normalizeHandle(profile.handle))}" data-route="${esc(profile.shareRoute || 'crew-person')}" data-id="${esc(profile.id)}" aria-label="Share profile">${otherProfileIcons.share}</button>
+      ${screenLoadingBar('nav')}
     </header>
 
     <section class="op-identity">
@@ -3409,7 +3482,7 @@ function settingsPage() {
       : 'Current: Circle & Verified Vendors';
   const callSheetAccess = s.callSheetAccess || 'Any Verified Lead';
   const twoFactorOn = s.twoFactorActive !== false;
-  const userAvatar = state.profile.avatar || 'assets/avatar-rohan.jpg';
+  const userAvatar = state.profile.avatar || defaultUserAvatar;
   const userName = state.profile.name || 'Ansh Kapadia';
   const userRole = state.profile.role || 'Designer';
 
@@ -3422,6 +3495,7 @@ function settingsPage() {
     <header class="st-topbar">
       <button class="st-back-btn" type="button" data-action="back">${settingsIcons.backArrow}<span>Back to Profile</span></button>
       <button class="st-help-btn" type="button" data-action="settings-help" aria-label="Support and Help Desk">${settingsIcons.helpCircle}</button>
+      ${screenLoadingBar('nav')}
     </header>
 
     <div class="st-heading">
@@ -3604,8 +3678,15 @@ const views = {
 };
 
 function render() {
+  const stepPct = getStepBarProgress();
+  currentRenderBarAnimate = navBarAnimate || page !== lastRenderedPage;
+  currentStepFromPct = stepPct !== null ? (postFlowPages.has(lastRenderedPage) || (lastRenderedPage === 'primary-discipline' && disciplineReturnTarget === 'create-details') ? lastStepProgress : 0) : 0;
   app.innerHTML = shell((views[page] || home)());
   document.body.dataset.screen = page;
+  navBarAnimate = false;
+  lastRenderedPage = page;
+  if (stepPct !== null) lastStepProgress = stepPct;
+  else lastStepProgress = 0;
   if (page === 'home') {
     const activeChip = app.querySelector('.home-slider-header .home-filter.active');
     if (activeChip && typeof activeChip.scrollIntoView === 'function') {
@@ -3628,6 +3709,17 @@ function readImage(input) {
 }
 
 app.addEventListener('click', async event => {
+  const closedAlbumDropdownOutside = Boolean(
+    postFlow && postFlow.albumMenuOpen && !event.target.closest('.pf-s1-album-wrap')
+  );
+  if (closedAlbumDropdownOutside) {
+    postFlow.albumMenuOpen = false;
+    if (!event.target.closest('[data-nav], [data-action], [data-page], [data-open], [data-home-filter], [data-search-category], [data-search-type], [data-crew-category], [data-profile-tab], [data-profile-subcat], [data-crew-profile-tab], [data-crew-profile-filter], [data-saved-tab], [data-circle-tab], [data-filter-city], [data-filter-sort], [data-filter]')) {
+      render();
+      return;
+    }
+  }
+
   const navButton = event.target.closest('[data-nav]');
   if (navButton) {
     const destination = navButton.dataset.nav;
@@ -3869,10 +3961,15 @@ app.addEventListener('click', async event => {
       const pf = getPostFlow();
       pf.selectedMediaIds = [];
       render();
-    } else if (action === 'pf-cycle-album') {
+    } else if (action === 'pf-toggle-album-menu') {
       const pf = getPostFlow();
-      const albums = ['Recents', 'Stage & Rigging', 'FOH & Lighting', 'Videos'];
-      pf.album = albums[(albums.indexOf(pf.album) + 1) % albums.length];
+      pf.albumMenuOpen = !pf.albumMenuOpen;
+      render();
+    } else if (action === 'pf-select-album') {
+      const pf = getPostFlow();
+      const nextAlbum = actionButton.dataset.value || 'Recents';
+      pf.album = postAlbumOptions.includes(nextAlbum) ? nextAlbum : 'Recents';
+      pf.albumMenuOpen = false;
       render();
     } else if (action === 'pf-toggle-multiselect') {
       const pf = getPostFlow();
@@ -3960,7 +4057,7 @@ app.addEventListener('click', async event => {
           `#${String(ev.shortName || 'event').split(/\s+/)[0].toLowerCase().replace(/[^a-z0-9]/g, '') || 'event'}`,
           '#verified'
         ],
-        avatar: state.profile.avatar || 'assets/post-flow/step2_details_preview_14.jpg',
+        avatar: state.profile.avatar || defaultUserAvatar,
         image: imgs[0],
         images: imgs,
         body: pf.logStatement.trim() || 'Verified stage production milestone.',
@@ -3984,6 +4081,7 @@ app.addEventListener('click', async event => {
       historyStack = [];
       page = 'home';
       selectedId = '';
+      navBarAnimate = true;
       render();
       window.scrollTo(0, 0);
       toast('Project shared to Home feed');
@@ -4721,6 +4819,13 @@ if (routeFromHash && views[routeFromHash]) {
   page = routeFromHash;
   selectedId = sharedRoute.get(routeFromHash) || '';
 }
+
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && postFlow && postFlow.albumMenuOpen) {
+    postFlow.albumMenuOpen = false;
+    render();
+  }
+});
 
 render();
 if (storageLoadError) toast(storageLoadError);
