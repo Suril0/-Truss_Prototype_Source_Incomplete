@@ -447,6 +447,9 @@ function resetEditProfileDrafts() {
   editProfileDraftFields = null;
 }
 
+const postFlowPages = new Set(['create', 'create-post', 'create-details', 'create-tag-people', 'create-event-dir', 'create-prod-shift']);
+let disciplineReturnTarget = 'edit-profile';
+
 function go(nextPage, id) {
   searchExpanded = false;
   activeSuggestionIndex = -1;
@@ -454,7 +457,10 @@ function go(nextPage, id) {
   shareCopied = false;
   const editFlow = new Set(['edit-profile', 'primary-discipline']);
   if (!editFlow.has(page) && nextPage === 'edit-profile') resetEditProfileDrafts();
-  if (editFlow.has(page) && !editFlow.has(nextPage)) resetEditProfileDrafts();
+  if (editFlow.has(page) && !editFlow.has(nextPage) && !postFlowPages.has(nextPage)) resetEditProfileDrafts();
+  if ((nextPage === 'create' || nextPage === 'create-post') && !postFlowPages.has(page) && page !== 'primary-discipline') {
+    resetPostFlowState();
+  }
   if (nextPage === 'events') { activeFilter = 'All'; }
   if (nextPage === 'search') { query = ''; searchCategory = 'All'; searchType = 'All'; searchCity = 'All locations'; searchSort = 'Relevance'; }
   if (nextPage === 'circle') circleTab = 'overview';
@@ -474,7 +480,7 @@ function back() {
   shareCopied = false;
   const prevPage = historyStack.pop() || 'home';
   const editFlow = new Set(['edit-profile', 'primary-discipline']);
-  if (editFlow.has(page) && !editFlow.has(prevPage)) resetEditProfileDrafts();
+  if (editFlow.has(page) && !editFlow.has(prevPage) && !postFlowPages.has(prevPage)) resetEditProfileDrafts();
   page = prevPage;
   render();
   window.scrollTo(0, 0);
@@ -497,7 +503,7 @@ const homeSliderHeader = () => `
 
 const header = () => {
   if (page === 'home') return homeSliderHeader();
-  if (page === 'crew-person' || page === 'artist' || page === 'profile' || page === 'edit-profile' || page === 'primary-discipline' || page === 'settings') return '';
+  if (page === 'crew-person' || page === 'artist' || page === 'profile' || page === 'edit-profile' || page === 'primary-discipline' || page === 'settings' || postFlowPages.has(page)) return '';
   return `
   <header class="header header-no-logo">
     <div class="header-actions">
@@ -673,7 +679,7 @@ function shareProfileModal() {
   </div>`;
 }
 
-const shell = content => `${header()}<main class="view">${content}</main>${page === 'edit-profile' || page === 'primary-discipline' || page === 'settings' ? '' : nav()}${shareProfileModal()}`;
+const shell = content => `${header()}<main class="view">${content}</main>${page === 'edit-profile' || page === 'primary-discipline' || page === 'settings' || postFlowPages.has(page) ? '' : nav()}${shareProfileModal()}`;
 const sectionHeading = (title, subtitle = '', actionLabel = '', action = '') => `
   <div class="section-heading">
     <div><h2>${title}</h2>${subtitle ? `<p>${subtitle}</p>` : ''}</div>
@@ -1840,14 +1846,1015 @@ function editProfilePage() {
   </div>`;
 }
 
+const postFlowIcons = {
+  s1Entry: 'assets/post-flow/icons/step1_imgContainer_01.svg',
+  s1ArrowRight: 'assets/post-flow/icons/step1_imgContainer1_02.svg',
+  s1Folder: 'assets/post-flow/icons/step1_imgContainer2_03.svg',
+  s1ChevronDown: 'assets/post-flow/icons/step1_imgContainer3_04.svg',
+  s1MultiSelect: 'assets/post-flow/icons/step1_imgContainer4_05.svg',
+  s1FilterSliders: 'assets/post-flow/icons/step1_imgContainer5_06.svg',
+  s1ChipClose: 'assets/post-flow/icons/step1_imgContainer6_07.svg',
+  s1MetaCheck: 'assets/post-flow/icons/step1_imgContainer7_08.svg',
+  s1Play: 'assets/post-flow/icons/step1_imgContainer8_09.svg',
+  s1Back: 'assets/post-flow/icons/step1_imgBxArrowBack_10.svg',
+  s2Aspect: 'assets/post-flow/icons/step2_imgContainer_11.svg',
+  s2Prev: 'assets/post-flow/icons/step2_imgContainer1_12.svg',
+  s2Next: 'assets/post-flow/icons/step2_imgContainer2_13.svg',
+  s2VerifyCheck: 'assets/post-flow/icons/step2_imgContainer3_14.svg',
+  s2At: 'assets/post-flow/icons/step2_imgContainer4_15.svg',
+  s2ChevronRight: 'assets/post-flow/icons/step2_imgContainer5_16.svg',
+  s2EventCal: 'assets/post-flow/icons/step2_imgContainer6_17.svg',
+  s2Credential: 'assets/post-flow/icons/step2_imgContainer7_18.svg',
+  s2Pin: 'assets/post-flow/icons/step2_imgContainer8_19.svg',
+  s2DateCal: 'assets/post-flow/icons/step2_imgContainer9_20.svg',
+  s2ShareCheck: 'assets/post-flow/icons/step2_imgContainer10_21.svg',
+  s2Back: 'assets/post-flow/icons/step2_imgContainer11_22.svg',
+  tmQrScan: 'assets/post-flow/icons/tag_modal_imgContainer_23.svg',
+  tmVerifyCheck: 'assets/post-flow/icons/tag_modal_imgContainer1_24.svg',
+  tmRemove: 'assets/post-flow/icons/tag_modal_imgContainer2_25.svg',
+  tmInviteUser: 'assets/post-flow/icons/tag_modal_imgContainer3_26.svg',
+  tmLink: 'assets/post-flow/icons/tag_modal_imgContainer4_27.svg',
+  tmSms: 'assets/post-flow/icons/tag_modal_imgContainer5_28.svg',
+  tmConfirmArrow: 'assets/post-flow/icons/tag_modal_imgContainer6_29.svg',
+  tmClose: 'assets/post-flow/icons/tag_modal_imgContainer7_30.svg',
+  tsClose: 'assets/post-flow/icons/tag_search_imgContainer_31.svg',
+  tsSearch: 'assets/post-flow/icons/tag_search_imgMargin_32.svg',
+  tsClear: 'assets/post-flow/icons/tag_search_imgContainer1_33.svg',
+  tsAtOrange: 'assets/post-flow/icons/tag_search_imgContainer2_34.svg',
+  tsCheck: 'assets/post-flow/icons/tag_search_imgContainer3_35.svg',
+  tsPlusWhite: 'assets/post-flow/icons/tag_search_imgContainer4_36.svg',
+  tsInviteUser: 'assets/post-flow/icons/tag_search_imgContainer5_37.svg',
+  tsWhatsapp: 'assets/post-flow/icons/tag_search_imgContainer6_38.svg',
+  tsPhone: 'assets/post-flow/icons/tag_search_imgContainer7_39.svg',
+  tsDoneCheck: 'assets/post-flow/icons/tag_search_imgContainer8_40.svg',
+  teSearch: 'assets/post-flow/icons/tag_empty_imgIcon_41.svg',
+  teClearCircle: 'assets/post-flow/icons/tag_empty_imgContainer_42.svg',
+  tePinOrange: 'assets/post-flow/icons/tag_empty_imgContainer1_43.svg',
+  teRadar: 'assets/post-flow/icons/tag_empty_imgSvgVectorCrosshairTargetSilhouette_44.svg',
+  teAlertBang: 'assets/post-flow/icons/tag_empty_imgContainer2_45.svg',
+  teReset: 'assets/post-flow/icons/tag_empty_imgContainer3_46.svg',
+  teShieldOrange: 'assets/post-flow/icons/tag_empty_imgContainer4_47.svg',
+  tePlusDark: 'assets/post-flow/icons/tag_empty_imgContainer5_48.svg',
+  teClose: 'assets/post-flow/icons/tag_empty_imgContainer6_49.svg',
+  edSearch: 'assets/post-flow/icons/event_dir_imgContainer_50.svg',
+  edClear: 'assets/post-flow/icons/event_dir_imgContainer1_51.svg',
+  edPinOrange: 'assets/post-flow/icons/event_dir_imgContainer2_52.svg',
+  edShieldOrange: 'assets/post-flow/icons/event_dir_imgContainer3_53.svg',
+  edVerifiedCheck: 'assets/post-flow/icons/event_dir_imgContainer4_54.svg',
+  edSelectedCheck: 'assets/post-flow/icons/event_dir_imgContainer5_55.svg',
+  edPlus: 'assets/post-flow/icons/event_dir_imgContainer6_56.svg',
+  edCompass: 'assets/post-flow/icons/event_dir_imgContainer7_57.svg',
+  edDwgUpload: 'assets/post-flow/icons/event_dir_imgContainer8_58.svg',
+  edConfirmArrow: 'assets/post-flow/icons/event_dir_imgContainer9_59.svg',
+  edBack: 'assets/post-flow/icons/event_dir_imgContainer10_60.svg',
+  psPrevMonth: 'assets/post-flow/icons/prod_shift_imgContainer_61.svg',
+  psNextMonth: 'assets/post-flow/icons/prod_shift_imgContainer1_62.svg',
+  psShiftChecked: 'assets/post-flow/icons/prod_shift_imgContainer2_63.svg',
+  psShiftUnchecked: 'assets/post-flow/icons/prod_shift_imgContainer3_64.svg',
+  psTelemetryBadge: 'assets/post-flow/icons/prod_shift_imgContainer4_65.svg',
+  psApplyArrow: 'assets/post-flow/icons/prod_shift_imgContainer5_66.svg',
+  psBack: 'assets/post-flow/icons/prod_shift_imgContainer6_67.svg'
+};
+
+const postMediaLibrary = [
+  { id: 'm1', label: 'Main Stage Truss', album: 'Stage & Rigging', image: 'assets/post-flow/step1_media_picker_01.jpg', previewImage: 'assets/post-flow/step2_details_preview_13.jpg', badge: 'RAW', kind: 'proof' },
+  { id: 'm2', label: 'DiGiCo SD12 FOH', album: 'FOH & Lighting', image: 'assets/post-flow/step1_media_picker_02.jpg', badge: '4K', kind: 'proof' },
+  { id: 'm3', label: 'Roof Rigging Grid', album: 'Stage & Rigging', image: 'assets/post-flow/step1_media_picker_03.jpg', badge: 'HDR', kind: 'proof' },
+  { id: 'm4', label: 'Stage Sync Check', album: 'Videos', image: 'assets/post-flow/step1_media_picker_04.jpg', duration: '0:42', kind: 'video' },
+  { id: 'm5', label: 'Stage Crowd Wide', album: 'Stage & Rigging', image: 'assets/post-flow/step1_media_picker_05.jpg', kind: 'photo' },
+  { id: 'm6', label: 'Backstage Load-In', album: 'Stage & Rigging', image: 'assets/post-flow/step1_media_picker_06.jpg', kind: 'photo' },
+  { id: 'm7', label: 'Robotic Light Array', album: 'FOH & Lighting', image: 'assets/post-flow/step1_media_picker_07.jpg', kind: 'photo' },
+  { id: 'm8', label: 'Line Array Hang', album: 'Videos', image: 'assets/post-flow/step1_media_picker_08.jpg', duration: '1:18', kind: 'video' },
+  { id: 'm9', label: 'Power Gen Distro', album: 'Stage & Rigging', image: 'assets/post-flow/step1_media_picker_09.jpg', kind: 'photo' },
+  { id: 'm10', label: 'DMX Lighting Desk', album: 'FOH & Lighting', image: 'assets/post-flow/step1_media_picker_10.jpg', kind: 'photo' },
+  { id: 'm11', label: 'Pyro Flame Test', album: 'Videos', image: 'assets/post-flow/step1_media_picker_11.jpg', duration: '0:15', kind: 'video' },
+  { id: 'm12', label: 'Camera Crane Jib', album: 'FOH & Lighting', image: 'assets/post-flow/step1_media_picker_12.jpg', kind: 'photo' }
+];
+
+const tagCrewDirectory = [
+  { id: 'tc1', name: 'Kabir Mehta', handle: '@kabir_rigs', role: 'Stage Rigging Lead', badge: 'RIG', badgeTone: 'light', dept: 'Riggers & Stage', skills: ['Stage Rigging Lead'], avatar: 'assets/post-flow/tag_people_modal_15.jpg', suggestedAvatar: 'assets/post-flow/tag_people_empty_21.jpg', suggestedSub: 'Master Electrician • Stage Left', verified: true },
+  { id: 'tc2', name: 'Priya Kulkarni', handle: '@priya.k', role: 'Audio System Tech', badge: 'FOH', badgeTone: 'peach', dept: 'Audio / FOH', skills: ['Audio System Tech'], avatar: 'assets/post-flow/tag_people_modal_16.jpg', suggestedAvatar: 'assets/post-flow/tag_people_empty_22.jpg', suggestedSub: 'FOH Lead • Rigging Level II', verified: true },
+  { id: 'tc3', name: 'Rahul Sharma', handle: '@rahul_lights', role: 'GrandMA3 Programmer', badge: 'LX', badgeTone: 'light', dept: 'Lighting (GrandMA)', skills: ['GrandMA3 Programmer'], avatar: 'assets/post-flow/tag_people_modal_17.jpg', verified: true },
+  { id: 'tc4', name: 'Arjun Mehta', handle: '@arjun.audio', role: 'Lead Audio Engineer', badge: 'FOH', badgeTone: 'peach', dept: 'Audio / FOH', skills: ['Lead Audio Engineer'], avatar: 'assets/post-flow/tag_people_search_18.jpg', verified: true },
+  { id: 'tc5', name: 'Arjun Kulkarni', handle: '@arjun_rigs', role: 'High-Access Motor Lead', badge: 'RIG', badgeTone: 'light', dept: 'Riggers & Stage', skills: ['High-Access Motor Lead'], avatar: 'assets/post-flow/tag_people_search_19.jpg', verified: true },
+  { id: 'tc6', name: 'Arjun Deshmukh', handle: '@arjun.light', role: 'DMX Master Net', badge: 'LX', badgeTone: 'light', dept: 'Lighting & Visuals', skills: ['DMX Master Net', 'Moving Lights Tech'], avatar: 'assets/post-flow/tag_people_search_20.jpg', verified: true }
+];
+
+const eventDirectoryRoster = [
+  {
+    id: 'evt-malhar',
+    name: 'Malhar Festival 2026',
+    shortName: 'Malhar 2026',
+    venue: 'Jio World Convention Centre, BKC, Mumbai',
+    shortVenue: 'Jio World Convention Centre, BKC',
+    house: 'DNA Entertainment Networks',
+    dateLabel: 'Oct 14–18, 2026',
+    fullDate: 'October 14 – 18, 2026',
+    tier: 'Tier-1 Public',
+    filterTier: 'Festivals & Touring',
+    code: '#EVT-8821',
+    verified: true,
+    crewCountText: '42 Truss crew verified',
+    avatars: [
+      { text: 'DK', tone: 'sand' },
+      { text: 'RS', tone: 'dark' },
+      { text: '+40', tone: 'muted' }
+    ]
+  },
+  {
+    id: 'evt-sunburn',
+    name: 'Sunburn Arena Goa 2026',
+    shortName: 'Sunburn 2026',
+    venue: 'Vagator Hill, North Goa',
+    shortVenue: 'Vagator Hill, Goa',
+    house: 'Percept Live',
+    dateLabel: 'Dec 28–31, 2026 • Vagator Hill',
+    fullDate: 'December 28 – 31, 2026',
+    tier: 'Festival / Mega Rig',
+    filterTier: 'Festivals & Touring',
+    code: '#EVT-9043',
+    verified: true,
+    crewCountText: '86 Truss crew verified',
+    avatars: [
+      { text: 'AL', tone: 'sand' },
+      { text: 'TR', tone: 'orange' },
+      { text: '+84', tone: 'muted' }
+    ]
+  },
+  {
+    id: 'evt-lolla',
+    name: 'Lollapalooza India 2026',
+    shortName: 'Lollapalooza 2026',
+    venue: 'Mahalaxmi Racecourse, Mumbai',
+    shortVenue: 'Mahalaxmi Racecourse, Mumbai',
+    house: 'BookMyShow Live',
+    dateLabel: 'Jan 24–25, 2026 • Mahalaxmi Racecourse',
+    fullDate: 'January 24 – 25, 2026',
+    tier: 'Festival / Multi-Stage',
+    filterTier: 'Festivals & Touring',
+    code: '#EVT-7612',
+    verified: true,
+    stageSpec: '4 Stages (Grand / Perry / BUDX / Arena)'
+  },
+  {
+    id: 'evt-filmfare',
+    name: 'Filmfare Technical Awards 2026',
+    shortName: 'Filmfare 2026',
+    venue: 'Dome SVP Stadium, Worli, Mumbai',
+    shortVenue: 'Dome SVP Stadium, Worli',
+    house: 'Worldwide Media Live',
+    dateLabel: 'Nov 12, 2026',
+    fullDate: 'November 12, 2026',
+    tier: 'Broadcast / Arena',
+    filterTier: 'Broadcast & Awards',
+    code: '#EVT-6540',
+    verified: false,
+    detailLine: 'Live Broadcast Feed • 120-Ton Rig'
+  }
+];
+
+const productionShifts = [
+  { id: 'shift-01', shortLabel: 'Shift 01', title: 'Shift 01: Pre-Rig & Motor Hang', time: '08:00 – 18:00 (10 hrs call)', hoursPerDay: 10, rightTag: 'STAGE A', lead: 'Kabir Mehta (#RIG-882)' },
+  { id: 'shift-02', shortLabel: 'Shift 02', title: 'Shift 02: Overnight Tuning & Soundcheck', time: '20:00 – 04:00 (8 hrs call)', hoursPerDay: 8, rightTag: 'STAGE B', lead: 'Priya Kulkarni (#FOH-410)' },
+  { id: 'shift-03', shortLabel: 'Shift 03', title: 'Show Call / Live Operation', time: '17:00 – 23:30 (6.5 hrs call)', hoursPerDay: 6.5, rightTag: 'MAIN ARENA', lead: 'Rahul Sharma (#LX-209)' },
+  { id: 'shift-04', shortLabel: 'Shift 04', title: 'Strike & De-rig', time: '00:00 – 08:00 (8 hrs call)', hoursPerDay: 8, rightTag: 'LOAD OUT', lead: 'Kabir Mehta (#RIG-882)' }
+];
+
+let postFlow = null;
+function createDefaultPostFlow() {
+  return {
+    selectedMediaIds: ['m1', 'm2', 'm3'],
+    multiSelect: true,
+    album: 'Recents',
+    proofOnly: false,
+    carouselIndex: 0,
+    aspectRatio: '1:1',
+    logStatement: 'Completed 40-tonne modular aluminum trussing in 72h.',
+    taggedIds: ['tc1', 'tc2', 'tc3'],
+    tagSearch: '',
+    tagDept: 'All Crew',
+    eventId: 'evt-malhar',
+    eventSearch: 'Malhar Festival 2026',
+    eventTier: 'All Tiers',
+    customEvents: [],
+    credential: 'Stage Scenographer & Rigging Lead',
+    venue: 'Jio World Convention Centre, BKC, Mumbai',
+    monthIndex: 9, // October (0-indexed)
+    year: 2026,
+    startDay: 14,
+    endDay: 18,
+    pickingEnd: false,
+    shiftId: 'shift-01',
+    geofenceEnabled: true,
+    wageLedgerEnabled: true
+  };
+}
+function resetPostFlowState() {
+  postFlow = createDefaultPostFlow();
+}
+function getPostFlow() {
+  if (!postFlow) resetPostFlowState();
+  return postFlow;
+}
+const shortMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const fullMonths = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+function formatProductionDateRange(pf) {
+  const mFull = fullMonths[pf.monthIndex] || 'October';
+  if (pf.startDay === pf.endDay) return `${mFull} ${pf.startDay}, ${pf.year}`;
+  return `${mFull} ${pf.startDay} – ${pf.endDay}, ${pf.year}`;
+}
+function formatShortDateRange(pf) {
+  const mShort = (shortMonths[pf.monthIndex] || 'Oct').toUpperCase();
+  if (pf.startDay === pf.endDay) return `${mShort} ${pf.startDay}`;
+  return `${mShort} ${pf.startDay} – ${pf.endDay}`;
+}
+
 function createHubPage() {
-  return `${backButton('Create')}<div class="page-heading"><h1>What would you like to share?</h1><p>Choose a flow. Your changes stay in this browser.</p></div>
-    <div class="create-options">
-      <button data-page="create-post"><span>✎</span><strong>Share a post</strong><small>Start a conversation with your community.</small><b>›</b></button>
-      <button data-page="create-event"><span>◉</span><strong>Create an event</strong><small>List a night, meetup, or workshop.</small><b>›</b></button>
-      <button data-page="create-spot"><span>⌖</span><strong>Drop a spot</strong><small>Create a local place preview.</small><b>›</b></button>
+  const pf = getPostFlow();
+  const visibleItems = postMediaLibrary.filter(item => {
+    if (pf.album !== 'Recents' && item.album !== pf.album) return false;
+    if (pf.proofOnly && !item.badge) return false;
+    return true;
+  });
+  const selectedItems = pf.selectedMediaIds
+    .map(id => postMediaLibrary.find(item => item.id === id))
+    .filter(Boolean);
+
+  return `<div class="pf-screen pf-step1">
+    <header class="pf-header pf-header-64">
+      <button class="pf-icon-btn" type="button" data-action="back" aria-label="Go back">
+        <img src="${postFlowIcons.s1Back}" alt="" width="24" height="24">
+      </button>
+      <h1>Media Pick</h1>
+      <span class="pf-header-spacer" aria-hidden="true"></span>
+    </header>
+
+    <section class="pf-s1-banner">
+      <div class="pf-s1-banner-left">
+        <span class="pf-s1-banner-icon" aria-hidden="true">
+          <img src="${postFlowIcons.s1Entry}" alt="" width="13" height="13">
+        </span>
+        <div class="pf-s1-banner-copy">
+          <h2>New Verification Entry</h2>
+          <p>Select high-fidelity stage &amp;<br>operational proof</p>
+        </div>
+      </div>
+      <button class="pf-s1-next-btn" type="button" data-action="pf-next-step2" ${selectedItems.length ? '' : 'disabled'}>
+        <span>Next</span>
+        <em>${selectedItems.length}</em>
+        <img src="${postFlowIcons.s1ArrowRight}" alt="" width="11" height="11">
+      </button>
+    </section>
+
+    <section class="pf-s1-controls">
+      <button class="pf-s1-album-btn" type="button" data-action="pf-cycle-album">
+        <img src="${postFlowIcons.s1Folder}" alt="" width="15" height="12">
+        <span>${esc(pf.album)}</span>
+        <img src="${postFlowIcons.s1ChevronDown}" alt="" width="9" height="6">
+      </button>
+      <div class="pf-s1-controls-right">
+        <button class="pf-s1-multi-pill ${pf.multiSelect ? 'active' : ''}" type="button" data-action="pf-toggle-multiselect" aria-pressed="${pf.multiSelect}">
+          <img src="${postFlowIcons.s1MultiSelect}" alt="" width="15" height="10">
+          <span>Multi-Select</span>
+        </button>
+        <button class="pf-s1-filter-btn ${pf.proofOnly ? 'active' : ''}" type="button" data-action="pf-toggle-proof-filter" aria-pressed="${pf.proofOnly}" aria-label="Filter verified proof media">
+          <img src="${postFlowIcons.s1FilterSliders}" alt="" width="14" height="14">
+        </button>
+      </div>
+    </section>
+
+    <section class="pf-s1-order-ribbon">
+      <div class="pf-s1-order-head">
+        <span>ACTIVE ATTACHMENT ORDER</span>
+        <button type="button" data-action="pf-clear-media">Clear All</button>
+      </div>
+      <div class="pf-s1-order-track">
+        ${selectedItems.length
+          ? selectedItems.map((item, idx) => `<span class="pf-s1-order-pill">
+              <b>${idx + 1}</b>
+              <span>${esc(item.label)}</span>
+              <button type="button" data-action="pf-remove-media" data-id="${esc(item.id)}" aria-label="Remove ${esc(item.label)}">
+                <img src="${postFlowIcons.s1ChipClose}" alt="" width="8" height="8">
+              </button>
+            </span>`).join('')
+          : '<span class="pf-s1-order-empty">Tap photos below to add stage &amp; operational proof</span>'}
+      </div>
+    </section>
+
+    <section class="pf-s1-grid" aria-label="Media gallery">
+      ${visibleItems.map(item => {
+        const orderIdx = pf.selectedMediaIds.indexOf(item.id);
+        const isSelected = orderIdx !== -1;
+        return `<button class="pf-s1-tile ${isSelected ? 'selected' : ''}" type="button" data-action="pf-toggle-media" data-id="${esc(item.id)}" aria-pressed="${isSelected}" aria-label="${esc(item.label)}">
+          <img class="pf-s1-tile-img" src="${esc(item.image)}" alt="${esc(item.label)}">
+          ${isSelected ? '<span class="pf-s1-tile-scrim" aria-hidden="true"></span>' : ''}
+          ${isSelected
+            ? `<span class="pf-s1-num-badge">${orderIdx + 1}</span>`
+            : '<span class="pf-s1-ring-badge" aria-hidden="true"><i></i></span>'}
+          ${item.badge
+            ? `<span class="pf-s1-meta-chip"><img src="${postFlowIcons.s1MetaCheck}" alt="" width="10" height="10"><span>${esc(item.badge)}</span></span>`
+            : item.duration
+              ? `<span class="pf-s1-meta-chip"><img src="${postFlowIcons.s1Play}" alt="" width="6" height="7"><span>${esc(item.duration)}</span></span>`
+              : ''}
+        </button>`;
+      }).join('')}
+    </section>
+  </div>`;
+}
+
+function createDetailsPage() {
+  const pf = getPostFlow();
+  const selectedMedia = pf.selectedMediaIds
+    .map(id => postMediaLibrary.find(item => item.id === id))
+    .filter(Boolean);
+  const slides = selectedMedia.length
+    ? selectedMedia.map((item, idx) => (idx === 0 && item.previewImage ? item.previewImage : item.image))
+    : ['assets/post-flow/step2_details_preview_13.jpg'];
+  const activeIdx = Math.max(0, Math.min(pf.carouselIndex, slides.length - 1));
+  pf.carouselIndex = activeIdx;
+
+  const allEvents = [...eventDirectoryRoster, ...pf.customEvents];
+  const currentEvent = allEvents.find(e => e.id === pf.eventId) || eventDirectoryRoster[0];
+  const currentShift = productionShifts.find(s => s.id === pf.shiftId) || productionShifts[0];
+  const taggedMembers = pf.taggedIds
+    .map(id => tagCrewDirectory.find(m => m.id === id))
+    .filter(Boolean);
+  const attestationPreview = taggedMembers.length
+    ? (() => {
+        const displayHandles = pf.taggedIds.length === 3 && pf.taggedIds[0] === 'tc1' && pf.taggedIds[1] === 'tc2' && pf.taggedIds[2] === 'tc3'
+          ? ['@rahul', '@priya.k']
+          : taggedMembers.slice(0, 2).map(m => normalizeHandle(m.handle));
+        const extra = pf.taggedIds.length === 3 && pf.taggedIds[0] === 'tc1' && pf.taggedIds[1] === 'tc2' && pf.taggedIds[2] === 'tc3'
+          ? 2
+          : Math.max(0, taggedMembers.length - 2);
+        return `${displayHandles.map(h => `<span class="pf-s2-handle-chip">${esc(h)}</span>`).join('')}${extra > 0 ? `<span class="pf-s2-extra-chip">+${extra}</span>` : ''}`;
+      })()
+    : '<span class="pf-s2-placeholder-chip">Tag verified crew</span>';
+
+  const avatarSrc = state.profile.avatar || 'assets/post-flow/step2_details_preview_14.jpg';
+
+  return `<div class="pf-screen pf-step2">
+    <header class="pf-header pf-header-56">
+      <button class="pf-icon-btn" type="button" data-action="back" aria-label="Go back">
+        <img src="${postFlowIcons.s2Back}" alt="" width="15" height="15">
+      </button>
+      <h1>New Entry</h1>
+      <span class="pf-header-spacer" aria-hidden="true"></span>
+    </header>
+
+    <section class="pf-s2-carousel ${pf.aspectRatio === '4:5' ? 'ratio-45' : ''}">
+      <img class="pf-s2-slide-img" src="${esc(slides[activeIdx])}" alt="Selected project media ${activeIdx + 1}">
+      <span class="pf-s2-auth-badge"><i></i><span>METADATA AUTHENTICATED</span></span>
+      <button class="pf-s2-aspect-btn" type="button" data-action="pf-toggle-aspect" aria-label="Toggle aspect ratio">
+        <img src="${postFlowIcons.s2Aspect}" alt="" width="12" height="10">
+        <span>${esc(pf.aspectRatio)}</span>
+      </button>
+      ${slides.length > 1 ? `
+        <button class="pf-s2-nav-btn prev" type="button" data-action="pf-slide-prev" aria-label="Previous photo">
+          <img src="${postFlowIcons.s2Prev}" alt="" width="6" height="10">
+        </button>
+        <button class="pf-s2-nav-btn next" type="button" data-action="pf-slide-next" aria-label="Next photo">
+          <img src="${postFlowIcons.s2Next}" alt="" width="6" height="10">
+        </button>
+      ` : ''}
+      <div class="pf-s2-dots" aria-hidden="true">
+        ${slides.map((_, i) => `<span class="${i === activeIdx ? 'active' : ''}"></span>`).join('')}
+      </div>
+    </section>
+
+    <section class="pf-s2-body">
+      <div class="pf-s2-card">
+        <div class="pf-s2-caption-row">
+          <div class="pf-s2-avatar-wrap">
+            <img src="${esc(avatarSrc)}" alt="${esc(state.profile.name)}">
+            <span class="pf-s2-avatar-check" aria-hidden="true">
+              <img src="${postFlowIcons.s2VerifyCheck}" alt="" width="7" height="5">
+            </span>
+          </div>
+          <div class="pf-s2-caption-main">
+            <div class="pf-s2-caption-head">
+              <label for="pf-log-statement">LOG STATEMENT</label>
+              <span id="pf-log-count">${pf.logStatement.length} / 60</span>
+            </div>
+            <textarea id="pf-log-statement" class="pf-s2-textarea" maxlength="60" rows="2" placeholder="Describe your technical build or milestone...">${esc(pf.logStatement)}</textarea>
+          </div>
+        </div>
+
+        <div class="pf-s2-divider"></div>
+
+        <button class="pf-s2-row" type="button" data-action="pf-open-tag-people">
+          <span class="pf-s2-row-icon" aria-hidden="true"><img src="${postFlowIcons.s2At}" alt="" width="15" height="15"></span>
+          <span class="pf-s2-row-copy">
+            <span class="pf-s2-row-label">CREW ATTESTATIONS</span>
+            <span class="pf-s2-chips-row">${attestationPreview}</span>
+          </span>
+          <span class="pf-s2-row-chevron" aria-hidden="true"><img src="${postFlowIcons.s2ChevronRight}" alt="" width="6" height="10"></span>
+        </button>
+
+        <div class="pf-s2-divider"></div>
+
+        <button class="pf-s2-row" type="button" data-action="pf-open-event-dir">
+          <span class="pf-s2-row-icon" aria-hidden="true"><img src="${postFlowIcons.s2EventCal}" alt="" width="14" height="15"></span>
+          <span class="pf-s2-row-copy">
+            <span class="pf-s2-row-label">EVENT NAME</span>
+            <span class="pf-s2-event-val">${esc(currentEvent.name)}</span>
+          </span>
+          <span class="pf-s2-row-chevron" aria-hidden="true"><img src="${postFlowIcons.s2ChevronRight}" alt="" width="6" height="10"></span>
+        </button>
+
+        <div class="pf-s2-divider"></div>
+
+        <button class="pf-s2-row" type="button" data-action="pf-open-credential">
+          <span class="pf-s2-row-icon" aria-hidden="true"><img src="${postFlowIcons.s2Credential}" alt="" width="16" height="14"></span>
+          <span class="pf-s2-row-copy">
+            <span class="pf-s2-row-label">DESIGNATED CREDENTIAL</span>
+            <span class="pf-s2-cred-val">${esc(pf.credential)}</span>
+          </span>
+          <span class="pf-s2-row-chevron" aria-hidden="true"><img src="${postFlowIcons.s2ChevronRight}" alt="" width="6" height="10"></span>
+        </button>
+
+        <div class="pf-s2-divider"></div>
+
+        <button class="pf-s2-row" type="button" data-action="pf-open-event-dir">
+          <span class="pf-s2-row-icon" aria-hidden="true"><img src="${postFlowIcons.s2Pin}" alt="" width="12" height="15"></span>
+          <span class="pf-s2-row-copy">
+            <span class="pf-s2-row-label">VERIFIED DEPLOYMENT VENUE</span>
+            <span class="pf-s2-venue-val">${esc(pf.venue)}</span>
+          </span>
+          <span class="pf-s2-row-chevron" aria-hidden="true"><img src="${postFlowIcons.s2ChevronRight}" alt="" width="6" height="10"></span>
+        </button>
+
+        <div class="pf-s2-divider"></div>
+
+        <button class="pf-s2-row" type="button" data-action="pf-open-prod-shift">
+          <span class="pf-s2-row-icon" aria-hidden="true"><img src="${postFlowIcons.s2DateCal}" alt="" width="14" height="15"></span>
+          <span class="pf-s2-row-copy">
+            <span class="pf-s2-row-label">PRODUCTION DATE</span>
+            <span class="pf-s2-date-val">${esc(formatProductionDateRange(pf))}</span>
+          </span>
+          <span class="pf-s2-shift-right">
+            <em>${esc(currentShift.shortLabel)}</em>
+            <img src="${postFlowIcons.s2ChevronRight}" alt="" width="6" height="10">
+          </span>
+        </button>
+      </div>
+
+      <button class="pf-s2-share-btn" type="button" data-action="pf-share-project">
+        <img src="${postFlowIcons.s2ShareCheck}" alt="" width="18" height="10">
+        <span>SHARE PROJECT</span>
+      </button>
+    </section>
+  </div>`;
+}
+
+function renderTagPeopleBodyMarkup(pf) {
+  const term = String(pf.tagSearch || '').trim();
+  const cleanTerm = term.toLowerCase();
+  const dept = pf.tagDept || 'All Crew';
+  const taggedSet = new Set(pf.taggedIds);
+
+  if (!cleanTerm) {
+    const taggedList = pf.taggedIds
+      .map(id => tagCrewDirectory.find(m => m.id === id))
+      .filter(Boolean)
+      .filter(m => dept === 'All Crew' || m.dept.toLowerCase().includes(dept.split(' ')[0].toLowerCase()));
+
+    return `<section class="pf-tp-ledger">
+      <div class="pf-tp-ledger-head">
+        <div class="pf-tp-ledger-title">
+          <i aria-hidden="true"></i>
+          <h2>TAGGED CREW (${pf.taggedIds.length} OF 10)</h2>
+        </div>
+        <button class="pf-tp-clear-all" type="button" data-action="pf-clear-tags">CLEAR ALL</button>
+      </div>
+      <div class="pf-tp-tagged-list">
+        ${taggedList.length
+          ? taggedList.map(m => `<div class="pf-tp-tagged-card">
+              <div class="pf-tp-tagged-left">
+                <div class="pf-tp-avatar-40">
+                  <img src="${esc(m.avatar)}" alt="${esc(m.name)}">
+                  <span class="pf-tp-status-dot" aria-hidden="true"></span>
+                </div>
+                <div class="pf-tp-tagged-copy">
+                  <div class="pf-tp-name-line">
+                    <strong>${esc(m.name)}</strong>
+                    <span>${esc(normalizeHandle(m.handle))}</span>
+                    <em class="pf-tp-check-14" aria-label="Verified"><img src="${postFlowIcons.tmVerifyCheck}" alt="" width="7" height="5"></em>
+                  </div>
+                  <span class="pf-tp-role-chip">${esc(m.role)}</span>
+                </div>
+              </div>
+              <button class="pf-tp-remove-btn" type="button" data-action="pf-remove-tag" data-id="${esc(m.id)}" aria-label="Remove ${esc(m.name)}">
+                <img src="${postFlowIcons.tmRemove}" alt="" width="11" height="11">
+              </button>
+            </div>`).join('')
+          : '<div class="pf-tp-none">No crew tagged yet. Search above by name, @tocoid, or skill to add crew.</div>'}
+      </div>
+
+      <div class="pf-tp-invite-card">
+        <div class="pf-tp-invite-top">
+          <span class="pf-tp-invite-icon" aria-hidden="true"><img src="${postFlowIcons.tmInviteUser}" alt="" width="18" height="13"></span>
+          <div class="pf-tp-invite-copy">
+            <h3>Can't find someone on site?</h3>
+            <p>Invite via phone number or generate an instant Toco Guest Attestation Link for casual or daily-wage crew.</p>
+          </div>
+        </div>
+        <div class="pf-tp-invite-actions">
+          <button class="pf-tp-gen-link" type="button" data-action="pf-generate-invite">
+            <img src="${postFlowIcons.tmLink}" alt="" width="13" height="7">
+            <span>Generate Invite Link</span>
+          </button>
+          <button class="pf-tp-sms-circle" type="button" data-action="pf-invite-sms" aria-label="Invite via SMS">
+            <img src="${postFlowIcons.tmSms}" alt="" width="15" height="15">
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <div class="pf-sticky-footer">
+      <button class="pf-orange-cta" type="button" data-action="pf-confirm-tags">
+        <span>Confirm Tagged Crew</span>
+        <img src="${postFlowIcons.tmConfirmArrow}" alt="" width="13" height="13">
+      </button>
+    </div>`;
+  }
+
+  const stripped = cleanTerm.replace(/^@+/, '');
+  const matches = tagCrewDirectory.filter(m => {
+    const matchesText = m.name.toLowerCase().includes(stripped)
+      || m.handle.toLowerCase().includes(stripped)
+      || m.role.toLowerCase().includes(stripped)
+      || m.badge.toLowerCase().includes(stripped)
+      || (m.skills || []).some(s => s.toLowerCase().includes(stripped));
+    if (!matchesText) return false;
+    if (dept === 'All Crew') return true;
+    const key = dept.split(' ')[0].toLowerCase();
+    return m.dept.toLowerCase().includes(key) || m.role.toLowerCase().includes(key);
+  });
+
+  if (matches.length) {
+    return `<div class="pf-ts-status-bar">
+      <img src="${postFlowIcons.tsAtOrange}" alt="" width="13" height="13">
+      <p><strong>${matches.length} result${matches.length === 1 ? '' : 's'}</strong> for ‘${esc(term)}’ in Jio World Convention Centre grid</p>
     </div>
-    <div class="notice">Demo mode: posts and listings are stored locally. No public account or real ticket sale is created.</div>`;
+
+    <div class="pf-ts-results">
+      ${matches.map(m => {
+        const isAdded = taggedSet.has(m.id);
+        return `<div class="pf-ts-card">
+          <div class="pf-ts-card-top">
+            <div class="pf-ts-card-left">
+              <div class="pf-ts-avatar-48">
+                <img src="${esc(m.avatar)}" alt="${esc(m.name)}">
+                <span class="pf-ts-check-16" aria-hidden="true"><img src="${postFlowIcons.tsCheck}" alt="" width="7" height="5"></span>
+              </div>
+              <div class="pf-ts-meta">
+                <div class="pf-ts-name-row">
+                  <h3>${esc(m.name)}</h3>
+                  <span class="pf-ts-dept-badge ${m.badgeTone === 'peach' ? 'peach' : ''}">${esc(m.badge)}</span>
+                </div>
+                <p>${esc(normalizeHandle(m.handle))}</p>
+              </div>
+            </div>
+            <button class="pf-ts-add-btn ${isAdded ? 'added' : ''}" type="button" data-action="pf-toggle-tag-result" data-id="${esc(m.id)}">
+              ${isAdded
+                ? `<img src="${postFlowIcons.tsCheck}" alt="" width="9" height="7"><span>Added</span>`
+                : `<img src="${postFlowIcons.tsPlusWhite}" alt="" width="9" height="9"><span>Add</span>`}
+            </button>
+          </div>
+          <div class="pf-ts-skills">
+            ${(m.skills || [m.role]).map(skill => `<span>${esc(skill)}</span>`).join('')}
+          </div>
+        </div>`;
+      }).join('')}
+
+      <div class="pf-ts-missing-card">
+        <div class="pf-ts-missing-top">
+          <span class="pf-ts-missing-icon" aria-hidden="true"><img src="${postFlowIcons.tsInviteUser}" alt="" width="20" height="15"></span>
+          <div class="pf-ts-missing-copy">
+            <h4>Can’t find who you’re looking for?</h4>
+            <p>Quick-invite guest operators or freelance stagehands directly to this run sheet.</p>
+          </div>
+        </div>
+        <div class="pf-ts-missing-btns">
+          <button type="button" data-action="pf-invite-whatsapp">
+            <img src="${postFlowIcons.tsWhatsapp}" alt="" width="15" height="15">
+            <span>WhatsApp Invite</span>
+          </button>
+          <button type="button" data-action="pf-invite-sms">
+            <img src="${postFlowIcons.tsPhone}" alt="" width="11" height="16">
+            <span>SMS / Direct</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="pf-ts-bottom-bar">
+      <div class="pf-ts-bottom-left">
+        <span>TAGGED CREW</span>
+        <div class="pf-ts-selected-line">
+          <strong>${pf.taggedIds.length} Selected</strong>
+          <i aria-hidden="true"></i>
+        </div>
+      </div>
+      <button class="pf-ts-done-btn" type="button" data-action="pf-confirm-tags">
+        <img src="${postFlowIcons.tsDoneCheck}" alt="" width="15" height="15">
+        <span>Done Tagging</span>
+      </button>
+    </div>`;
+  }
+
+  const suggested = [tagCrewDirectory[0], tagCrewDirectory[1]];
+  return `<div class="pf-te-wrap">
+    <div class="pf-te-scope-bar">
+      <div class="pf-te-scope-left">
+        <img src="${postFlowIcons.tePinOrange}" alt="" width="9" height="12">
+        <span>ZONE SCOPE: JIO WORLD CENTRE • BAY 4 GRID</span>
+      </div>
+      <span class="pf-te-scope-count">0<br>Results</span>
+    </div>
+
+    <div class="pf-te-empty-card">
+      <div class="pf-te-radar">
+        <span class="pf-te-radar-ring" aria-hidden="true"></span>
+        <span class="pf-te-radar-bg" aria-hidden="true"></span>
+        <img class="pf-te-radar-svg" src="${postFlowIcons.teRadar}" alt="" width="64" height="64">
+        <span class="pf-te-alert-badge" aria-hidden="true">
+          <img src="${postFlowIcons.teAlertBang}" alt="" width="3" height="12">
+        </span>
+      </div>
+      <h3>No Crew Found for <span>‘${esc(term)}’</span></h3>
+      <p>We couldn't find any registered stage crew or verified Toco ID matching this callsign within the Jio World Centre grid or the global registry.</p>
+      <button class="pf-te-reset-btn" type="button" data-action="pf-clear-tag-search">
+        <img src="${postFlowIcons.teReset}" alt="" width="14" height="16">
+        <span>Clear Search &amp; View All Crew</span>
+      </button>
+    </div>
+
+    <div class="pf-te-suggested">
+      <div class="pf-te-suggested-head">
+        <div>
+          <img src="${postFlowIcons.teShieldOrange}" alt="" width="12" height="15">
+          <h4>Suggested On-Site Crew</h4>
+        </div>
+        <span>Nearby Bay 4</span>
+      </div>
+      <div class="pf-te-suggested-list">
+        ${suggested.map(m => {
+          const isTagged = taggedSet.has(m.id);
+          return `<div class="pf-te-crew-row">
+            <div class="pf-te-crew-left">
+              <img class="pf-te-crew-avatar" src="${esc(m.suggestedAvatar || m.avatar)}" alt="${esc(m.name)}">
+              <div class="pf-te-crew-copy">
+                <div class="pf-te-crew-name">
+                  <strong>${esc(m.name)}</strong>
+                  <span>VERIFIED</span>
+                </div>
+                <small>${esc(m.suggestedSub || m.role)}</small>
+              </div>
+            </div>
+            <button class="pf-te-tag-btn ${isTagged ? 'tagged' : ''}" type="button" data-action="pf-toggle-tag-result" data-id="${esc(m.id)}">
+              <img src="${postFlowIcons.tePlusDark}" alt="" width="9" height="9">
+              <span>${isTagged ? 'Tagged' : 'Tag'}</span>
+            </button>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+function createTagPeoplePage() {
+  const pf = getPostFlow();
+  const hasQuery = Boolean(String(pf.tagSearch || '').trim());
+  const chips = hasQuery
+    ? ['All Crew', 'Riggers & Stage', 'Audio / FOH', 'Lighting & Visuals', 'Video / Broadcast']
+    : ['All Crew', 'Riggers & Stage', 'Audio / FOH', 'Lighting (GrandMA)', 'Scenography', 'Production PMs'];
+
+  return `<div class="pf-screen pf-tag-people ${hasQuery ? 'is-searching' : ''}">
+    <header class="pf-header ${hasQuery ? 'pf-header-56' : 'pf-header-64'}">
+      <button class="pf-icon-btn" type="button" data-action="back" aria-label="Close Tag People">
+        <img src="${hasQuery ? postFlowIcons.tsClose : postFlowIcons.tmClose}" alt="" width="13" height="13">
+      </button>
+      <h1>Tag People</h1>
+      <span class="pf-header-spacer" aria-hidden="true"></span>
+    </header>
+
+    <div class="pf-tp-search-section">
+      <div class="pf-tp-search-row">
+        <div class="pf-tp-search-box ${hasQuery ? 'filled' : ''}">
+          ${hasQuery
+            ? `<img class="pf-tp-search-svg" src="${postFlowIcons.tsSearch}" alt="" width="19" height="15">`
+            : '<span class="pf-tp-at-prefix" aria-hidden="true">@</span>'}
+          <input id="pf-tag-search" type="text" value="${esc(pf.tagSearch)}" placeholder="Search by name, @tocoid, phone, or skill..." autocomplete="off" spellcheck="false">
+          <button class="pf-tp-clear-x" id="pf-tag-clear-btn" type="button" data-action="pf-clear-tag-search" aria-label="Clear search" ${hasQuery ? '' : 'hidden'}>
+            <img src="${postFlowIcons.tsClear}" alt="" width="9" height="9">
+          </button>
+        </div>
+        <button class="pf-tp-qr-btn" id="pf-tag-qr-btn" type="button" data-action="pf-scan-qr-tag" aria-label="Scan Card via NFC or QR" ${hasQuery ? 'hidden' : ''}>
+          <img src="${postFlowIcons.tmQrScan}" alt="" width="17" height="17">
+        </button>
+      </div>
+
+      <div class="pf-tp-chips" id="pf-tag-chips" role="tablist" aria-label="Crew categories">
+        ${chips.map(chip => {
+          const active = pf.tagDept === chip;
+          const peachActive = hasQuery && chip === 'Audio / FOH' && active;
+          return `<button class="pf-tp-chip ${active ? (peachActive ? 'peach-active' : 'active') : ''}" type="button" data-action="pf-tag-dept" data-value="${esc(chip)}">${peachActive ? '<i></i>' : ''}<span>${esc(chip)}</span></button>`;
+        }).join('')}
+      </div>
+    </div>
+
+    <div id="pf-tp-body">
+      ${renderTagPeopleBodyMarkup(pf)}
+    </div>
+  </div>`;
+}
+
+function renderEventDirectoryBodyMarkup(pf) {
+  const allEvents = [...eventDirectoryRoster, ...pf.customEvents];
+  const selectedEvent = allEvents.find(e => e.id === pf.eventId) || eventDirectoryRoster[0];
+  const q = String(pf.eventSearch || '').trim().toLowerCase();
+  const tier = pf.eventTier || 'All Tiers';
+  const isDefaultMalharQuery = q === 'malhar festival 2026' && tier === 'All Tiers';
+  const filtered = allEvents.filter(e => {
+    if (tier !== 'All Tiers' && e.filterTier !== tier) return false;
+    if (!q || isDefaultMalharQuery) return true;
+    return e.name.toLowerCase().includes(q)
+      || e.venue.toLowerCase().includes(q)
+      || e.house.toLowerCase().includes(q)
+      || e.code.toLowerCase().includes(q);
+  });
+
+  return `<section class="pf-ed-active-card">
+      <span class="pf-ed-accent-bar" aria-hidden="true"></span>
+      <div class="pf-ed-active-inner">
+        <div class="pf-ed-active-eyebrow"><i></i><span>ACTIVE VERIFICATION TARGET</span></div>
+        <h3>${esc(selectedEvent.name)}</h3>
+        <div class="pf-ed-active-venue">
+          <img src="${postFlowIcons.edPinOrange}" alt="" width="10" height="13">
+          <span>${esc(selectedEvent.shortVenue || selectedEvent.venue)}</span>
+        </div>
+        <div class="pf-ed-house-box">
+          <div>
+            <small>Lead Production House</small>
+            <strong>${esc(selectedEvent.house)}</strong>
+          </div>
+          <span class="pf-ed-accredited">
+            <img src="${postFlowIcons.edShieldOrange}" alt="" width="11" height="13">
+            <span>Accredited</span>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <section class="pf-ed-roster">
+      <h2>VERIFIED MASTER ROSTER (${filtered.length} AVAILABLE)</h2>
+      <div class="pf-ed-list">
+        ${filtered.length ? filtered.map(ev => {
+          const isSelected = ev.id === selectedEvent.id;
+          return `<button class="pf-ed-card ${isSelected ? 'selected' : ''}" type="button" data-action="pf-select-event" data-id="${esc(ev.id)}">
+            ${isSelected ? '<span class="pf-ed-card-bar" aria-hidden="true"></span>' : ''}
+            <div class="pf-ed-card-top">
+              <div class="pf-ed-card-main">
+                <div class="pf-ed-badges">
+                  ${ev.verified ? `<span class="pf-ed-verified-pill"><img src="${postFlowIcons.edVerifiedCheck}" alt="" width="10" height="10"><span>VERIFIED</span></span>` : ''}
+                  <span class="pf-ed-tier-pill">${esc(ev.tier)}</span>
+                  <span class="pf-ed-code">${esc(ev.code)}</span>
+                </div>
+                <h4>${esc(ev.name)}</h4>
+                <p class="pf-ed-sub">${esc(ev.house)} • ${esc(ev.dateLabel)}</p>
+                ${ev.avatars ? `<div class="pf-ed-crew-row">
+                  <span class="pf-ed-stack">
+                    ${ev.avatars.map(av => `<i class="tone-${esc(av.tone)}">${esc(av.text)}</i>`).join('')}
+                  </span>
+                  <span>${esc(ev.crewCountText)}</span>
+                </div>` : ev.stageSpec ? `<div class="pf-ed-stage-spec">${esc(ev.stageSpec)}</div>` : ev.detailLine ? `<p class="pf-ed-detail-line">${esc(ev.detailLine)}</p>` : ''}
+              </div>
+              <span class="pf-ed-select-circle ${isSelected ? 'checked' : ''}" aria-hidden="true">
+                <img src="${isSelected ? postFlowIcons.edSelectedCheck : postFlowIcons.edPlus}" alt="" width="${isSelected ? 12 : 11}" height="${isSelected ? 9 : 11}">
+              </span>
+            </div>
+          </button>`;
+        }).join('') : '<div class="pf-tp-none">No matching event in the verified roster. Register a custom event spec below.</div>'}
+      </div>
+    </section>
+
+    <section class="pf-ed-unlisted">
+      <div class="pf-ed-unlisted-top">
+        <span class="pf-ed-compass-box" aria-hidden="true"><img src="${postFlowIcons.edCompass}" alt="" width="10" height="17"></span>
+        <div>
+          <h3>Can't find the event in registry?</h3>
+          <p>If you operated a private tour, independent rig, or brand installation, submit a structural drawing or crew sheet for verification.</p>
+        </div>
+      </div>
+      <button class="pf-ed-register-btn" type="button" data-action="pf-register-event">
+        <img src="${postFlowIcons.edDwgUpload}" alt="" width="12" height="15">
+        <span>Register New Event Spec (+ DWG)</span>
+      </button>
+    </section>
+
+    <div class="pf-sticky-footer">
+      <button class="pf-orange-cta sm" type="button" data-action="pf-confirm-event">
+        <span>Confirm Event (${esc(selectedEvent.shortName || selectedEvent.name)})</span>
+        <img src="${postFlowIcons.edConfirmArrow}" alt="" width="12" height="12">
+      </button>
+    </div>`;
+}
+
+function createEventDirectoryPage() {
+  const pf = getPostFlow();
+  const tiers = ['All Tiers', 'Festivals & Touring', 'Corporate / Arena', 'Broadcast & Awards'];
+  return `<div class="pf-screen pf-event-dir">
+    <header class="pf-header pf-header-56">
+      <button class="pf-icon-btn" type="button" data-action="back" aria-label="Go back">
+        <img src="${postFlowIcons.edBack}" alt="" width="15" height="15">
+      </button>
+      <h1>Event Details</h1>
+      <span class="pf-header-spacer" aria-hidden="true"></span>
+    </header>
+
+    <div class="pf-ed-content">
+      <div class="pf-ed-heading">
+        <h2>Production Directory</h2>
+        <p>Link this crew credential to an authorized global production roster or register an unlisted master rig.</p>
+      </div>
+
+      <div class="pf-ed-controls">
+        <div class="pf-ed-search-box">
+          <img class="pf-ed-search-icon" src="${postFlowIcons.edSearch}" alt="" width="15" height="15">
+          <input id="pf-event-search" type="text" value="${esc(pf.eventSearch)}" placeholder="Search verified events or #EVT code..." autocomplete="off">
+          <button class="pf-ed-clear-btn" type="button" data-action="pf-clear-event-search" aria-label="Clear search field" ${pf.eventSearch ? '' : 'hidden'}>
+            <img src="${postFlowIcons.edClear}" alt="" width="9" height="9">
+          </button>
+        </div>
+
+        <div class="pf-ed-tiers" role="tablist" aria-label="Production tiers">
+          ${tiers.map(t => `<button class="pf-ed-tier-btn ${pf.eventTier === t ? 'active' : ''}" type="button" data-action="pf-event-tier" data-value="${esc(t)}">${esc(t)}</button>`).join('')}
+        </div>
+      </div>
+
+      <div id="pf-ed-body">
+        ${renderEventDirectoryBodyMarkup(pf)}
+      </div>
+    </div>
+  </div>`;
+}
+
+function createProductionShiftPage() {
+  const pf = getPostFlow();
+  const firstDayOfMonth = new Date(pf.year, pf.monthIndex, 1);
+  const startOffset = (firstDayOfMonth.getDay() + 6) % 7; // Monday = 0
+  const daysInMonth = new Date(pf.year, pf.monthIndex + 1, 0).getDate();
+  const daysInPrevMonth = new Date(pf.year, pf.monthIndex, 0).getDate();
+
+  const cells = [];
+  for (let i = startOffset - 1; i >= 0; i--) {
+    cells.push({ day: daysInPrevMonth - i, outside: true });
+  }
+  for (let d = 1; d <= daysInMonth; d++) {
+    cells.push({ day: d, outside: false });
+  }
+  let nextDay = 1;
+  while (cells.length % 7 !== 0) {
+    cells.push({ day: nextDay++, outside: true });
+  }
+
+  const startD = Math.min(pf.startDay, pf.endDay);
+  const endD = Math.max(pf.startDay, pf.endDay);
+  const dayCount = Math.max(1, endD - startD + 1);
+  const activeShift = productionShifts.find(s => s.id === pf.shiftId) || productionShifts[0];
+  const totalHours = pf.startDay === 14 && pf.endDay === 18 && pf.shiftId === 'shift-01'
+    ? 48
+    : Math.round(dayCount * activeShift.hoursPerDay);
+  const monthShort = shortMonths[pf.monthIndex] || 'Oct';
+  const monthFull = fullMonths[pf.monthIndex] || 'October';
+
+  return `<div class="pf-screen pf-prod-shift">
+    <header class="pf-header pf-header-56">
+      <button class="pf-icon-btn" type="button" data-action="back" aria-label="Go back">
+        <img src="${postFlowIcons.psBack}" alt="" width="15" height="15">
+      </button>
+      <h1>Production Shift</h1>
+      <span class="pf-header-spacer" aria-hidden="true"></span>
+    </header>
+
+    <div class="pf-ps-content">
+      <section class="pf-ps-banner">
+        <h2>Call Time &amp; Rigging Schedule</h2>
+        <p>Define the production deployment window for verified crew hours and attestation timestamps.</p>
+      </section>
+
+      <section class="pf-ps-section">
+        <div class="pf-ps-cal-card">
+          <div class="pf-ps-cal-head">
+            <div class="pf-ps-cal-title">
+              <strong>${esc(monthFull)} ${pf.year}</strong>
+              <span>UTC+01:00</span>
+            </div>
+            <div class="pf-ps-cal-nav">
+              <button type="button" data-action="pf-cal-prev" aria-label="Previous month"><img src="${postFlowIcons.psPrevMonth}" alt="" width="6" height="10"></button>
+              <button type="button" data-action="pf-cal-next" aria-label="Next month"><img src="${postFlowIcons.psNextMonth}" alt="" width="6" height="10"></button>
+            </div>
+          </div>
+
+          <div class="pf-ps-weekdays">
+            <span>MO</span><span>TU</span><span>WE</span><span>TH</span><span>FR</span><span>SA</span><span>SU</span>
+          </div>
+
+          <div class="pf-ps-days-grid">
+            ${cells.map(c => {
+              const label = String(c.day).padStart(2, '0');
+              if (c.outside) return `<span class="pf-ps-day outside">${label}</span>`;
+              const isStart = c.day === startD;
+              const isEnd = c.day === endD;
+              const inRange = c.day >= startD && c.day <= endD;
+              const cls = ['pf-ps-day'];
+              if (inRange) cls.push('in-range');
+              if (isStart) cls.push('range-start');
+              if (isEnd) cls.push('range-end');
+              return `<button class="${cls.join(' ')}" type="button" data-action="pf-pick-day" data-day="${c.day}" aria-pressed="${inRange}">
+                <span class="pf-ps-day-num">${label}</span>
+                ${inRange ? '<i class="pf-ps-day-dot" aria-hidden="true"></i>' : ''}
+              </button>`;
+            }).join('')}
+          </div>
+
+          <div class="pf-ps-legend">
+            <span><i></i>${esc(monthShort)} ${startD}: Load-in &amp; Rig</span>
+            <span><i></i>${esc(monthShort)} ${endD}: Strike &amp; De-rig</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="pf-ps-section">
+        <div class="pf-ps-sec-head">
+          <h3>Shift Phase Selection</h3>
+          <span>Multi-phase active</span>
+        </div>
+        <div class="pf-ps-shifts">
+          ${productionShifts.map(shift => {
+            const active = shift.id === pf.shiftId;
+            return `<button class="pf-ps-shift-card ${active ? 'active' : ''}" type="button" data-action="pf-select-shift" data-id="${esc(shift.id)}" aria-pressed="${active}">
+              <div class="pf-ps-shift-left">
+                <div class="pf-ps-shift-title-row">
+                  <img src="${active ? postFlowIcons.psShiftChecked : postFlowIcons.psShiftUnchecked}" alt="" width="15" height="15">
+                  <strong>${esc(shift.title)}</strong>
+                </div>
+                <small>${esc(shift.time)}</small>
+              </div>
+              ${active
+                ? '<span class="pf-ps-active-pill">ACTIVE</span>'
+                : `<span class="pf-ps-zone-tag">${esc(shift.rightTag)}</span>`}
+            </button>`;
+          }).join('')}
+        </div>
+      </section>
+
+      <section class="pf-ps-section">
+        <div class="pf-ps-attest-card">
+          <h3>Call-Sheet Attestation Settings</h3>
+          <div class="pf-ps-toggle-row">
+            <div>
+              <strong>Auto-verify crew check-in via GPS geofence</strong>
+              <small>Enforces perimeter lock to 150m boundary of Venue Gate 4</small>
+            </div>
+            <button class="pf-ps-switch ${pf.geofenceEnabled ? 'on' : ''}" type="button" role="switch" aria-checked="${pf.geofenceEnabled}" data-action="pf-toggle-geofence" aria-label="Auto-verify crew check-in via GPS geofence"><span></span></button>
+          </div>
+          <div class="pf-ps-divider"></div>
+          <div class="pf-ps-toggle-row">
+            <div>
+              <strong>Log overtime hours to Toco Wage Ledger</strong>
+              <small>Transfers verified telemetry directly to verified escrow payout queue</small>
+            </div>
+            <button class="pf-ps-switch ${pf.wageLedgerEnabled ? 'on' : ''}" type="button" role="switch" aria-checked="${pf.wageLedgerEnabled}" data-action="pf-toggle-wage" aria-label="Log overtime hours to Toco Wage Ledger"><span></span></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="pf-ps-section">
+        <div class="pf-ps-summary-card">
+          <div class="pf-ps-summary-eyebrow">
+            <img src="${postFlowIcons.psTelemetryBadge}" alt="" width="15" height="14">
+            <span>TELEMETRY VERIFICATION READY</span>
+          </div>
+          <p>Total Production Window: <strong>${dayCount} Day${dayCount === 1 ? '' : 's'}</strong> • <strong>${totalHours} Active Rigging Hours</strong></p>
+          <div class="pf-ps-summary-foot">
+            <span>${esc(activeShift.shortLabel)} Lead</span>
+            <strong>${esc(activeShift.lead)}</strong>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="pf-sticky-footer">
+      <button class="pf-orange-cta compact-upper" type="button" data-action="pf-apply-schedule">
+        <span>APPLY SCHEDULE (${esc(formatShortDateRange(pf))}, ${esc(activeShift.shortLabel.toUpperCase())})</span>
+        <img src="${postFlowIcons.psApplyArrow}" alt="" width="12" height="12">
+      </button>
+    </div>
+  </div>`;
 }
 
 function createEventPage() {
@@ -1873,12 +2880,7 @@ function createSpotPage() {
 }
 
 function createPostPage() {
-  const audiences = homeFields.filter(item => item !== 'All Spots');
-  return `${backButton('Create')}<div class="page-heading"><h1>Share a post</h1><p>Start a conversation with your community.</p></div>
-    <form id="post-form"><div class="field"><label for="post-text">What’s happening?</label><textarea id="post-text" name="body" rows="5" required maxlength="500" placeholder="Share an update, ask for help, or invite people along."></textarea></div>
-    <div class="field"><label for="post-audience">Field</label><select id="post-audience" name="audience">${audiences.map(item => `<option ${createAudience === item ? 'selected' : ''}>${esc(item)}</option>`).join('')}</select></div>
-    <div class="field"><label for="post-image">Photo (optional)</label><input id="post-image" name="image" type="file" accept="image/*"><small>Image limit: 1.5 MB.</small></div>
-    <div class="notice">Local demo post. It will appear in this browser only.</div><button class="primary-button wide" type="submit">Publish preview</button></form>`;
+  return createHubPage();
 }
 
 function postPage() {
@@ -2595,8 +3597,9 @@ const views = {
   venues: venuesPage, venue: venueDetail, artists: artistsPage, artist: artistDetail,
   messages: messagesPage, conversation: conversationPage, profile: profilePage, post: postPage,
   crews: crewsPage, circle: circlePage, 'crew-person': crewPersonPage, 'ticket-preview': ticketPreviewPage, login: loginPage,
-  'edit-profile': editProfilePage, 'primary-discipline': primaryDisciplinePage, create: createHubPage, 'create-event': createEventPage,
-  'create-spot': createSpotPage, 'create-post': createPostPage,
+  'edit-profile': editProfilePage, 'primary-discipline': primaryDisciplinePage, create: createHubPage, 'create-details': createDetailsPage,
+  'create-tag-people': createTagPeoplePage, 'create-event-dir': createEventDirectoryPage, 'create-prod-shift': createProductionShiftPage,
+  'create-event': createEventPage, 'create-spot': createSpotPage, 'create-post': createPostPage,
   notifications: notificationsPage, settings: settingsPage
 };
 
@@ -2822,6 +3825,7 @@ app.addEventListener('click', async event => {
       back();
     } else if (action === 'open-primary-discipline') {
       syncEditProfileDraftFields();
+      disciplineReturnTarget = 'edit-profile';
       disciplineSearch = '';
       disciplineDraftRole = (editProfileDraftFields && editProfileDraftFields.role) || state.profile.role || 'Designer';
       disciplineDraftShowBadge = editProfileDraftShowBadge !== null
@@ -2831,13 +3835,318 @@ app.addEventListener('click', async event => {
     } else if (action === 'close-primary-discipline') {
       back();
     } else if (action === 'save-primary-discipline') {
-      editProfileDraftFields = {
-        ...(editProfileDraftFields || {}),
-        role: disciplineDraftRole || 'Designer'
+      if (disciplineReturnTarget === 'create-details') {
+        const pf = getPostFlow();
+        pf.credential = disciplineDraftRole || pf.credential;
+        disciplineReturnTarget = 'edit-profile';
+        back();
+        toast(`Designated credential set to ${pf.credential}`);
+      } else {
+        editProfileDraftFields = {
+          ...(editProfileDraftFields || {}),
+          role: disciplineDraftRole || 'Designer'
+        };
+        editProfileDraftShowBadge = disciplineDraftShowBadge;
+        back();
+        toast(`Primary discipline set to ${disciplineDraftRole}`);
+      }
+    } else if (action === 'pf-toggle-media') {
+      const pf = getPostFlow();
+      const idx = pf.selectedMediaIds.indexOf(id);
+      if (idx !== -1) {
+        pf.selectedMediaIds.splice(idx, 1);
+      } else if (pf.multiSelect) {
+        pf.selectedMediaIds.push(id);
+      } else {
+        pf.selectedMediaIds = [id];
+      }
+      render();
+    } else if (action === 'pf-remove-media') {
+      const pf = getPostFlow();
+      pf.selectedMediaIds = pf.selectedMediaIds.filter(item => item !== id);
+      render();
+    } else if (action === 'pf-clear-media') {
+      const pf = getPostFlow();
+      pf.selectedMediaIds = [];
+      render();
+    } else if (action === 'pf-cycle-album') {
+      const pf = getPostFlow();
+      const albums = ['Recents', 'Stage & Rigging', 'FOH & Lighting', 'Videos'];
+      pf.album = albums[(albums.indexOf(pf.album) + 1) % albums.length];
+      render();
+    } else if (action === 'pf-toggle-multiselect') {
+      const pf = getPostFlow();
+      pf.multiSelect = !pf.multiSelect;
+      if (!pf.multiSelect && pf.selectedMediaIds.length > 1) {
+        pf.selectedMediaIds = [pf.selectedMediaIds[0]];
+      }
+      render();
+    } else if (action === 'pf-toggle-proof-filter') {
+      const pf = getPostFlow();
+      pf.proofOnly = !pf.proofOnly;
+      render();
+    } else if (action === 'pf-next-step2') {
+      const pf = getPostFlow();
+      if (!pf.selectedMediaIds.length) {
+        toast('Select at least one photo or video to continue.');
+        return;
+      }
+      pf.carouselIndex = 0;
+      go('create-details');
+    } else if (action === 'pf-toggle-aspect') {
+      const pf = getPostFlow();
+      pf.aspectRatio = pf.aspectRatio === '1:1' ? '4:5' : '1:1';
+      render();
+    } else if (action === 'pf-slide-prev') {
+      const pf = getPostFlow();
+      const len = Math.max(1, pf.selectedMediaIds.length);
+      pf.carouselIndex = (pf.carouselIndex - 1 + len) % len;
+      render();
+    } else if (action === 'pf-slide-next') {
+      const pf = getPostFlow();
+      const len = Math.max(1, pf.selectedMediaIds.length);
+      pf.carouselIndex = (pf.carouselIndex + 1) % len;
+      render();
+    } else if (action === 'pf-open-tag-people') {
+      const pf = getPostFlow();
+      pf.tagSearch = '';
+      pf.tagDept = 'All Crew';
+      go('create-tag-people');
+    } else if (action === 'pf-open-event-dir') {
+      const pf = getPostFlow();
+      const allEvents = [...eventDirectoryRoster, ...pf.customEvents];
+      const cur = allEvents.find(e => e.id === pf.eventId) || eventDirectoryRoster[0];
+      pf.eventSearch = cur.name;
+      pf.eventTier = 'All Tiers';
+      go('create-event-dir');
+    } else if (action === 'pf-open-credential') {
+      const pf = getPostFlow();
+      disciplineReturnTarget = 'create-details';
+      disciplineSearch = '';
+      disciplineDraftRole = pf.credential || 'Designer';
+      disciplineDraftShowBadge = true;
+      go('primary-discipline');
+    } else if (action === 'pf-open-prod-shift') {
+      go('create-prod-shift');
+    } else if (action === 'pf-share-project') {
+      const pf = getPostFlow();
+      const allEvents = [...eventDirectoryRoster, ...pf.customEvents];
+      const ev = allEvents.find(e => e.id === pf.eventId) || eventDirectoryRoster[0];
+      const shift = productionShifts.find(s => s.id === pf.shiftId) || productionShifts[0];
+      const selectedMedia = pf.selectedMediaIds
+        .map(mid => postMediaLibrary.find(m => m.id === mid))
+        .filter(Boolean);
+      const imgs = selectedMedia.length
+        ? selectedMedia.map((m, idx) => (idx === 0 && m.previewImage ? m.previewImage : m.image))
+        : ['assets/post-flow/step2_details_preview_13.jpg'];
+      const taggedHandles = pf.taggedIds
+        .map(tid => tagCrewDirectory.find(m => m.id === tid))
+        .filter(Boolean)
+        .map(m => normalizeHandle(m.handle));
+      const newPostId = `p${Date.now()}`;
+      const newPost = {
+        id: newPostId,
+        kind: 'event',
+        audience: state.profile.role || 'Designer',
+        author: state.profile.name || 'ANSH',
+        handle: normalizeHandle(state.profile.handle || '@ansh.intent'),
+        time: 'Just now',
+        category: ev.shortName ? ev.shortName.toUpperCase() : 'VERIFIED',
+        title: ev.name.toUpperCase(),
+        location: pf.venue || ev.venue,
+        tag: (ev.tier || 'VERIFIED').toUpperCase(),
+        tags: [
+          `#${String(pf.credential || 'rigging').split(/\s+/)[0].toLowerCase().replace(/[^a-z0-9]/g, '') || 'rigging'}`,
+          `#${String(ev.shortName || 'event').split(/\s+/)[0].toLowerCase().replace(/[^a-z0-9]/g, '') || 'event'}`,
+          '#verified'
+        ],
+        avatar: state.profile.avatar || 'assets/post-flow/step2_details_preview_14.jpg',
+        image: imgs[0],
+        images: imgs,
+        body: pf.logStatement.trim() || 'Verified stage production milestone.',
+        projectMeta: {
+          timeline: `${formatProductionDateRange(pf)} · ${shift.shortLabel}`,
+          team: taggedHandles.length ? taggedHandles.join(', ') : state.profile.name,
+          deliverables: pf.credential
+        },
+        likes: 1,
+        comments: 0,
+        liked: false,
+        saved: false,
+        featured: true
       };
-      editProfileDraftShowBadge = disciplineDraftShowBadge;
+      state.feedPosts.unshift(newPost);
+      state.commentsByPost[newPostId] = [];
+      addNotification(`${ev.name} entry was published to your Home feed.`, 'post', newPostId);
+      if (!save()) return;
+      resetPostFlowState();
+      homeFilter = 'All Spots';
+      historyStack = [];
+      page = 'home';
+      selectedId = '';
+      render();
+      window.scrollTo(0, 0);
+      toast('Project shared to Home feed');
+    } else if (action === 'pf-remove-tag') {
+      const pf = getPostFlow();
+      pf.taggedIds = pf.taggedIds.filter(tid => tid !== id);
+      const body = document.getElementById('pf-tp-body');
+      if (body) body.innerHTML = renderTagPeopleBodyMarkup(pf);
+    } else if (action === 'pf-clear-tags') {
+      const pf = getPostFlow();
+      pf.taggedIds = [];
+      const body = document.getElementById('pf-tp-body');
+      if (body) body.innerHTML = renderTagPeopleBodyMarkup(pf);
+    } else if (action === 'pf-tag-dept') {
+      const pf = getPostFlow();
+      pf.tagDept = actionButton.dataset.value || 'All Crew';
+      const hasQuery = Boolean(String(pf.tagSearch || '').trim());
+      app.querySelectorAll('#pf-tag-chips .pf-tp-chip').forEach(btn => {
+        const val = btn.dataset.value;
+        const active = val === pf.tagDept;
+        const peachActive = hasQuery && val === 'Audio / FOH' && active;
+        btn.classList.toggle('active', active && !peachActive);
+        btn.classList.toggle('peach-active', peachActive);
+        btn.innerHTML = `${peachActive ? '<i></i>' : ''}<span>${esc(val)}</span>`;
+      });
+      const body = document.getElementById('pf-tp-body');
+      if (body) body.innerHTML = renderTagPeopleBodyMarkup(pf);
+    } else if (action === 'pf-toggle-tag-result') {
+      const pf = getPostFlow();
+      if (pf.taggedIds.includes(id)) {
+        pf.taggedIds = pf.taggedIds.filter(tid => tid !== id);
+      } else if (pf.taggedIds.length < 10) {
+        pf.taggedIds.push(id);
+      } else {
+        toast('Maximum 10 crew members can be tagged.');
+      }
+      const body = document.getElementById('pf-tp-body');
+      if (body) body.innerHTML = renderTagPeopleBodyMarkup(pf);
+    } else if (action === 'pf-clear-tag-search') {
+      const pf = getPostFlow();
+      pf.tagSearch = '';
+      pf.tagDept = 'All Crew';
+      render();
+      const input = document.getElementById('pf-tag-search');
+      if (input) input.focus();
+    } else if (action === 'pf-scan-qr-tag') {
+      toast('NFC / QR Toco badge scanner ready.');
+    } else if (action === 'pf-generate-invite') {
+      toast('Toco Guest Attestation Link copied to clipboard.');
+    } else if (action === 'pf-invite-whatsapp') {
+      toast('WhatsApp guest operator invite ready.');
+    } else if (action === 'pf-invite-sms') {
+      toast('SMS / Direct crew invite ready.');
+    } else if (action === 'pf-confirm-tags') {
       back();
-      toast(`Primary discipline set to ${disciplineDraftRole}`);
+      toast('Tagged crew updated');
+    } else if (action === 'pf-clear-event-search') {
+      const pf = getPostFlow();
+      pf.eventSearch = '';
+      const input = document.getElementById('pf-event-search');
+      if (input) { input.value = ''; input.focus(); }
+      actionButton.hidden = true;
+      const body = document.getElementById('pf-ed-body');
+      if (body) body.innerHTML = renderEventDirectoryBodyMarkup(pf);
+    } else if (action === 'pf-event-tier') {
+      const pf = getPostFlow();
+      pf.eventTier = actionButton.dataset.value || 'All Tiers';
+      app.querySelectorAll('.pf-ed-tier-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.value === pf.eventTier));
+      const body = document.getElementById('pf-ed-body');
+      if (body) body.innerHTML = renderEventDirectoryBodyMarkup(pf);
+    } else if (action === 'pf-select-event') {
+      const pf = getPostFlow();
+      pf.eventId = id;
+      const body = document.getElementById('pf-ed-body');
+      if (body) body.innerHTML = renderEventDirectoryBodyMarkup(pf);
+    } else if (action === 'pf-register-event') {
+      const pf = getPostFlow();
+      const name = window.prompt('Enter event name to register spec (+ DWG):');
+      const cleanName = String(name || '').trim().slice(0, 60);
+      if (cleanName) {
+        const venue = String(window.prompt('Enter venue & city:', 'Mumbai, India') || 'Mumbai, India').trim().slice(0, 80);
+        const newEvt = {
+          id: `evt-custom-${Date.now()}`,
+          name: cleanName,
+          shortName: cleanName.split(/\s+/).slice(0, 2).join(' '),
+          venue,
+          shortVenue: venue,
+          house: 'Independent Production Spec',
+          dateLabel: `${formatProductionDateRange(pf)}`,
+          fullDate: formatProductionDateRange(pf),
+          tier: 'Custom / DWG',
+          filterTier: 'Corporate / Arena',
+          code: `#EVT-${Math.floor(1000 + Math.random() * 8999)}`,
+          verified: false,
+          detailLine: 'Submitted DWG Spec • Pending Verification'
+        };
+        pf.customEvents.push(newEvt);
+        pf.eventId = newEvt.id;
+        pf.eventSearch = '';
+        render();
+        toast(`Registered ${cleanName}`);
+      }
+    } else if (action === 'pf-confirm-event') {
+      const pf = getPostFlow();
+      const allEvents = [...eventDirectoryRoster, ...pf.customEvents];
+      const chosen = allEvents.find(e => e.id === pf.eventId) || eventDirectoryRoster[0];
+      pf.venue = chosen.venue;
+      back();
+      toast(`Linked to ${chosen.name}`);
+    } else if (action === 'pf-cal-prev') {
+      const pf = getPostFlow();
+      pf.monthIndex -= 1;
+      if (pf.monthIndex < 0) { pf.monthIndex = 11; pf.year -= 1; }
+      const maxD = new Date(pf.year, pf.monthIndex + 1, 0).getDate();
+      pf.startDay = Math.min(pf.startDay, maxD);
+      pf.endDay = Math.min(pf.endDay, maxD);
+      render();
+    } else if (action === 'pf-cal-next') {
+      const pf = getPostFlow();
+      pf.monthIndex += 1;
+      if (pf.monthIndex > 11) { pf.monthIndex = 0; pf.year += 1; }
+      const maxD = new Date(pf.year, pf.monthIndex + 1, 0).getDate();
+      pf.startDay = Math.min(pf.startDay, maxD);
+      pf.endDay = Math.min(pf.endDay, maxD);
+      render();
+    } else if (action === 'pf-pick-day') {
+      const pf = getPostFlow();
+      const day = Number(actionButton.dataset.day);
+      if (!Number.isFinite(day)) return;
+      if (!pf.pickingEnd) {
+        pf.startDay = day;
+        pf.endDay = day;
+        pf.pickingEnd = true;
+      } else {
+        if (day < pf.startDay) {
+          pf.endDay = pf.startDay;
+          pf.startDay = day;
+        } else {
+          pf.endDay = day;
+        }
+        pf.pickingEnd = false;
+      }
+      render();
+    } else if (action === 'pf-select-shift') {
+      const pf = getPostFlow();
+      pf.shiftId = id || 'shift-01';
+      render();
+    } else if (action === 'pf-toggle-geofence') {
+      const pf = getPostFlow();
+      pf.geofenceEnabled = !pf.geofenceEnabled;
+      actionButton.classList.toggle('on', pf.geofenceEnabled);
+      actionButton.setAttribute('aria-checked', String(pf.geofenceEnabled));
+    } else if (action === 'pf-toggle-wage') {
+      const pf = getPostFlow();
+      pf.wageLedgerEnabled = !pf.wageLedgerEnabled;
+      actionButton.classList.toggle('on', pf.wageLedgerEnabled);
+      actionButton.setAttribute('aria-checked', String(pf.wageLedgerEnabled));
+    } else if (action === 'pf-apply-schedule') {
+      const pf = getPostFlow();
+      pf.pickingEnd = false;
+      const shift = productionShifts.find(s => s.id === pf.shiftId) || productionShifts[0];
+      back();
+      toast(`Schedule applied (${formatShortDateRange(pf)}, ${shift.shortLabel})`);
     } else if (action === 'select-discipline') {
       disciplineDraftRole = actionButton.dataset.title || 'Designer';
       const list = document.getElementById('pd-cards-list');
@@ -3222,6 +4531,35 @@ app.addEventListener('input', event => {
     disciplineSearch = event.target.value;
     const list = document.getElementById('pd-cards-list');
     if (list) list.innerHTML = renderDisciplineCardsMarkup();
+  } else if (event.target.id === 'pf-log-statement') {
+    const pf = getPostFlow();
+    pf.logStatement = event.target.value;
+    const counter = document.getElementById('pf-log-count');
+    if (counter) counter.textContent = `${pf.logStatement.length} / 60`;
+  } else if (event.target.id === 'pf-tag-search') {
+    const pf = getPostFlow();
+    const hadQuery = Boolean(String(pf.tagSearch || '').trim());
+    pf.tagSearch = event.target.value;
+    const hasQuery = Boolean(String(pf.tagSearch || '').trim());
+    if (hadQuery !== hasQuery) {
+      const pos = event.target.selectionStart;
+      render();
+      const input = document.getElementById('pf-tag-search');
+      if (input) {
+        input.focus();
+        if (pos !== null) input.setSelectionRange(pos, pos);
+      }
+    } else {
+      const body = document.getElementById('pf-tp-body');
+      if (body) body.innerHTML = renderTagPeopleBodyMarkup(pf);
+    }
+  } else if (event.target.id === 'pf-event-search') {
+    const pf = getPostFlow();
+    pf.eventSearch = event.target.value;
+    const clearBtn = app.querySelector('.pf-ed-clear-btn');
+    if (clearBtn) clearBtn.hidden = !pf.eventSearch;
+    const body = document.getElementById('pf-ed-body');
+    if (body) body.innerHTML = renderEventDirectoryBodyMarkup(pf);
   } else if (event.target.id === 'ep-handle') {
     const clean = event.target.value.replace(/^@+/, '').replace(/\s+/g, '').toLowerCase();
     if (event.target.value !== clean) {
