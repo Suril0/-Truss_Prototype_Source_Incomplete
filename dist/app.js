@@ -4,7 +4,7 @@ const app = document.getElementById('app');
 const storageKey = 'truss-wireframes-v2';
 const defaultUserAvatar = 'assets/avatar-aarav.jpg';
 const seed = {
-  profile: { signedIn: true, name: 'Ansh Kapadia', handle: '@ansh.intent', role: 'Designer', city: 'Greenpoint, Brooklyn • NY', bio: 'founder of intent studio, designer by profession', website: 'https://intentstudio.design', affiliations: ['Intent Studio'], showVerifiedBadge: true, showDisciplineBadge: true, avatar: defaultUserAvatar, interests: ['Design', 'Venue Acoustics', 'Rigging'], stats: { projects: '42', followers: '3.4k', following: '582' } },
+  profile: { signedIn: true, name: 'Ansh Kapadia', handle: '@ansh.intent', role: 'Designer', extraDisciplines: ['Stage Scenographer', 'Acoustic Staging'], city: 'Greenpoint, Brooklyn • NY', extraLocations: ['Mumbai'], bio: 'founder of intent studio, designer by profession', website: 'https://intentstudio.design', affiliations: ['Intent Studio'], showVerifiedBadge: true, showDisciplineBadge: true, avatar: defaultUserAvatar, interests: ['Design', 'Venue Acoustics', 'Rigging'], stats: { projects: '42', followers: '3.4k', following: '582' } },
   events: [
     { id: 'e1', title: 'seedhe maut show', category: 'Show', date: 'Tonight, 10 PM', venue: 'JNS Stadium, Delhi', venueId: 'v3', price: '$24', detail: 'Tier 2', image: 'assets/event-1.png', lineup: ['encore', 'calm', '+2 more'], spots: '180 spots left', saved: false },
     { id: 'e2', title: 'design workshop', category: 'Design', date: 'Saturday, 4 PM', venue: 'IIT Delhi · Innovation Park', venueId: 'v2', price: 'Free', detail: 'Limited entry', image: 'assets/event-2.png', lineup: ['Studio Truss', 'ansh'], spots: 'Limited entry', saved: false },
@@ -305,6 +305,8 @@ try {
         ...(state.profile || {}),
         signedIn: state.profile && state.profile.signedIn !== undefined ? state.profile.signedIn : true,
         avatar: (state.profile && state.profile.avatar) ? state.profile.avatar : seed.profile.avatar,
+        extraDisciplines: Array.isArray(state.profile && state.profile.extraDisciplines) ? state.profile.extraDisciplines : structuredClone(seed.profile.extraDisciplines),
+        extraLocations: Array.isArray(state.profile && state.profile.extraLocations) ? state.profile.extraLocations : structuredClone(seed.profile.extraLocations),
         affiliations: Array.isArray(state.profile && state.profile.affiliations) ? state.profile.affiliations : structuredClone(seed.profile.affiliations),
         stats: { ...seed.profile.stats, ...((state.profile && state.profile.stats) || {}) }
       }
@@ -452,6 +454,7 @@ function shareUrl(route, id = '') {
 
 function resetEditProfileDrafts() {
   editProfileDraftAffiliations = null;
+  editProfileDraftExtraDisciplines = null;
   editProfileDraftVerified = null;
   editProfileDraftShowBadge = null;
   editProfileDraftAvatar = null;
@@ -459,12 +462,45 @@ function resetEditProfileDrafts() {
 }
 
 const postFlowPages = new Set(['create', 'create-post', 'create-details', 'create-tag-people', 'create-event-dir', 'create-prod-shift']);
+const bottomNavOrder = ['home', 'search', 'create', 'crews', 'profile'];
+const zoomOpenPages = new Set(['profile', 'crew-person', 'artist', 'edit-profile']);
 let disciplineReturnTarget = 'edit-profile';
 let navBarAnimate = true;
 let lastRenderedPage = '';
 let lastStepProgress = 0;
 let currentRenderBarAnimate = true;
 let currentStepFromPct = 0;
+let nextPageTransition = '';
+
+function resolvePageTransition(fromPage, toPage, direction = 'forward') {
+  if (direction === 'back') {
+    if (fromPage === 'create' || fromPage === 'create-post') return 'anim-fade-up';
+    return 'anim-slide-right';
+  }
+  if ((toPage === 'create' || toPage === 'create-post') && !postFlowPages.has(fromPage)) {
+    return 'anim-sheet-up';
+  }
+  if (zoomOpenPages.has(toPage) && toPage !== fromPage) {
+    return 'anim-zoom-open';
+  }
+  const fromIdx = bottomNavOrder.indexOf(fromPage);
+  const toIdx = bottomNavOrder.indexOf(toPage);
+  if (fromIdx !== -1 && toIdx !== -1 && fromIdx !== toIdx) {
+    return toIdx > fromIdx ? 'anim-slide-left' : 'anim-slide-right';
+  }
+  return 'anim-slide-left';
+}
+
+function spawnTapRipple(event) {
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!event || (event.clientX === 0 && event.clientY === 0)) return;
+  const ripple = document.createElement('span');
+  ripple.className = 'truss-tap-ripple';
+  ripple.style.left = `${event.clientX}px`;
+  ripple.style.top = `${event.clientY}px`;
+  document.body.appendChild(ripple);
+  window.setTimeout(() => ripple.remove(), 820);
+}
 
 function getStepBarProgress() {
   if (page === 'create' || page === 'create-post') return 35;
@@ -495,6 +531,7 @@ function go(nextPage, id) {
   shareCopied = false;
   if (postFlow) postFlow.albumMenuOpen = false;
   navBarAnimate = true;
+  nextPageTransition = resolvePageTransition(page, nextPage, 'forward');
   const editFlow = new Set(['edit-profile', 'primary-discipline']);
   if (!editFlow.has(page) && nextPage === 'edit-profile') resetEditProfileDrafts();
   if (editFlow.has(page) && !editFlow.has(nextPage) && !postFlowPages.has(nextPage)) resetEditProfileDrafts();
@@ -521,6 +558,7 @@ function back() {
   if (postFlow) postFlow.albumMenuOpen = false;
   navBarAnimate = true;
   const prevPage = historyStack.pop() || 'home';
+  nextPageTransition = resolvePageTransition(page, prevPage, 'back');
   const editFlow = new Set(['edit-profile', 'primary-discipline']);
   if (editFlow.has(page) && !editFlow.has(prevPage) && !postFlowPages.has(prevPage)) resetEditProfileDrafts();
   page = prevPage;
@@ -1368,16 +1406,20 @@ function artistDetail() {
   if (!artist) return '<div class="empty">This profile is no longer available.</div>';
   const followed = state.following.includes(artist.id);
   const handle = `@${artist.name.toLowerCase().replace(/[^a-z0-9]+/g, '.')}`;
+  const artistDisciplines = artist.role.split('·').map(part => part.trim().replace(/\b\w/g, char => char.toUpperCase())).filter(Boolean);
+  const artistCity = artist.city || 'Delhi';
   return renderOtherProfilePage({
     id: artist.id,
     followAction: 'follow',
     shareRoute: 'artist',
     name: artist.name.replace(/\b\w/g, char => char.toUpperCase()),
     handle,
-    role: artist.role.split('·')[0].trim().toUpperCase(),
-    city: artist.city || 'Delhi',
+    role: artistDisciplines[0] || 'Creator',
+    disciplines: [...artistDisciplines, 'Live Production'],
+    city: artistCity,
+    locations: [artistCity, artistCity === 'Mumbai' ? 'Delhi' : 'Mumbai'],
     avatar: artist.id === 'a1' ? 'assets/avatar-rohan.jpg' : artist.id === 'a2' ? 'assets/profile.png' : 'assets/avatar-aarav.jpg',
-    bioHtml: `<strong>${esc(artist.role)}</strong> • ${esc(artist.shows)} • ${esc(artist.city || 'Delhi')}`,
+    bioHtml: `<strong>${esc(artist.role)}</strong> • ${esc(artist.shows)}`,
     stats: { spots: '26', followers: artist.followers, following: '340', mutuals: '15', curated: '14' },
     mutualNames: '<strong>Ansh Kapadia</strong>, <strong>Rahul</strong> &amp; 13 crew',
     following: followed
@@ -1533,12 +1575,17 @@ function profilePage() {
             ${state.profile.showVerifiedBadge !== false ? `<span class="up-avatar-verified" aria-label="Verified">${ownProfileIcons.check}</span>` : ''}
           </div>
           <div class="up-identity-copy">
-            ${state.profile.showDisciplineBadge !== false ? `<span class="up-role-pill"><i></i><span>${esc(String(state.profile.role || 'DESIGNER').toUpperCase())}</span></span>` : ''}
             <h1>${esc(state.profile.name)}</h1>
             <p class="up-handle">${esc(handle)}</p>
+            ${state.profile.showDisciplineBadge !== false ? `<div class="profile-tags-row" aria-label="Disciplines">
+              ${Array.from(new Set([state.profile.role || 'Designer', ...(Array.isArray(state.profile.extraDisciplines) ? state.profile.extraDisciplines : [])].filter(Boolean))).map(tag => `<span class="profile-discipline-pill">${esc(tag)}</span>`).join('')}
+            </div>` : ''}
           </div>
         </div>
         <p class="up-bio">${esc(state.profile.bio)}</p>
+        <div class="profile-locations-row" aria-label="Locations">
+          ${Array.from(new Set([state.profile.city, ...(Array.isArray(state.profile.extraLocations) ? state.profile.extraLocations : [])].filter(Boolean))).map(loc => `<span class="profile-loc-chip">${otherProfileIcons.pin}<span>${esc(cleanLocation(loc))}</span></span>`).join('')}
+        </div>
       </section>
 
       <section class="up-metrics-row" aria-label="Profile metrics">
@@ -1590,6 +1637,7 @@ const editProfileIcons = {
 };
 
 let editProfileDraftAffiliations = null;
+let editProfileDraftExtraDisciplines = null;
 let editProfileDraftVerified = null;
 let editProfileDraftShowBadge = null;
 let editProfileDraftAvatar = null;
@@ -1649,11 +1697,12 @@ function renderDisciplineCardsMarkup() {
 }
 
 function primaryDisciplinePage() {
+  const isAddingExtra = disciplineReturnTarget === 'edit-profile-extra';
   return `<div class="primary-discipline-screen">
     <header class="pd-topbar">
-      <button class="pd-close-btn" type="button" data-action="close-primary-discipline" aria-label="Close Primary Discipline">${disciplineIcons.close}</button>
-      <h1>Primary Discipline</h1>
-      <button class="pd-save-btn" type="button" data-action="save-primary-discipline">Save</button>
+      <button class="pd-close-btn" type="button" data-action="close-primary-discipline" aria-label="Close discipline picker">${disciplineIcons.close}</button>
+      <h1>${isAddingExtra ? 'Add Discipline' : 'Primary Discipline'}</h1>
+      <button class="pd-save-btn" type="button" data-action="save-primary-discipline">${isAddingExtra ? 'Add' : 'Save'}</button>
       ${disciplineReturnTarget === 'create-details' ? screenLoadingBar('step', 86) : screenLoadingBar('nav')}
     </header>
 
@@ -1711,6 +1760,11 @@ function renderEditAffiliationsMarkup(affiliations) {
   return `${affiliations.map(item => `<span class="ep-aff-chip"><span>${esc(item)}</span><button type="button" data-action="remove-affiliation" data-value="${esc(item)}" aria-label="Remove ${esc(item)}">${editProfileIcons.closeSmall}</button></span>`).join('')}<button class="ep-aff-add" type="button" data-action="add-affiliation">${editProfileIcons.plusSmall}<span>Add Affiliation</span></button>`;
 }
 
+function renderEditExtraDisciplinesMarkup(disciplines) {
+  if (!disciplines.length) return '';
+  return `<div class="ep-extra-disciplines-list" id="ep-extra-disciplines-list">${disciplines.map(item => `<span class="ep-disc-chip"><span>${esc(item)}</span><button type="button" data-action="remove-extra-discipline" data-value="${esc(item)}" aria-label="Remove ${esc(item)}">${editProfileIcons.closeSmall}</button></span>`).join('')}</div>`;
+}
+
 function editProfilePage() {
   const f = editProfileDraftFields || {};
   const nameVal = f.name !== undefined ? f.name : (state.profile.name || 'Ansh Kapadia');
@@ -1718,6 +1772,9 @@ function editProfilePage() {
   const roles = homeFields.filter(item => item !== 'All Spots');
   const currentRole = f.role !== undefined ? f.role : (state.profile.role || 'Designer');
   const roleOptions = roles.some(r => r.toLowerCase() === currentRole.toLowerCase()) ? roles : [currentRole, ...roles];
+  const extraDisciplines = editProfileDraftExtraDisciplines !== null
+    ? editProfileDraftExtraDisciplines
+    : (Array.isArray(state.profile.extraDisciplines) ? state.profile.extraDisciplines : []);
   const bioVal = String(f.bio !== undefined ? f.bio : (state.profile.bio || ''));
   const cityVal = f.city !== undefined ? f.city : (state.profile.city || 'Greenpoint, Brooklyn • NY');
   const websiteVal = f.website !== undefined ? f.website : (state.profile.website || 'https://intentstudio.design');
@@ -1778,11 +1835,14 @@ function editProfilePage() {
           <label for="ep-role-trigger">Primary Discipline Badge</label>
           <input id="ep-role" name="role" type="hidden" value="${esc(currentRole)}">
           <button id="ep-role-trigger" class="ep-role-trigger" type="button" data-action="open-primary-discipline" aria-label="Choose Primary Discipline Badge">
-            <span class="ep-role-dot" aria-hidden="true"></span>
-            <span class="ep-role-value">${esc(currentRole.toUpperCase())}</span>
+            <span class="ep-role-value">${esc(currentRole)}</span>
             <span class="ep-select-chevron" aria-hidden="true">${editProfileIcons.chevronDown}</span>
           </button>
-          <small class="ep-field-hint">Displayed prominently beside your name in feeds and discovery logs.</small>
+          ${renderEditExtraDisciplinesMarkup(extraDisciplines)}
+          <div class="ep-secondary-action-row">
+            <button class="ep-secondary-btn" type="button" data-action="add-extra-discipline">${editProfileIcons.plusSmall}<span>Add Discipline</span></button>
+          </div>
+          <small class="ep-field-hint">Displayed below your name and username across your profile and discovery.</small>
         </div>
 
         <div class="ep-field">
@@ -1850,11 +1910,6 @@ function editProfilePage() {
         <button class="ep-deactivate-btn" type="button" data-action="deactivate-profile">${state.settings.publicProfile ? 'Deactivate Public Profile' : 'Reactivate Public Profile'}</button>
       </div>
     </form>
-
-    <div class="ep-bottom-bar">
-      <button class="ep-discard-btn" type="button" data-action="cancel-edit-profile">Discard</button>
-      <button class="ep-save-btn" type="submit" form="profile-form"><span>Save Changes</span>${editProfileIcons.check}</button>
-    </div>
   </div>`;
 }
 
@@ -3322,7 +3377,7 @@ function renderMasonryCard(item, followedMode) {
       <h3>${esc(item.title)}</h3>
       ${item.note ? `<p class="op-card-note">${esc(item.note)}</p>` : ''}
       <div class="op-card-foot">
-        <p class="op-card-loc ${item.locationOrange ? 'orange-pin' : ''}">${otherProfileIcons.pin}<span>${esc(cardLocation)}</span></p>
+        <p class="op-card-loc">${otherProfileIcons.pin}<span>${esc(cardLocation)}</span></p>
       </div>
     </div>
   </article>`;
@@ -3331,18 +3386,21 @@ function renderMasonryCard(item, followedMode) {
 function renderOtherProfilePage(profile) {
   const followed = Boolean(profile.following);
   const stats = profile.stats || { spots: '42', followers: '3.4k', following: '582', mutuals: '21', curated: '18' };
-  const filterOptions = followed
-    ? [`All (${stats.spots})`, 'Industrial Vaults', 'Stage & Truss', 'Acoustics', 'Load Specs']
-    : [`All (${stats.spots})`, 'Industrial Vaults', 'Stage & Truss', 'Lighting Rigs', 'Acoustics'];
-  const sourceItems = crewProfileTab === 'curated'
-    ? curatedCatalogItems
-    : (followed ? followedCatalogItems : unfollowedCatalogItems);
-  const filteredItems = crewProfileFilter === 'All'
-    ? sourceItems
-    : sourceItems.filter(item => item.filter === crewProfileFilter);
-  const displayItems = filteredItems.length ? filteredItems : sourceItems;
-  const col1 = displayItems.filter((item, idx) => (filteredItems.length === sourceItems.length ? item.col === 0 : idx % 2 === 0));
-  const col2 = displayItems.filter((item, idx) => (filteredItems.length === sourceItems.length ? item.col === 1 : idx % 2 === 1));
+  const displayItems = followed ? followedCatalogItems : unfollowedCatalogItems;
+  const col1 = displayItems.filter((item, idx) => (item.col !== undefined ? item.col === 0 : idx % 2 === 0));
+  const col2 = displayItems.filter((item, idx) => (item.col !== undefined ? item.col === 1 : idx % 2 === 1));
+  const disciplineTags = Array.from(new Set(
+    (Array.isArray(profile.disciplines) && profile.disciplines.length
+      ? profile.disciplines
+      : [profile.role || 'Designer', 'Stage Scenographer', 'Production Lead']
+    ).filter(Boolean)
+  ));
+  const locationList = Array.from(new Set(
+    (Array.isArray(profile.locations) && profile.locations.length
+      ? profile.locations
+      : [profile.city || 'Mumbai']
+    ).map(cleanLocation).filter(Boolean)
+  ));
 
   return `<div class="other-profile-screen ${followed ? 'is-followed' : 'is-unfollowed'}">
     <header class="op-topbar">
@@ -3361,16 +3419,22 @@ function renderOtherProfilePage(profile) {
           <span class="op-verified-badge" aria-label="Verified">${otherProfileIcons.check}</span>
         </div>
         <div class="op-user-meta">
-          <span class="op-role-pill"><i></i><span>${esc(String(profile.role || 'DESIGNER').toUpperCase())}</span></span>
           <h2>${esc(profile.name)}</h2>
           <p class="op-handle">${esc(normalizeHandle(profile.handle))}</p>
+          <div class="profile-tags-row" aria-label="Disciplines">
+            ${disciplineTags.map(tag => `<span class="profile-discipline-pill">${esc(tag)}</span>`).join('')}
+          </div>
         </div>
       </div>
 
       <p class="op-bio">${profile.bioHtml || esc(profile.bio)}</p>
 
+      <div class="profile-locations-row" aria-label="Locations">
+        ${locationList.map(loc => `<span class="profile-loc-chip">${otherProfileIcons.pin}<span>${esc(loc)}</span></span>`).join('')}
+      </div>
+
       <div class="op-metrics-card ${followed ? 'four-col' : 'three-col'}">
-        <div class="op-metric"><strong>${esc(stats.spots)}</strong><span>Spots</span></div>
+        <div class="op-metric"><strong>${esc(stats.spots)}</strong><span>Works Shared</span></div>
         <div class="op-metric"><strong>${esc(stats.followers)}</strong><span>Followers</span></div>
         <div class="op-metric"><strong>${esc(stats.following)}</strong><span>Following</span></div>
         ${followed ? `<div class="op-metric op-metric-mutuals"><strong>${esc(stats.mutuals)}</strong><span>Mutuals</span></div>` : ''}
@@ -3397,27 +3461,14 @@ function renderOtherProfilePage(profile) {
       </div>
     </section>
 
-    <section class="op-nav-section">
-      <div class="op-segmented" role="tablist" aria-label="Profile catalog views">
-        <button class="op-seg-btn ${crewProfileTab === 'catalog' ? 'active' : ''}" type="button" data-crew-profile-tab="catalog" role="tab" aria-selected="${crewProfileTab === 'catalog'}">
-          <span>Catalog</span><em class="${crewProfileTab === 'catalog' ? 'badge-active' : ''}">${esc(stats.spots)}</em>
-        </button>
-        <button class="op-seg-btn ${crewProfileTab === 'curated' ? 'active' : ''}" type="button" data-crew-profile-tab="curated" role="tab" aria-selected="${crewProfileTab === 'curated'}">
-          <span>Curated</span><em class="${crewProfileTab === 'curated' ? 'badge-active' : ''}">${esc(stats.curated)}</em>
-        </button>
+    <section class="op-portfolio-section" aria-label="Portfolio works">
+      <div class="op-portfolio-head">
+        <h2>Portfolio</h2>
+        <span>${displayItems.length} Works</span>
       </div>
-      <div class="op-filter-strip" role="group" aria-label="Filter profile items">
-        ${filterOptions.map((label, idx) => {
-          const key = idx === 0 ? 'All' : label;
-          return `<button class="op-filter-pill ${crewProfileFilter === key ? 'active' : ''}" type="button" data-crew-profile-filter="${esc(key)}">${esc(label)}</button>`;
-        }).join('')}
-      </div>
-    </section>
-
-    <section class="op-masonry-section" aria-label="Venue and spec sheet catalog">
       <div class="op-masonry-grid">
-        <div class="op-masonry-col">${col1.map(item => renderMasonryCard(item, followed && crewProfileTab === 'catalog')).join('')}</div>
-        <div class="op-masonry-col">${col2.map(item => renderMasonryCard(item, followed && crewProfileTab === 'catalog')).join('')}</div>
+        <div class="op-masonry-col">${col1.map(item => renderMasonryCard(item, followed)).join('')}</div>
+        <div class="op-masonry-col">${col2.map(item => renderMasonryCard(item, followed)).join('')}</div>
       </div>
     </section>
   </div>`;
@@ -3433,6 +3484,12 @@ function crewPersonPage() {
   const role = person.role || sample.role;
   const city = person.city || sample.city;
   const handle = person.handle ? normalizeHandle(person.handle) : `@${slug.replace(/-/g, '.')}`;
+  const rawBioHtml = person.bioHtml || esc(person.bio || sample.bio);
+  const cleanBioHtml = String(rawBioHtml).replace(/\s*•\s*[^•<]+$/, '');
+  const extraRolePool = Array.isArray(person.interests) && person.interests.length
+    ? person.interests.slice(0, 2)
+    : (Array.isArray(sample.interests) ? sample.interests.slice(0, 2) : ['Stage Production']);
+  const secondaryCity = city.toLowerCase().includes('mumbai') ? 'Bengaluru' : 'Mumbai';
   return renderOtherProfilePage({
     id: slug,
     followAction: 'follow-crew-person',
@@ -3440,9 +3497,11 @@ function crewPersonPage() {
     name: person.name,
     handle,
     role,
+    disciplines: [role, ...extraRolePool],
     city,
+    locations: [city, secondaryCity],
     avatar: person.image || '',
-    bioHtml: person.bioHtml || `${esc(person.bio || sample.bio)} • ${esc(city)}`,
+    bioHtml: cleanBioHtml,
     stats: person.stats || {
       spots: String(18 + (personIndex * 5) % 30),
       followers: `${(1.2 + (personIndex % 7) * 0.4).toFixed(1)}k`,
@@ -3714,8 +3773,19 @@ function render() {
   const stepPct = getStepBarProgress();
   currentRenderBarAnimate = navBarAnimate || page !== lastRenderedPage;
   currentStepFromPct = stepPct !== null ? (postFlowPages.has(lastRenderedPage) || (lastRenderedPage === 'primary-discipline' && disciplineReturnTarget === 'create-details') ? lastStepProgress : 0) : 0;
+  const animClass = nextPageTransition;
+  nextPageTransition = '';
   app.innerHTML = shell((views[page] || home)());
   document.body.dataset.screen = page;
+  if (animClass) {
+    const viewEl = app.querySelector('main.view');
+    if (viewEl) {
+      viewEl.classList.add(animClass);
+      const clearAnim = () => viewEl.classList.remove(animClass);
+      viewEl.addEventListener('animationend', clearAnim, { once: true });
+      window.setTimeout(clearAnim, 850);
+    }
+  }
   navBarAnimate = false;
   lastRenderedPage = page;
   if (stepPct !== null) lastStepProgress = stepPct;
@@ -3742,6 +3812,9 @@ function readImage(input) {
 }
 
 app.addEventListener('click', async event => {
+  if (event.target.closest('button, [data-open], [role="button"]')) {
+    spawnTapRipple(event);
+  }
   const closedAlbumDropdownOutside = Boolean(
     postFlow && postFlow.albumMenuOpen && !event.target.closest('.pf-s1-album-wrap')
   );
@@ -3957,6 +4030,23 @@ app.addEventListener('click', async event => {
         ? editProfileDraftShowBadge
         : (state.profile.showDisciplineBadge !== false);
       go('primary-discipline');
+    } else if (action === 'add-extra-discipline') {
+      syncEditProfileDraftFields();
+      disciplineReturnTarget = 'edit-profile-extra';
+      disciplineSearch = '';
+      disciplineDraftRole = 'Spatial & Stage Scenographer';
+      disciplineDraftShowBadge = editProfileDraftShowBadge !== null
+        ? editProfileDraftShowBadge
+        : (state.profile.showDisciplineBadge !== false);
+      go('primary-discipline');
+    } else if (action === 'remove-extra-discipline') {
+      syncEditProfileDraftFields();
+      const val = actionButton.dataset.value || '';
+      const current = editProfileDraftExtraDisciplines !== null
+        ? [...editProfileDraftExtraDisciplines]
+        : (Array.isArray(state.profile.extraDisciplines) ? [...state.profile.extraDisciplines] : []);
+      editProfileDraftExtraDisciplines = current.filter(item => item !== val);
+      render();
     } else if (action === 'close-primary-discipline') {
       back();
     } else if (action === 'save-primary-discipline') {
@@ -3966,6 +4056,19 @@ app.addEventListener('click', async event => {
         disciplineReturnTarget = 'edit-profile';
         back();
         toast(`Designated credential set to ${pf.credential}`);
+      } else if (disciplineReturnTarget === 'edit-profile-extra') {
+        const nextTag = String(disciplineDraftRole || '').trim();
+        const primaryRole = (editProfileDraftFields && editProfileDraftFields.role) || state.profile.role || 'Designer';
+        const current = editProfileDraftExtraDisciplines !== null
+          ? [...editProfileDraftExtraDisciplines]
+          : (Array.isArray(state.profile.extraDisciplines) ? [...state.profile.extraDisciplines] : []);
+        if (nextTag && nextTag.toLowerCase() !== primaryRole.toLowerCase() && !current.some(item => item.toLowerCase() === nextTag.toLowerCase())) {
+          current.push(nextTag);
+        }
+        editProfileDraftExtraDisciplines = current;
+        disciplineReturnTarget = 'edit-profile';
+        back();
+        toast(nextTag ? `Added ${nextTag}` : 'Discipline list updated');
       } else {
         editProfileDraftFields = {
           ...(editProfileDraftFields || {}),
@@ -4115,6 +4218,7 @@ app.addEventListener('click', async event => {
       page = 'home';
       selectedId = '';
       navBarAnimate = true;
+      nextPageTransition = 'anim-fade-up';
       render();
       window.scrollTo(0, 0);
       toast('Project shared to Home feed');
@@ -4738,6 +4842,9 @@ app.addEventListener('submit', async event => {
       const nextAffiliations = editProfileDraftAffiliations !== null
         ? [...editProfileDraftAffiliations]
         : (Array.isArray(state.profile.affiliations) ? state.profile.affiliations : ['Intent Studio']);
+      const nextExtraDisciplines = editProfileDraftExtraDisciplines !== null
+        ? [...editProfileDraftExtraDisciplines]
+        : (Array.isArray(state.profile.extraDisciplines) ? state.profile.extraDisciplines : []);
       const nextVerified = editProfileDraftVerified !== null
         ? editProfileDraftVerified
         : (state.profile.showVerifiedBadge !== false);
@@ -4750,6 +4857,7 @@ app.addEventListener('submit', async event => {
         name: String(data.get('name') || state.profile.name).trim(),
         handle: nextHandle,
         role: String(data.get('role') || state.profile.role).trim(),
+        extraDisciplines: nextExtraDisciplines,
         city: String(data.get('city') || state.profile.city).trim(),
         bio: String(data.get('bio') || '').trim(),
         website: String(data.get('website') || '').trim(),
