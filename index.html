@@ -12,8 +12,30 @@
   <link rel="stylesheet" href="app.css">
 </head>
 <body>
-  <div id="app"></div>
-  <div id="toast" role="status" aria-live="polite"></div>
+  <div class="device-stage">
+    <div class="android-device" aria-label="Android 6.7-inch phone prototype frame">
+      <span class="android-btn-vol" aria-hidden="true"></span>
+      <span class="android-btn-pwr" aria-hidden="true"></span>
+      <div class="android-bezel">
+        <div class="android-status-bar" aria-hidden="true">
+          <span class="asb-time" id="asb-time">9:41</span>
+          <span class="asb-camera"></span>
+          <span class="asb-icons">
+            <span class="asb-net">5G</span>
+            <svg viewBox="0 0 16 12" width="14" height="10" fill="currentColor"><rect x="0" y="7" width="2.4" height="5" rx=".7"/><rect x="4" y="5" width="2.4" height="7" rx=".7"/><rect x="8" y="2.5" width="2.4" height="9.5" rx=".7"/><rect x="12" y="0" width="2.4" height="12" rx=".7"/></svg>
+            <svg viewBox="0 0 22 12" width="20" height="11" fill="none"><rect x="1" y="1.5" width="17" height="9" rx="2.2" stroke="currentColor" stroke-width="1.4"/><rect x="3" y="3.5" width="12.5" height="5" rx="1" fill="currentColor"/><path d="M19.8 4.2v3.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </span>
+        </div>
+        <div class="android-viewport">
+          <div class="android-scroll" id="phone-screen-scroll">
+            <div id="app"></div>
+          </div>
+          <div id="toast" role="status" aria-live="polite"></div>
+        </div>
+        <div class="android-gesture-bar" aria-hidden="true"><span></span></div>
+      </div>
+    </div>
+  </div>
   <script src="app.js" defer></script>
 </body>
 </html>

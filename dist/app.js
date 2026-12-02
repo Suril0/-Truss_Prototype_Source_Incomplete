@@ -524,6 +524,21 @@ function screenLoadingBar(mode = 'nav', progressPct = 100) {
   </div>`;
 }
 
+function scrollScreenTop() {
+  const scroller = document.getElementById('phone-screen-scroll');
+  if (scroller) scroller.scrollTop = 0;
+  window.scrollTo(0, 0);
+}
+
+function updateAndroidClock() {
+  const clockEl = document.getElementById('asb-time');
+  if (!clockEl) return;
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, '0');
+  const mm = String(now.getMinutes()).padStart(2, '0');
+  clockEl.textContent = `${hh}:${mm}`;
+}
+
 function go(nextPage, id) {
   searchExpanded = false;
   activeSuggestionIndex = -1;
@@ -547,7 +562,7 @@ function go(nextPage, id) {
   page = nextPage;
   selectedId = id || '';
   render();
-  window.scrollTo(0, 0);
+  scrollScreenTop();
 }
 
 function back() {
@@ -563,7 +578,7 @@ function back() {
   if (editFlow.has(page) && !editFlow.has(prevPage) && !postFlowPages.has(prevPage)) resetEditProfileDrafts();
   page = prevPage;
   render();
-  window.scrollTo(0, 0);
+  scrollScreenTop();
 }
 
 const activeFilterSparkleSvg = '<svg class="home-filter-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2 9.45 6.55 13.8 8 9.45 9.45 8 13.8 6.55 9.45 2.2 8 6.55 6.55Z"/></svg>';
@@ -4220,7 +4235,7 @@ app.addEventListener('click', async event => {
       navBarAnimate = true;
       nextPageTransition = 'anim-fade-up';
       render();
-      window.scrollTo(0, 0);
+      scrollScreenTop();
       toast('Project shared to Home feed');
     } else if (action === 'pf-remove-tag') {
       const pf = getPostFlow();
@@ -4946,5 +4961,7 @@ document.addEventListener('keydown', event => {
   }
 });
 
+updateAndroidClock();
+window.setInterval(updateAndroidClock, 30000);
 render();
 if (storageLoadError) toast(storageLoadError);
