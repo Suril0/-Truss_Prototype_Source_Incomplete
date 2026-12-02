@@ -13,34 +13,34 @@ const seed = {
   feedPosts: [
     {
       id: 'fp1', kind: 'event', audience: 'Designer', author: 'ANSH', handle: '@ansh.intent', time: '18m ago',
-      category: 'FIGCOM', title: 'DESIGNER JAMMING', location: 'Bengaluru, Karnataka · 0.8 mi away',
+      category: 'FIGCOM', title: 'DESIGNER JAMMING', location: 'Bengaluru, Karnataka',
       tag: 'CONFERENCE', tags: ['#designer', '#figma', '#conference'],
       avatar: defaultUserAvatar,
       image: 'assets/post-design-studio.jpg',
       images: ['assets/post-design-studio.jpg', 'assets/home-photo-1.png', 'assets/post-gallery-night.jpg'],
       body: 'Had an opportunity to work for figma to organize figcom as an event speaker. had great experience',
-      projectMeta: { timeline: 'Nov 2026 · 1-day sprint', team: 'ANSH + 6 workshop mentors', deliverables: 'Live talk, Figma kit & showcase' },
+      projectMeta: { timeline: 'Nov 2026 · 1-day sprint', team: 'Ansh + 6 people', deliverables: 'Live talk, Figma kit & showcase' },
       likes: 142, comments: 28, liked: false, saved: false, featured: true, eventId: 'e1'
     },
     {
       id: 'fp-sid', kind: 'event', audience: 'Designer', author: 'sid', handle: '@sid.intent', time: '20m ago',
-      category: 'FIGCOM', title: 'DESIGNER JAMMING', location: 'Bengaluru, Karnataka · 0.8 mi away',
+      category: 'FIGCOM', title: 'DESIGNER JAMMING', location: 'Bengaluru, Karnataka',
       tag: 'CONFERENCE', tags: ['#designer', '#figma', '#conference'],
       avatar: 'assets/profile.png',
       image: 'assets/post-gallery-night.jpg',
       images: ['assets/post-gallery-night.jpg', 'assets/post-design-studio.jpg', 'assets/home-photo-2.png'],
       body: 'Had an opportunity to work for figma to organize figcom as an event speaker. had great experience',
-      projectMeta: { timeline: 'Nov 2026 · Community panel', team: 'sid + Studio Truss', deliverables: 'Design systems talk & live critique' },
+      projectMeta: { timeline: 'Nov 2026 · Community panel', team: 'Sid + 4 people', deliverables: 'Design systems talk & live critique' },
       likes: 142, comments: 28, liked: false, saved: false, featured: true, eventId: 'e2'
     },
     {
       id: 'fp2', kind: 'crew', audience: 'Manager', author: 'Rahul', handle: '@rahul.collective', time: '2h ago',
-      category: 'HACKATHON', title: 'Need crew', location: 'IIT Delhi · Innovation Park Spot',
+      category: 'HACKATHON', title: 'Need crew', location: 'IIT Delhi, New Delhi',
       tag: 'CREW CALL', tags: ['#hackathon', '#manager', '#crew'],
       image: 'assets/home-photo-1.png',
       images: ['assets/home-photo-1.png', 'assets/home-photo-2.png', 'assets/home-photo-3.png', 'assets/post-design-studio.jpg'],
       body: 'We are organizing a 36-hour creative hackathon at IIT Delhi Innovation Park bringing together product designers, stage managers, speakers, and visual storytellers. Looking for hands-on crew members to co-run stage ops, hospitality, and live documentation.',
-      projectMeta: { timeline: 'Dec 2026 · Weekend build', team: 'Rahul Collective · 12 crew', deliverables: 'Stage ops, mentorship & showcase night' },
+      projectMeta: { timeline: 'Dec 2026 · Weekend build', team: 'Rahul + 12 people', deliverables: 'Stage ops, mentorship & showcase night' },
       likes: 89, comments: 12, liked: false, saved: false, circleId: 'c1'
     },
     {
@@ -154,10 +154,6 @@ const seed = {
     { id: 'a2', name: 'siddharth singh', role: 'cfo · advisor', city: 'Mumbai', followers: '9.1K', shows: 'Exhibition team' },
     { id: 'a3', name: 'keshav', role: 'deep house · artist', city: 'Delhi', followers: '32.2K', shows: 'Playing Saturday' }
   ],
-  messages: [
-    { id: 'm1', name: 'Rahul Singh', preview: 'Are you coming to the show tonight?', time: '10m', unread: true, messages: ['Hey! Are you going to the show tonight?'] },
-    { id: 'm2', name: 'Studio Truss', preview: 'Thanks for joining the workshop.', time: '2h', unread: false, messages: ['Thanks for joining the workshop. See you Saturday!'] }
-  ],
   notifications: [
     { id: 'n1', text: 'Your profile is ready to share.', page: 'profile' },
     { id: 'n2', text: 'New events were added near Delhi.', page: 'events' }
@@ -169,11 +165,12 @@ const seed = {
   },
   reservations: [],
   circleMembers: [],
+  creditRequests: {},
   settings: {
     notifications: true,
     publicProfile: true,
     location: false,
-    tocoVisibility: 'Circle Only',
+    trussVisibility: 'Circle Only',
     dockCheckin: true,
     loadCellXp: true,
     strictTourVerification: true,
@@ -210,7 +207,7 @@ const extraFieldDirectory = [
 const crewPeople = [
   {
     name: 'Ansh Kapadia', handle: '@ansh.intent', role: 'Designer', city: 'Brooklyn, NY',
-    verified: true, image: 'assets/profile.png',
+    verified: true, image: defaultUserAvatar,
     bioHtml: 'Founder of <strong>Intent Studio.</strong> Technical venue design, acoustic staging &amp; rigging specs • Brooklyn, NY',
     bio: 'Founder of Intent Studio. Technical venue design, acoustic staging & rigging specs • Brooklyn, NY',
     stats: { spots: '42', followers: '3.4k', following: '582', mutuals: '21', curated: '18' },
@@ -333,13 +330,19 @@ try {
   ];
   state.feedPosts.forEach(post => {
     if (post.handle) post.handle = String(post.handle).trim().toLowerCase();
+    if (post.location) post.location = String(post.location).replace(/\s*[·•]\s*[\d.]+\s*mi(?:les?)?\s*away/gi, '').replace(/\s*·\s*Innovation Park Spot/gi, ', New Delhi').trim();
+    if (post.projectMeta && post.projectMeta.team) {
+      post.projectMeta.team = String(post.projectMeta.team).replace(/ANSH\s*\+\s*6\s*workshop\s*mentors/i, 'Ansh + 6 people');
+    }
   });
   state.notifications = Array.isArray(state.notifications) ? state.notifications.map((item, index) => typeof item === 'string' ? { id: `migrated-${index}`, text: item, page: 'notifications' } : item) : [];
   state.recentSearches = Array.isArray(state.recentSearches) ? state.recentSearches : structuredClone(seed.recentSearches);
   state.commentsByPost = { ...seed.commentsByPost, ...(state.commentsByPost || {}) };
   state.reservations = Array.isArray(state.reservations) ? state.reservations : [];
   state.circleMembers = Array.isArray(state.circleMembers) ? state.circleMembers : [];
+  state.creditRequests = state.creditRequests && typeof state.creditRequests === 'object' ? state.creditRequests : {};
   state.settings = { ...seed.settings, ...(state.settings || {}) };
+  delete state.messages;
   state.following = Array.isArray(state.following)
     ? (isV6 ? state.following : Array.from(new Set([...state.following, ...seed.following])))
     : structuredClone(seed.following);
@@ -382,6 +385,11 @@ const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 }[char]));
 const normalizeHandle = value => String(value || '').trim().toLowerCase();
+const cleanLocation = value => String(value || '')
+  .replace(/\s*[·•]\s*[\d.]+\s*mi(?:les?)?\s*away/gi, '')
+  .replace(/\s*·\s*[\d.]+\s*km\s*away/gi, '')
+  .replace(/\s+Spot\b/gi, '')
+  .trim();
 const initials = name => String(name || '?').trim().split(/\s+/).slice(0, 2).map(part => part[0] || '').join('').toUpperCase();
 const crewPersonId = person => person.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const profileAvatar = () => esc(state.profile.avatar || defaultUserAvatar);
@@ -547,27 +555,25 @@ const navIcons = {
   home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10.5 9-7.5 9 7.5"/><path d="M5.5 9.5V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.5"/><path d="M9.5 21v-6.5h5V21"/></svg>',
   search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="15.8 8.2 13.7 13.7 8.2 15.8 10.3 10.3 15.8 8.2"/></svg>',
   create: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
-  messages: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+  crews: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5a6 6 0 0 1 12 0"/><circle cx="16.8" cy="9.2" r="2.4"/><path d="M16.5 14.3a4.5 4.5 0 0 1 4.5 5.2"/></svg>',
   profile: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>'
 };
 const navItems = [
   ['home', navIcons.home, 'Home'],
   ['search', navIcons.search, 'Discover'],
   ['create', navIcons.create, 'Create'],
-  ['messages', navIcons.messages, 'Messages'],
+  ['crews', navIcons.crews, 'Crew & Circles'],
   ['profile', navIcons.profile, 'Profile']
 ];
 
 function nav() {
-  const hasUnreadMessages = state.messages.some(item => item.unread);
   const isSignedIn = state.profile && state.profile.signedIn !== false;
   return `<nav class="navbar" aria-label="Main navigation">${navItems.map(([id, icon, label]) => {
-    const active = page === id || (id === 'messages' && page === 'conversation') || (id === 'search' && (page === 'crews' || page === 'circle' || page === 'crew-person'));
-    const dot = id === 'messages' && hasUnreadMessages ? '<span class="nav-dot" aria-hidden="true"></span>' : '';
+    const active = page === id || (id === 'crews' && (page === 'circle' || page === 'crew-person'));
     const isProfileAvatar = id === 'profile' && isSignedIn;
     const symbolInner = isProfileAvatar
       ? `<span class="nav-avatar"><img src="${profileAvatar()}" alt="${esc(state.profile.name || 'Profile')}"></span>`
-      : `${icon}${dot}`;
+      : icon;
     return `
     <button class="navitem ${active ? 'active ' : ''}${id === 'create' ? 'create' : ''}${isProfileAvatar ? 'profile-avatar' : ''}" data-nav="${id}" aria-label="${label}"${active ? ' aria-current="page"' : ''}>
       <span class="symbol">${symbolInner}</span>
@@ -918,9 +924,17 @@ function renderSuggestionRow(item, index, rawTerm = '') {
 
 function searchSuggestionsMarkup() {
   const data = buildSearchSuggestions(query);
-  const filterPill = searchCity !== 'All locations'
-    ? `<div class="suggestion-filter-bar"><span>Filtering in <strong>${esc(searchCity)}</strong></span><button type="button" data-action="filters">Change</button></div>`
-    : '';
+  const activeFilterSummary = [
+    searchCity !== 'All locations' ? searchCity : '',
+    searchSort !== 'Relevance' ? searchSort : ''
+  ].filter(Boolean).join(' · ');
+  const filterPill = `<div class="suggestion-filter-bar">
+    <span>${activeFilterSummary ? `Filters: <strong>${esc(activeFilterSummary)}</strong>` : 'Refine your search'}</span>
+    <button class="suggestion-filter-trigger${activeFilterSummary ? ' has-active' : ''}" type="button" data-action="filters" aria-label="Open search filters">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M4.5 8h7M6.5 12h3"/></svg>
+      <span>${activeFilterSummary ? 'Edit filters' : 'Filters'}</span>
+    </button>
+  </div>`;
 
   if (data.mode === 'idle') {
     let idx = 0;
@@ -949,7 +963,6 @@ function searchSuggestionsMarkup() {
 
 function searchControls() {
   const filters = ['All', 'Events', 'Location', 'Venue', 'Artist'];
-  const hasActiveFilters = searchCity !== 'All locations' || searchSort !== 'Relevance';
   return `<div class="search-backdrop${searchExpanded ? ' active' : ''}" data-action="close-search" aria-hidden="${!searchExpanded}"></div>
   <div class="search-controls${searchExpanded ? ' is-focused' : ''}">
     <div class="search-bar-shell">
@@ -960,8 +973,6 @@ function searchControls() {
           <input id="search" type="search" value="${esc(query)}" placeholder="Search spots, artists, venues" aria-label="Search spots, artists, venues" aria-autocomplete="list" aria-controls="search-suggestions" aria-expanded="${searchExpanded}">
           <button class="search-clear" type="button" data-action="clear-search" aria-label="Clear search"${query ? '' : ' hidden'}>×</button>
         </div>
-        <button class="filter-button${hasActiveFilters ? ' has-filter' : ''}" type="button" data-action="filters" aria-label="Filter results">☷<i></i></button>
-        <button class="search-submit" type="submit" aria-label="Search" tabindex="${searchExpanded ? '-1' : '0'}">→</button>
       </form>
       <div id="search-suggestions" class="search-suggestions" role="listbox" aria-label="Search recommendations" aria-hidden="${!searchExpanded}">${searchExpanded ? searchSuggestionsMarkup() : ''}</div>
     </div>
@@ -1094,7 +1105,7 @@ function discoveryBody() {
   const sortedEvents = searchSort === 'Name A–Z' ? [...filteredEvents].sort((a, b) => a.title.localeCompare(b.title)) : filteredEvents;
   const sortedVenues = sortByName(filteredVenues);
   const sortedArtists = sortByName(filteredArtists);
-  const resultHeading = `<div class="search-results-heading"><div><small>${term ? `RESULTS FOR “${esc(query.trim())}”` : 'BROWSE BY CATEGORY'}</small><h2>${resultCount} ${resultCount === 1 ? 'result' : 'results'}</h2></div><button class="sort-button" data-action="filters">Filter & sort <span>☷</span></button></div>`;
+  const resultHeading = `<div class="search-results-heading"><div><small>${term ? `RESULTS FOR “${esc(query.trim())}”` : 'BROWSE BY CATEGORY'}</small><h2>${resultCount} ${resultCount === 1 ? 'result' : 'results'}</h2></div></div>`;
 
   if (isLanding) {
     const landingArtists = state.artists.filter(artist => matchesLocation(artist.city));
@@ -1170,22 +1181,14 @@ function feedPost(post) {
   const avatarSrc = isOwnPost
     ? (state.profile.avatar || defaultUserAvatar)
     : (post.avatar || (post.id === 'fp-sid' ? 'assets/profile.png' : ''));
-  const tags = Array.isArray(post.tags) ? post.tags : [];
+  const displayLoc = cleanLocation(post.location);
   const mediaBlock = post.kind === 'crew'
     ? `<div class="feed-gallery">${galleryImages.map((src, index) => `
     <div class="feed-gallery-cell"><img src="${esc(src)}" alt="${esc(post.title || 'Crew')} photo ${index + 1}">${index === 3 ? '<span>+4 Photos</span>' : ''}</div>`).join('')}</div>`
     : `<div class="feed-cover">
       <img class="feed-cover-photo" src="${esc(coverImage)}" alt="${esc(post.title || 'Community post image')}">
-      <div class="feed-top-overlays">
-        ${post.category ? `<span class="feed-category"><i></i>${esc(post.category)}</span>` : '<span></span>'}
+      <div class="feed-top-overlays feed-top-overlays-end">
         <button class="feed-star ${post.saved ? 'active' : ''}" type="button" data-action="feed-save" data-id="${esc(post.id)}" aria-label="${post.saved ? 'Remove bookmark' : 'Bookmark post'}" aria-pressed="${Boolean(post.saved)}">${cardIcons.bookmark}</button>
-      </div>
-      <div class="feed-cover-bottom">
-        <div class="feed-cover-meta">
-          <h3 class="feed-cover-title">${esc(post.title)}</h3>
-          <p class="feed-cover-location">${cardIcons.pin}<span>${esc(post.location)}</span></p>
-        </div>
-        ${post.tag ? `<span class="feed-tag">${esc(post.tag)}</span>` : ''}
       </div>
     </div>`;
   const authorProfileId = resolveCrewProfileId(post.author, post.handle);
@@ -1207,17 +1210,12 @@ function feedPost(post) {
         ? `<button class="feed-follow ${following ? 'following' : ''}" type="button" data-action="feed-follow" data-id="${esc(post.id)}">${following ? 'Following' : 'Follow'}</button>`
         : `<button class="feed-more" type="button" data-action="feed-more" data-id="${esc(post.id)}" aria-label="More options">${cardIcons.more}</button>`}
     </div>
-    ${post.kind === 'crew' ? `<button class="crew-heading" type="button" data-page="${post.circleId ? 'circle' : 'post'}" data-id="${esc(post.circleId || post.id)}"><span class="crew-icon">♟</span><span class="crew-heading-copy"><strong>${esc(post.title)}</strong><small>${esc(post.location)}</small></span><span class="chevron">›</span></button>` : ''}
     ${mediaBlock}
     <div class="feed-body-section">
-      ${tags.length ? `<div class="feed-tags">${tags.map((tag, idx) => `<span class="${idx === tags.length - 1 ? 'accent' : ''}">${esc(tag)}</span>`).join('')}</div>` : ''}
+      ${post.title ? `<h3 class="feed-card-title">${esc(post.title)}</h3>` : ''}
       ${post.body ? `<p class="feed-copy">${esc(post.body)}</p>` : ''}
       <div class="feed-actions">
-        <div class="feed-counters">
-          <button class="feed-metric-btn ${post.liked ? 'liked' : ''}" type="button" data-action="feed-like" data-id="${esc(post.id)}" aria-label="Like post">${cardIcons.heart}<span>${post.likes}</span></button>
-          <button class="feed-metric-btn" type="button" data-action="feed-comments" data-id="${esc(post.id)}" aria-label="View comments">${cardIcons.comment}<span>${post.comments}</span></button>
-          <button class="feed-metric-btn" type="button" data-action="feed-share" data-id="${esc(post.id)}" aria-label="Share post">${cardIcons.share}</button>
-        </div>
+        <div class="feed-card-location" aria-label="Project location">${cardIcons.pin}<span>${esc(displayLoc)}</span></div>
         <button class="entry-button read-button" type="button" data-action="feed-read" data-id="${esc(post.id)}">${cardIcons.view}<span>View</span></button>
       </div>
     </div>
@@ -1373,7 +1371,6 @@ function artistDetail() {
   return renderOtherProfilePage({
     id: artist.id,
     followAction: 'follow',
-    messageAction: 'message-artist',
     shareRoute: 'artist',
     name: artist.name.replace(/\b\w/g, char => char.toUpperCase()),
     handle,
@@ -1385,24 +1382,6 @@ function artistDetail() {
     mutualNames: '<strong>Ansh Kapadia</strong>, <strong>Rahul</strong> &amp; 13 crew',
     following: followed
   });
-}
-
-function messagesPage() {
-  return `${backButton('Messages')}<div class="page-heading"><h1>Messages</h1><p>Your conversations with the community.</p></div>
-    <label class="search-box message-search"><span>⌕</span><input id="message-search" type="search" placeholder="Search messages" aria-label="Search messages"></label>
-    <div class="conversation-list">${state.messages.map(message => `<button class="conversation-row" data-page="conversation" data-id="${esc(message.id)}"><span class="list-avatar" aria-hidden="true">${esc(initials(message.name))}</span><span class="conversation-copy"><strong>${esc(message.name)}</strong><small>${esc(message.preview)}</small></span><span class="conversation-time">${esc(message.time)}${message.unread ? '<i></i>' : ''}</span></button>`).join('')}</div>
-    <div class="empty" id="message-empty" hidden>No conversations match that search.</div>
-    <div class="notice">Demo inbox: messages are saved only in this browser and are not delivered to other people.</div>`;
-}
-
-function conversationPage() {
-  const conversation = state.messages.find(item => item.id === selectedId) || state.messages[0];
-  const previousPage = historyStack[historyStack.length - 1];
-  const backLabel = previousPage === 'crew-person' ? 'Profile' : previousPage === 'circle' ? 'Crew' : previousPage === 'artist' ? 'Artist' : 'Messages';
-  return `${backButton(backLabel)}<div class="conversation-header"><span class="list-avatar" aria-hidden="true">${esc(initials(conversation.name))}</span><div><strong>${esc(conversation.name)}</strong><small>Local demo conversation</small></div></div>
-    <div class="chat-thread">${conversation.messages.map((message, index) => `<p class="chat-bubble ${index % 2 ? 'mine' : ''}">${esc(message)}</p>`).join('')}</div>
-    <div class="notice">Messages are saved locally and are not sent to another person.</div>
-    <form id="message-form" class="message-form"><input name="message" maxlength="300" required placeholder="Write a message..." aria-label="Write a message"><button type="submit" aria-label="Send message">➤</button></form>`;
 }
 
 const ownProfileIcons = {
@@ -1469,27 +1448,18 @@ function ownSpotCard(item, isSavedMode = false) {
   return `<article class="up-spot-card" data-open="${esc(item.targetPage)}" data-id="${esc(item.targetId)}" tabindex="0">
     <div class="up-spot-media">
       <img src="${esc(item.image)}" alt="${esc(item.title)}">
-      <div class="up-spot-gradient" aria-hidden="true"></div>
-      <span class="up-verified-pill"><span class="up-verified-dot">${ownProfileIcons.check}</span><span>${esc(item.badge || 'VERIFIED SPOT')}</span></span>
-      <span class="up-time-pill">${esc(item.time || '2d ago')}</span>
     </div>
     <div class="up-spot-body">
       <div class="up-spot-head">
         <div class="up-spot-title-wrap">
           <h2>${esc(item.title)}</h2>
-          <p class="up-spot-loc">${cardIcons.pin}<span>${esc(item.location)}</span></p>
         </div>
         <button class="up-more-btn" type="button" data-action="feed-more" data-id="${esc(item.targetId)}" aria-label="More options">${cardIcons.more}</button>
       </div>
       <p class="up-spot-excerpt">${esc(item.excerpt)}</p>
       <div class="up-spot-foot">
-        <div class="up-spot-metrics">
-          <span class="up-metric-saves">${ownProfileIcons.bookmarkFill}<span>${esc(item.saves)}</span></span>
-          <span class="up-metric-item">${ownProfileIcons.comment}<span>${esc(item.comments)}</span></span>
-          <span class="up-metric-item">${ownProfileIcons.eye}<span>${esc(item.views)}</span></span>
-        </div>
+        <p class="up-spot-loc">${cardIcons.pin}<span>${esc(cleanLocation(item.location))}</span></p>
         <div class="up-spot-ctas">
-          <button class="up-stats-btn" type="button" data-action="spot-stats" data-stats="${esc(`${item.views} views · ${item.saves} saves · ${item.comments} comments`)}">${ownProfileIcons.stats}<span>Stats</span></button>
           <button class="up-manage-btn" type="button" data-page="${esc(item.targetPage)}" data-id="${esc(item.targetId)}">${isSavedMode ? 'Open' : 'Manage'}</button>
         </div>
       </div>
@@ -2415,7 +2385,7 @@ function renderTagPeopleBodyMarkup(pf) {
                 <img src="${postFlowIcons.tmRemove}" alt="" width="11" height="11">
               </button>
             </div>`).join('')
-          : '<div class="pf-tp-none">No crew tagged yet. Search above by name, @tocoid, or skill to add crew.</div>'}
+          : '<div class="pf-tp-none">No crew tagged yet. Search above by name, @trussid, or skill to add crew.</div>'}
       </div>
 
       <div class="pf-tp-invite-card">
@@ -2423,7 +2393,7 @@ function renderTagPeopleBodyMarkup(pf) {
           <span class="pf-tp-invite-icon" aria-hidden="true"><img src="${postFlowIcons.tmInviteUser}" alt="" width="18" height="13"></span>
           <div class="pf-tp-invite-copy">
             <h3>Can't find someone on site?</h3>
-            <p>Invite via phone number or generate an instant Toco Guest Attestation Link for casual or daily-wage crew.</p>
+            <p>Invite via phone number or generate an instant Truss Guest Attestation Link for casual or daily-wage crew.</p>
           </div>
         </div>
         <div class="pf-tp-invite-actions">
@@ -2551,7 +2521,7 @@ function renderTagPeopleBodyMarkup(pf) {
         </span>
       </div>
       <h3>No Crew Found for <span>‘${esc(term)}’</span></h3>
-      <p>We couldn't find any registered stage crew or verified Toco ID matching this callsign within the Jio World Centre grid or the global registry.</p>
+      <p>We couldn't find any registered stage crew or verified Truss ID matching this callsign within the Jio World Centre grid or the global registry.</p>
       <button class="pf-te-reset-btn" type="button" data-action="pf-clear-tag-search">
         <img src="${postFlowIcons.teReset}" alt="" width="14" height="16">
         <span>Clear Search &amp; View All Crew</span>
@@ -2614,7 +2584,7 @@ function createTagPeoplePage() {
           ${hasQuery
             ? `<img class="pf-tp-search-svg" src="${postFlowIcons.tsSearch}" alt="" width="19" height="15">`
             : '<span class="pf-tp-at-prefix" aria-hidden="true">@</span>'}
-          <input id="pf-tag-search" type="text" value="${esc(pf.tagSearch)}" placeholder="Search by name, @tocoid, phone, or skill..." autocomplete="off" spellcheck="false">
+          <input id="pf-tag-search" type="text" value="${esc(pf.tagSearch)}" placeholder="Search by name, @trussid, phone, or skill..." autocomplete="off" spellcheck="false">
           <button class="pf-tp-clear-x" id="pf-tag-clear-btn" type="button" data-action="pf-clear-tag-search" aria-label="Clear search" ${hasQuery ? '' : 'hidden'}>
             <img src="${postFlowIcons.tsClear}" alt="" width="9" height="9">
           </button>
@@ -2894,10 +2864,10 @@ function createProductionShiftPage() {
           <div class="pf-ps-divider"></div>
           <div class="pf-ps-toggle-row">
             <div>
-              <strong>Log overtime hours to Toco Wage Ledger</strong>
+              <strong>Log overtime hours to Truss Wage Ledger</strong>
               <small>Transfers verified telemetry directly to verified escrow payout queue</small>
             </div>
-            <button class="pf-ps-switch ${pf.wageLedgerEnabled ? 'on' : ''}" type="button" role="switch" aria-checked="${pf.wageLedgerEnabled}" data-action="pf-toggle-wage" aria-label="Log overtime hours to Toco Wage Ledger"><span></span></button>
+            <button class="pf-ps-switch ${pf.wageLedgerEnabled ? 'on' : ''}" type="button" role="switch" aria-checked="${pf.wageLedgerEnabled}" data-action="pf-toggle-wage" aria-label="Log overtime hours to Truss Wage Ledger"><span></span></button>
           </div>
         </div>
       </section>
@@ -2952,6 +2922,18 @@ function createPostPage() {
   return createHubPage();
 }
 
+const projectContributorsDefault = [
+  { id: 'aarav-mehta', name: 'Aarav Mehta', handle: '@aarav.mehta', role: 'Lighting & Stage Designer', avatar: 'assets/avatar-aarav.jpg', status: 'self-reported', statusLabel: 'SELF-REPORTED ENTRY' },
+  { id: 'kabir-sen', name: 'Kabir Sen', handle: '@kabir.sen', role: 'Stage Rigging Lead', avatar: 'assets/avatar-rohan.jpg', status: 'pending', statusLabel: 'PENDING CORROBORATION' }
+];
+
+const projectSectionIcons = {
+  arrowUpRight: '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"/></svg>',
+  clock: '<svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="5.5"/><path d="M7 4v3.2l2.1 1.3"/></svg>',
+  crewPlus: '<svg viewBox="0 0 24 20" fill="none" aria-hidden="true"><circle cx="8.5" cy="6.5" r="3.2"/><path d="M2.5 17a6 6 0 0 1 12 0"/><path d="M18.5 6.5v5M16 9h5"/></svg>',
+  badgeCheck: '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1.6 2.6 3.8v4.3c0 3.5 2.3 6.2 5.4 7.1 3.1-.9 5.4-3.6 5.4-7.1V3.8L8 1.6Z"/><path d="m5.5 8.1 1.7 1.7 3.3-3.5"/></svg>'
+};
+
 function postPage() {
   const post = state.feedPosts.find(item => item.id === selectedId);
   if (!post) return '<div class="empty">This project is no longer available.</div>';
@@ -2963,54 +2945,132 @@ function postPage() {
   const heroImage = post.image || galleryImages[0] || 'assets/home-feature.png';
   const extraImages = galleryImages.filter((src, index) => index > 0 || src !== heroImage).slice(0, 4);
   const meta = post.projectMeta || {};
+  const displayLoc = cleanLocation(post.location);
+  const isOwnPost = normalizeHandle(post.handle) === normalizeHandle(state.profile.handle || '@ansh.intent');
+  const authorSlug = resolveCrewProfileId(post.author, post.handle);
+  const avatarSrc = isOwnPost
+    ? (state.profile.avatar || defaultUserAvatar)
+    : (post.avatar || (post.id === 'fp-sid' ? 'assets/profile.png' : ''));
+  const authorInner = `<span class="feed-avatar ${avatarSrc ? 'has-image' : ''}" aria-hidden="true">${avatarSrc ? `<img src="${esc(avatarSrc)}" alt="">` : esc(initials(post.author))}</span>
+    <div class="feed-author-copy"><div class="feed-author-name-row"><strong>${esc(post.author)}</strong><span class="feed-verified-badge" aria-label="Verified">${cardIcons.check}</span></div><small>${esc(normalizeHandle(post.handle))} • ${esc(post.time)}</small></div>`;
+
+  const hasCreditRequested = Boolean(state.creditRequests && state.creditRequests[post.id]);
+  const baseContributors = Array.isArray(post.contributors) && post.contributors.length
+    ? post.contributors
+    : projectContributorsDefault;
+  const contributors = (!isOwnPost && hasCreditRequested)
+    ? [
+        ...baseContributors,
+        {
+          id: 'ansh-kapadia',
+          name: state.profile.name || 'Ansh Kapadia',
+          handle: normalizeHandle(state.profile.handle || '@ansh.intent'),
+          role: state.profile.role || 'Designer',
+          avatar: state.profile.avatar || defaultUserAvatar,
+          status: 'pending',
+          statusLabel: 'PENDING CORROBORATION',
+          isSelfRequest: true
+        }
+      ]
+    : baseContributors;
+
+  const teamLabel = String(meta.team || '').replace(/ANSH\s*\+\s*6\s*workshop\s*mentors/i, 'Ansh + 6 people');
+  const teamFaces = contributors.length
+    ? Array.from(new Set([
+        avatarSrc || defaultUserAvatar,
+        ...contributors.map(c => c.avatar).filter(Boolean),
+        'assets/avatar-pooja.jpg',
+        'assets/avatar-elena.jpg',
+        'assets/avatar-rohan.jpg'
+      ])).slice(0, 3)
+    : [];
+
   return `${backButton('Project')}
     <article class="project-page">
       <div class="project-hero-wrap">
         <img class="project-hero-image" src="${esc(heroImage)}" alt="${esc(post.title || 'Project image')}">
-        ${post.category ? `<span class="project-category-pill">${esc(post.category)}</span>` : ''}
-        ${post.tag ? `<span class="project-tag-pill">${esc(post.tag)}</span>` : ''}
       </div>
       <div class="project-header">
-        <div class="feed-author project-author-bar">
-          ${(() => {
-            const authorSlug = resolveCrewProfileId(post.author, post.handle);
-            const isOwnPost = normalizeHandle(post.handle) === normalizeHandle(state.profile.handle || '@ansh.intent');
-  const avatarSrc = isOwnPost
-    ? (state.profile.avatar || defaultUserAvatar)
-    : (post.avatar || (post.id === 'fp-sid' ? 'assets/profile.png' : ''));
-            const inner = `<span class="feed-avatar ${avatarSrc ? 'has-image' : ''}" aria-hidden="true">${avatarSrc ? `<img src="${esc(avatarSrc)}" alt="">` : esc(initials(post.author))}</span>
-            <div class="feed-author-copy"><div class="feed-author-name-row"><strong>${esc(post.author)}</strong><span class="feed-verified-badge" aria-label="Verified">${cardIcons.check}</span></div><small>${esc(normalizeHandle(post.handle))} • ${esc(post.time)}</small></div>`;
-            return authorSlug
-              ? `<button class="feed-author-left feed-author-trigger" type="button" data-page="crew-person" data-id="${esc(authorSlug)}" aria-label="View ${esc(post.author)}'s profile">${inner}</button>`
-              : `<div class="feed-author-left">${inner}</div>`;
-          })()}
-          <button class="feed-follow ${following ? 'following' : ''}" data-action="feed-follow" data-id="${esc(post.id)}">${following ? 'Following' : 'Follow'}</button>
-        </div>
         <h1 class="project-title">${esc(post.title || 'Community Project')}</h1>
-        <p class="location-line"><span>⌖</span> ${esc(post.location)}</p>
+        <p class="location-line project-loc-clean">${cardIcons.pin}<span>${esc(displayLoc)}</span></p>
       </div>
       <section class="project-story">
         <h2>About this project</h2>
         <p>${esc(post.body)}</p>
-        ${post.tags && post.tags.length ? `<div class="project-tags">${post.tags.map(tag => `<span>${esc(tag)}</span>`).join('')}</div>` : ''}
       </section>
+      <div class="project-action-bar">
+        <button class="secondary-button ${post.liked ? 'active-like' : ''}" type="button" data-action="feed-like" data-id="${esc(post.id)}">${cardIcons.heart}<span>${post.liked ? 'Liked' : 'Like'} (${post.likes})</span></button>
+        <button class="secondary-button" type="button" data-action="focus-comments" data-id="${esc(post.id)}">${cardIcons.comment}<span>${post.comments}</span></button>
+        <button class="secondary-button" type="button" data-action="feed-share" data-id="${esc(post.id)}">${cardIcons.share}<span>Share</span></button>
+      </div>
       <div class="detail-panel project-meta-panel">
         <div class="detail-row"><span>Field</span><b>${esc(post.audience || 'Community')}</b></div>
-        <div class="detail-row"><span>Location</span><b>${esc(post.location)}</b></div>
+        <div class="detail-row"><span>Location</span><b>${esc(displayLoc)}</b></div>
         ${meta.timeline ? `<div class="detail-row"><span>Timeline</span><b>${esc(meta.timeline)}</b></div>` : ''}
-        ${meta.team ? `<div class="detail-row"><span>Team</span><b>${esc(meta.team)}</b></div>` : ''}
+        ${teamLabel ? `<div class="detail-row"><span>Team</span><b class="project-team-value">${teamFaces.length ? `<span class="team-faces-stack" aria-hidden="true">${teamFaces.map(src => `<img src="${esc(src)}" alt="">`).join('')}</span>` : ''}<span>${esc(teamLabel)}</span></b></div>` : ''}
         ${meta.deliverables ? `<div class="detail-row"><span>Deliverables</span><b>${esc(meta.deliverables)}</b></div>` : ''}
       </div>
+      <section class="project-author-card" aria-label="Project creator">
+        <div class="feed-author project-author-bar">
+          ${authorSlug && !isOwnPost
+            ? `<button class="feed-author-left feed-author-trigger" type="button" data-page="crew-person" data-id="${esc(authorSlug)}" aria-label="View ${esc(post.author)}'s profile">${authorInner}</button>`
+            : isOwnPost
+              ? `<button class="feed-author-left feed-author-trigger" type="button" data-page="profile" aria-label="View your profile">${authorInner}</button>`
+              : `<div class="feed-author-left">${authorInner}</div>`}
+          <button class="feed-follow ${following ? 'following' : ''}" type="button" data-action="feed-follow" data-id="${esc(post.id)}">${following ? 'Following' : 'Follow'}</button>
+        </div>
+      </section>
       ${extraImages.length ? `<section class="project-gallery-section"><h2>Project gallery</h2><div class="project-gallery-grid">${extraImages.map((src, index) => `<div class="project-gallery-tile"><img src="${esc(src)}" alt="${esc(post.title || 'Project')} gallery photo ${index + 1}"></div>`).join('')}</div></section>` : ''}
-      <div class="project-action-bar">
-        <button class="secondary-button" data-action="feed-like" data-id="${esc(post.id)}">${post.liked ? '♥ Liked' : '♡ Like'} (${post.likes})</button>
-        <button class="secondary-button" data-action="feed-save" data-id="${esc(post.id)}">${post.saved ? '★ Saved' : '☆ Save'}</button>
-        <button class="secondary-button" data-action="feed-share" data-id="${esc(post.id)}">Share</button>
-      </div>
+      <section class="pbtp-section" aria-labelledby="pbtp-heading">
+        <div class="pbtp-header">
+          <h2 id="pbtp-heading">PEOPLE BEHIND THIS PROJECT</h2>
+          <span class="pbtp-count">${contributors.length} ${contributors.length === 1 ? 'Person' : 'People'}</span>
+        </div>
+        <div class="pbtp-list">
+          ${contributors.map(member => {
+            const targetPage = member.isSelfRequest ? 'profile' : 'crew-person';
+            const targetId = member.isSelfRequest ? '' : (resolveCrewProfileId(member.name, member.handle) || 'rohan-mehta');
+            return `<div class="pbtp-card">
+              <div class="pbtp-card-left">
+                <span class="pbtp-avatar"><img src="${esc(member.avatar)}" alt="${esc(member.name)}"></span>
+                <div class="pbtp-copy">
+                  <div class="pbtp-name-row">
+                    <strong>${esc(member.name)}</strong>
+                    <span>${esc(normalizeHandle(member.handle))}</span>
+                  </div>
+                  <p class="pbtp-role">${esc(member.role)}</p>
+                  <div class="pbtp-status ${member.status === 'pending' ? 'is-pending' : ''}">
+                    ${member.status === 'pending'
+                      ? `<span class="pbtp-status-icon" aria-hidden="true">${projectSectionIcons.clock}</span>`
+                      : '<i class="pbtp-status-dot" aria-hidden="true"></i>'}
+                    <span>${esc(member.statusLabel)}</span>
+                  </div>
+                </div>
+              </div>
+              <button class="pbtp-profile-btn" type="button" data-page="${esc(targetPage)}" ${targetId ? `data-id="${esc(targetId)}"` : ''} aria-label="View ${esc(member.name)} profile">
+                ${projectSectionIcons.arrowUpRight}
+              </button>
+            </div>`;
+          }).join('')}
+        </div>
+        ${!isOwnPost ? `<div class="pbtp-callout">
+          <div class="pbtp-callout-top">
+            <span class="pbtp-callout-icon" aria-hidden="true">${projectSectionIcons.crewPlus}</span>
+            <div class="pbtp-callout-copy">
+              <h3>Worked on this project?</h3>
+              <p>Request credit from ${esc(post.author)} to add your name and role as a verified contributor on this project.</p>
+            </div>
+          </div>
+          <button class="pbtp-callout-btn ${hasCreditRequested ? 'requested' : ''}" type="button" data-action="request-project-credit" data-id="${esc(post.id)}" aria-pressed="${hasCreditRequested}">
+            ${projectSectionIcons.badgeCheck}
+            <span>${hasCreditRequested ? 'Credit Requested · Pending' : 'Request Project Credit'}</span>
+          </button>
+        </div>` : ''}
+      </section>
       ${post.circleId ? `<button class="primary-button wide project-link-btn" data-page="circle" data-id="${esc(post.circleId)}">Open Crew Circle →</button>` : ''}
       ${post.eventId ? `<button class="primary-button wide project-link-btn" data-page="event" data-id="${esc(post.eventId)}">View Linked Event →</button>` : ''}
     </article>
-    <section class="post-comments"><div class="section-heading"><div><h2>Comments</h2><p>${post.comments} total · sample comments shown below</p></div></div>
+    <section class="post-comments" id="post-comments-section"><div class="section-heading"><div><h2>Comments</h2><p>${post.comments} total · sample comments shown below</p></div></div>
     ${comments.length ? comments.map(comment => `<article class="comment-row"><span class="list-avatar">${esc(initials(comment.author))}</span><div><strong>${esc(comment.author)}</strong><small>${esc(comment.time)}</small><p>${esc(comment.text)}</p></div></article>`).join('') : '<div class="empty">No comments yet. Start the conversation.</div>'}
     <form id="comment-form" class="comment-form"><input type="hidden" name="postId" value="${esc(post.id)}"><label for="comment-text">Add a comment</label><textarea id="comment-text" name="text" rows="3" maxlength="300" required placeholder="Write something helpful..."></textarea><button class="primary-button" type="submit">Post comment</button></form>
     <div class="notice">Comments in this prototype are visible only in this browser.</div></section>`;
@@ -3036,14 +3096,14 @@ function circlePage() {
   } else if (circleTab === 'members') {
     circleContent = `<section class="circle-panel"><div class="circle-section-heading"><div><h2>People in this crew</h2><p>Meet the community organizing this gathering.</p></div><span>${members.length} shown</span></div>${members.map(member => `<div class="circle-member" data-open="crew-person" data-id="${esc(resolveCrewProfileId(member.name) || 'rahul')}" tabindex="0" role="button"><span class="list-avatar">${esc(member.initials)}</span><div><strong>${esc(member.name)}</strong><small>${esc(member.role)} · sample profile</small></div>${member.role === 'Organizer' ? '<span class="organizer-tag">Organizer</span>' : ''}</div>`).join('')}<div class="notice">Member profiles are examples for this local prototype.</div></section>`;
   } else {
-    circleContent = `<section class="circle-panel"><div class="circle-section-heading"><div><h2>About this crew</h2><p>What they are creating together</p></div></div><p class="circle-about-copy">${esc(post.body)}</p><div class="circle-info-grid"><div><span>Location</span><strong>${esc(post.location)}</strong></div><div><span>Looking for</span><strong>${roles.map(role => esc(role.title)).join(' · ')}</strong></div></div><div class="organizer-card" data-open="crew-person" data-id="rahul" tabindex="0" role="button"><span class="list-avatar">R</span><div><small>ORGANIZER</small><strong>Rahul</strong><span>Community host · sample profile</span></div><button class="text-action" data-action="message-circle" data-id="${esc(circleId)}">Message</button></div><div class="notice">This crew is a local community preview. Dates, roles, and organizer details are sample content.</div></section>`;
+    circleContent = `<section class="circle-panel"><div class="circle-section-heading"><div><h2>About this crew</h2><p>What they are creating together</p></div></div><p class="circle-about-copy">${esc(post.body)}</p><div class="circle-info-grid"><div><span>Location</span><strong>${esc(cleanLocation(post.location))}</strong></div><div><span>Looking for</span><strong>${roles.map(role => esc(role.title)).join(' · ')}</strong></div></div><div class="organizer-card" data-open="crew-person" data-id="rahul" tabindex="0" role="button"><span class="list-avatar">R</span><div><small>ORGANIZER</small><strong>Rahul</strong><span>Community host · sample profile</span></div><span class="text-action">View ›</span></div><div class="notice">This crew is a local community preview. Dates, roles, and organizer details are sample content.</div></section>`;
   }
-  return `${backButton('Find a crew')}
+  return `${backButton('Crew & Circles')}
     <section class="circle-hero">
       <div class="circle-cover">${gallery.map((image, index) => `<img src="${esc(image)}" alt="${esc(post.title)} crew photo ${index + 1}">`).join('') || '<span>♟</span>'}<span class="circle-cover-label">COMMUNITY PREVIEW</span></div>
-      <div class="circle-hero-content"><div class="circle-title-row"><div><span class="circle-status"><i></i> Recruiting</span><h1>${esc(post.title)}</h1><p>⌖ ${esc(post.location)}</p></div><button class="circle-share" data-action="circle-share" data-id="${esc(circleId)}" aria-label="Share this crew">↗</button></div><p class="circle-lede">${esc(post.body)}</p><div class="circle-meta"><span>♟ ${members.length} sample members</span><span>✦ ${roles.length} open roles</span></div></div>
+      <div class="circle-hero-content"><div class="circle-title-row"><div><span class="circle-status"><i></i> Recruiting</span><h1>${esc(post.title)}</h1><p>⌖ ${esc(cleanLocation(post.location))}</p></div><button class="circle-share" data-action="circle-share" data-id="${esc(circleId)}" aria-label="Share this crew">↗</button></div><p class="circle-lede">${esc(post.body)}</p><div class="circle-meta"><span>♟ ${members.length} sample members</span><span>✦ ${roles.length} open roles</span></div></div>
     </section>
-    <div class="circle-actions"><button class="primary-button" data-action="circle-join" data-id="${esc(circleId)}" aria-pressed="${joined}">${joined ? 'Request sent · Cancel' : 'Request to join'}</button><button class="secondary-button" data-action="message-circle" data-id="${esc(circleId)}">Message organizer</button></div>
+    <div class="circle-actions single-action"><button class="primary-button wide" data-action="circle-join" data-id="${esc(circleId)}" aria-pressed="${joined}">${joined ? 'Request sent · Cancel' : 'Request to join'}</button></div>
     <div class="circle-tabs" role="tablist" aria-label="Crew details"><button class="${circleTab === 'overview' ? 'active' : ''}" data-circle-tab="overview" role="tab" aria-selected="${circleTab === 'overview'}">Overview</button><button class="${circleTab === 'roles' ? 'active' : ''}" data-circle-tab="roles" role="tab" aria-selected="${circleTab === 'roles'}">Roles (${roles.length})</button><button class="${circleTab === 'members' ? 'active' : ''}" data-circle-tab="members" role="tab" aria-selected="${circleTab === 'members'}">Members (${members.length})</button></div>
     ${circleContent}`;
 }
@@ -3073,8 +3133,7 @@ function crewsPage() {
   </button>`).join('');
   const cards = crewCategory === 'Circle' ? circleCards : `${personCards}${crewCategory === 'All' ? circleCards : ''}`;
   const hasResults = crewCategory === 'Circle' ? filteredCircles.length > 0 : filteredPeople.length > 0 || (crewCategory === 'All' && filteredCircles.length > 0);
-  return `${backButton('Explore')}
-    <div class="people-crew-heading"><div><span class="badge">COMMUNITY DIRECTORY</span><h1>People &amp; Crew</h1><p>Find people and circles for your next production.</p></div></div>
+  return `<div class="people-crew-heading"><div><span class="badge">COMMUNITY DIRECTORY</span><h1>Crew &amp; Circles</h1><p>Find people and circles for your next production.</p></div></div>
     <div class="people-search-row"><label class="people-search"><span aria-hidden="true">⌕</span><input id="crew-search" type="search" value="${esc(crewSearch)}" placeholder="Search crews, roles, names" aria-label="Search crews, roles, and names"></label><button class="people-filter-button ${crewVerifiedOnly ? 'active' : ''}" data-action="crew-toggle-verified" aria-label="${crewVerifiedOnly ? 'Show all profiles' : 'Show verified profiles'}" aria-pressed="${crewVerifiedOnly}" ${crewCategory === 'Circle' ? 'disabled title="Verified filtering applies to people only"' : ''}>☷</button></div>
     <div class="people-tabs" role="group" aria-label="Directory type">${tabs}</div>
     <div class="people-grid">${hasResults ? cards : '<div class="empty people-empty">No matches found. Try a different name or category.</div>'}</div>
@@ -3216,8 +3275,7 @@ const curatedCatalogItems = [
 
 function renderMasonryCard(item, followedMode) {
   const isSaved = savedCatalogItems.has(item.id);
-  const isLiked = likedCatalogItems.has(item.id) || (item.likedDefault && !likedCatalogItems.has(`off:${item.id}`));
-  const likeCount = item.likes + (likedCatalogItems.has(item.id) && !item.likedDefault ? 1 : 0) - (likedCatalogItems.has(`off:${item.id}`) ? 1 : 0);
+  const cardLocation = cleanLocation(item.location || item.subtitle || item.docLine || 'Mumbai, India');
 
   if (followedMode && item.variant === 'circle-spec') {
     return `<article class="op-card op-card-spec" data-open="${esc(item.targetPage)}" data-id="${esc(item.targetId)}" tabindex="0">
@@ -3231,61 +3289,40 @@ function renderMasonryCard(item, followedMode) {
       </div>
       <div class="op-spec-media"><img src="${esc(item.image)}" alt="${esc(item.title)}"></div>
       <div class="op-spec-foot">
-        <span>${esc(item.footerLeft)}</span>
+        <span class="op-card-loc">${otherProfileIcons.pin}<span>${esc(cleanLocation(item.footerLeft || 'Mumbai'))}</span></span>
         <strong>${otherProfileIcons.download}${esc(item.downloads)}</strong>
       </div>
     </article>`;
   }
 
   if (followedMode && item.variant === 'circle-spot') {
-    const badgeHtml = item.badgeTone === 'dark-dot'
-      ? `<span class="op-img-badge dark-dot"><i></i>${esc(item.badge)}</span>`
-      : item.badgeTone === 'white'
-        ? `<span class="op-img-badge white-glass">${esc(item.badge)}</span>`
-        : `<span class="op-img-badge dark">${esc(item.badge)}</span>`;
     return `<article class="op-card op-card-circle" data-open="${esc(item.targetPage)}" data-id="${esc(item.targetId)}" tabindex="0">
       <div class="op-card-media ${esc(item.aspect || 'tall')}">
         <img src="${esc(item.image)}" alt="${esc(item.title)}">
-        ${badgeHtml}
-        ${item.badgeTone !== 'white' ? `<button class="op-card-bookmark dark ${isSaved ? 'saved' : ''}" type="button" data-action="toggle-catalog-save" data-id="${esc(item.id)}" aria-label="Save item">${otherProfileIcons.bookmark}</button>` : ''}
+        <button class="op-card-bookmark dark ${isSaved ? 'saved' : ''}" type="button" data-action="toggle-catalog-save" data-id="${esc(item.id)}" aria-label="Save item">${otherProfileIcons.bookmark}</button>
       </div>
       <div class="op-card-body">
         ${item.mutualBadge ? `<div class="op-mutual-badge">${otherProfileIcons.crew}<span>${esc(item.mutualBadge)}</span></div>` : ''}
         ${item.crewStamp ? `<div class="op-crew-stamp">${otherProfileIcons.diamond}<span>${esc(item.crewStamp)}</span></div>` : ''}
         <h3>${esc(item.title)}</h3>
-        ${item.subtitle ? `<p class="op-card-sub">${esc(item.subtitle)}</p>` : ''}
         <div class="op-card-foot">
-          <span class="op-card-left-metric ${item.leftAccent ? 'accent' : ''}">${esc(item.leftMetric)}</span>
-          <button class="op-card-like ${isLiked ? 'liked' : ''}" type="button" data-action="toggle-catalog-like" data-id="${esc(item.id)}" aria-label="Like ${esc(item.title)}">${otherProfileIcons.heart}<span>${likeCount}</span></button>
+          <p class="op-card-loc">${otherProfileIcons.pin}<span>${esc(cardLocation)}</span></p>
         </div>
       </div>
     </article>`;
   }
 
-  const badgeHtml = item.badgeTone === 'light-dot'
-    ? `<span class="op-img-badge light-dot"><i></i>${esc(item.badge)}</span>`
-    : item.badgeTone === 'dark'
-      ? `<span class="op-img-badge solid-dark">${esc(item.badge)}</span>`
-      : item.badgeTone === 'orange'
-        ? `<span class="op-img-badge solid-orange">${esc(item.badge)}</span>`
-        : `<span class="op-img-badge light">${esc(item.badge)}</span>`;
   return `<article class="op-card op-card-discover" data-open="${esc(item.targetPage)}" data-id="${esc(item.targetId)}" tabindex="0">
     <div class="op-card-media ${esc(item.aspect || 'tall')}">
       <img src="${esc(item.image)}" alt="${esc(item.title)}">
-      ${badgeHtml}
       <button class="op-card-bookmark light ${isSaved ? 'saved' : ''}" type="button" data-action="toggle-catalog-save" data-id="${esc(item.id)}" aria-label="Save item">${otherProfileIcons.bookmark}</button>
-      ${item.timePill ? `<span class="op-time-pill">${esc(item.timePill)}</span>` : ''}
     </div>
     ${item.filmstrip ? `<div class="op-filmstrip">${item.filmstrip.map((src, i) => `<img src="${esc(src)}" alt="Frame ${i + 1}">`).join('')}</div>` : ''}
     <div class="op-card-body">
       <h3>${esc(item.title)}</h3>
-      ${item.location ? `<p class="op-card-loc ${item.locationOrange ? 'orange-pin' : ''}">${otherProfileIcons.pin}<span>${esc(item.location)}</span></p>` : ''}
-      ${item.docLine ? `<p class="op-card-doc">${otherProfileIcons.doc}<span>${esc(item.docLine)}</span></p>` : ''}
-      ${item.specLine ? `<p class="op-card-spec-line ${item.specBold ? 'bold' : ''}">${esc(item.specLine)}</p>` : ''}
       ${item.note ? `<p class="op-card-note">${esc(item.note)}</p>` : ''}
       <div class="op-card-foot">
-        <button class="op-card-like ${isLiked ? 'liked' : ''}" type="button" data-action="toggle-catalog-like" data-id="${esc(item.id)}" aria-label="Like ${esc(item.title)}">${otherProfileIcons.heart}<span>${likeCount}</span></button>
-        <span class="op-card-right-metric ${item.metricAccent ? 'accent' : ''} ${item.metricBold ? 'bold' : ''}">${esc(item.metric)}</span>
+        <p class="op-card-loc ${item.locationOrange ? 'orange-pin' : ''}">${otherProfileIcons.pin}<span>${esc(cardLocation)}</span></p>
       </div>
     </div>
   </article>`;
@@ -3351,14 +3388,11 @@ function renderOtherProfilePage(profile) {
         <span class="op-mutual-chevron" aria-hidden="true">${otherProfileIcons.chevronRight}</span>
       </button>` : ''}
 
-      <div class="op-actions">
+      <div class="op-actions single-action">
         <button class="op-follow-pill ${followed ? 'in-circle' : ''}" type="button" data-action="${esc(profile.followAction || 'follow-crew-person')}" data-id="${esc(profile.id)}" aria-pressed="${followed}">
           ${followed
             ? `<span class="op-circle-icon">${otherProfileIcons.checkCircle}</span><span>In Circle</span><span class="op-chevron-down">${otherProfileIcons.chevronDown}</span>`
             : `<span class="op-follow-icon">${otherProfileIcons.userPlus}</span><span>Follow</span>`}
-        </button>
-        <button class="op-message-pill" type="button" data-action="${esc(profile.messageAction || 'message-crew-person')}" data-id="${esc(profile.id)}">
-          ${otherProfileIcons.message}<span>Message</span>
         </button>
       </div>
     </section>
@@ -3402,7 +3436,6 @@ function crewPersonPage() {
   return renderOtherProfilePage({
     id: slug,
     followAction: 'follow-crew-person',
-    messageAction: 'message-crew-person',
     shareRoute: 'crew-person',
     name: person.name,
     handle,
@@ -3474,10 +3507,10 @@ const settingsIcons = {
 
 function settingsPage() {
   const s = state.settings;
-  const tocoVisibility = s.tocoVisibility || 'Circle Only';
-  const tocoStatusText = tocoVisibility === 'Public'
+  const trussVisibility = s.trussVisibility || 'Circle Only';
+  const trussStatusText = trussVisibility === 'Public'
     ? 'Current: Public & Open Discovery'
-    : tocoVisibility === 'Crew Only'
+    : trussVisibility === 'Crew Only'
       ? 'Current: Active Crew & Production Leads'
       : 'Current: Circle & Verified Vendors';
   const callSheetAccess = s.callSheetAccess || 'Any Verified Lead';
@@ -3542,17 +3575,17 @@ function settingsPage() {
       <section class="st-section">
         <div class="st-sec-head">
           <span class="st-sec-icon" aria-hidden="true">${settingsIcons.qrHeading}</span>
-          <h2>Toco Card &amp; Public ID</h2>
+          <h2>Truss Card &amp; Public ID</h2>
         </div>
 
         <div class="st-card">
-          <div class="st-toco-block">
-            <strong class="st-field-label">QR Code &amp; Toco Link Visibility</strong>
+          <div class="st-truss-block">
+            <strong class="st-field-label">QR Code &amp; Truss Link Visibility</strong>
             <p class="st-field-desc">Determines who can scan your badge or review live logs during load-in</p>
-            <div class="st-seg-row three-col" role="radiogroup" aria-label="QR Code and Toco Link Visibility">
-              ${['Public', 'Circle Only', 'Crew Only'].map(opt => `<button class="st-seg-btn ${tocoVisibility === opt ? 'active' : ''}" type="button" role="radio" aria-checked="${tocoVisibility === opt}" data-action="set-toco-visibility" data-value="${esc(opt)}">${esc(opt)}</button>`).join('')}
+            <div class="st-seg-row three-col" role="radiogroup" aria-label="QR Code and Truss Link Visibility">
+              ${['Public', 'Circle Only', 'Crew Only'].map(opt => `<button class="st-seg-btn ${trussVisibility === opt ? 'active' : ''}" type="button" role="radio" aria-checked="${trussVisibility === opt}" data-action="set-truss-visibility" data-value="${esc(opt)}">${esc(opt)}</button>`).join('')}
             </div>
-            <div class="st-status-note">${settingsIcons.lockSmall}<span>${esc(tocoStatusText)}</span></div>
+            <div class="st-status-note">${settingsIcons.lockSmall}<span>${esc(trussStatusText)}</span></div>
           </div>
 
           <div class="st-toggle-row">
@@ -3669,7 +3702,7 @@ function settingsPage() {
 const views = {
   home, fields: fieldsPage, search: discovery, events: eventListing, event: eventDetail, map: mapPage,
   venues: venuesPage, venue: venueDetail, artists: artistsPage, artist: artistDetail,
-  messages: messagesPage, conversation: conversationPage, profile: profilePage, post: postPage,
+  profile: profilePage, post: postPage,
   crews: crewsPage, circle: circlePage, 'crew-person': crewPersonPage, 'ticket-preview': ticketPreviewPage, login: loginPage,
   'edit-profile': editProfilePage, 'primary-discipline': primaryDisciplinePage, create: createHubPage, 'create-details': createDetailsPage,
   'create-tag-people': createTagPeoplePage, 'create-event-dir': createEventDirectoryPage, 'create-prod-shift': createProductionShiftPage,
@@ -4128,9 +4161,9 @@ app.addEventListener('click', async event => {
       const input = document.getElementById('pf-tag-search');
       if (input) input.focus();
     } else if (action === 'pf-scan-qr-tag') {
-      toast('NFC / QR Toco badge scanner ready.');
+      toast('NFC / QR Truss badge scanner ready.');
     } else if (action === 'pf-generate-invite') {
-      toast('Toco Guest Attestation Link copied to clipboard.');
+      toast('Truss Guest Attestation Link copied to clipboard.');
     } else if (action === 'pf-invite-whatsapp') {
       toast('WhatsApp guest operator invite ready.');
     } else if (action === 'pf-invite-sms') {
@@ -4343,31 +4376,28 @@ app.addEventListener('click', async event => {
         else likedCatalogItems.add(id);
       }
       render();
-    } else if (action === 'message-artist') {
-      const artist = state.artists.find(item => item.id === id);
-      if (!artist) return;
-      const conversationId = `artist-${artist.id}`;
-      if (!state.messages.some(item => item.id === conversationId)) {
-        state.messages.unshift({ id: conversationId, name: artist.name, preview: 'You started a local demo conversation.', time: 'now', unread: false, messages: [`You started a demo conversation with ${artist.name}.`] });
+    } else if (action === 'request-project-credit') {
+      const post = state.feedPosts.find(item => item.id === id);
+      if (!post) return;
+      state.creditRequests = state.creditRequests || {};
+      if (state.creditRequests[id]) {
+        delete state.creditRequests[id];
         if (!save()) return;
-      }
-      go('conversation', conversationId);
-    } else if (action === 'message-crew-person') {
-      const person = crewPeople.find(item => crewPersonId(item) === id);
-      if (!person) return;
-      const conversationId = `crew-${id}`;
-      if (!state.messages.some(item => item.id === conversationId)) {
-        state.messages.unshift({ id: conversationId, name: person.name, preview: 'You started a local demo conversation.', time: 'now', unread: false, messages: [`You started a demo conversation with ${person.name}.`] });
+        render();
+        toast('Credit request withdrawn');
+      } else {
+        state.creditRequests[id] = { requestedAt: new Date().toISOString(), role: state.profile.role || 'Designer' };
+        addNotification(`Credit request sent to ${post.author} for ${post.title}.`, 'post', post.id);
         if (!save()) return;
+        render();
+        toast(`Credit request sent to ${post.author}`);
       }
-      go('conversation', conversationId);
-    } else if (action === 'message-circle') {
-      const conversationId = `circle-${id}`;
-      if (!state.messages.some(item => item.id === conversationId)) {
-        state.messages.unshift({ id: conversationId, name: 'Rahul · Need crew', preview: 'Local demo conversation with the organizer.', time: 'now', unread: false, messages: ['This is a local demo conversation with the organizer.'] });
-        if (!save()) return;
+    } else if (action === 'focus-comments') {
+      const target = document.getElementById('comment-text') || document.getElementById('post-comments-section');
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (typeof target.focus === 'function') target.focus();
       }
-      go('conversation', conversationId);
     } else if (action === 'crew-toggle-verified') {
       crewVerifiedOnly = !crewVerifiedOnly;
       render();
@@ -4467,9 +4497,9 @@ app.addEventListener('click', async event => {
       }
     } else if (action === 'settings-help') {
       toast('Truss Ops Support Desk • 24/7 Venue & DigiLocker Helpline');
-    } else if (action === 'set-toco-visibility') {
+    } else if (action === 'set-truss-visibility') {
       const val = actionButton.dataset.value || 'Circle Only';
-      state.settings.tocoVisibility = val;
+      state.settings.trussVisibility = val;
       if (!save()) return;
       render();
     } else if (action === 'set-call-sheet-access') {
@@ -4615,13 +4645,6 @@ app.addEventListener('input', event => {
     const input = document.getElementById('crew-search');
     input.focus();
     if (position !== null) input.setSelectionRange(position, position);
-  } else if (event.target.id === 'message-search') {
-    const term = event.target.value.toLowerCase();
-    const rows = [...app.querySelectorAll('.conversation-row')];
-    rows.forEach(row => {
-      row.hidden = !row.innerText.toLowerCase().includes(term);
-    });
-    document.getElementById('message-empty').hidden = rows.some(row => !row.hidden);
   } else if (event.target.id === 'ep-bio') {
     const counter = document.getElementById('ep-bio-count');
     if (counter) counter.textContent = `${event.target.value.length}/150`;
@@ -4738,18 +4761,6 @@ app.addEventListener('submit', async event => {
       resetEditProfileDrafts();
       if (!save()) return;
       go('profile'); toast('Profile updated');
-    } else if (form.id === 'message-form') {
-      const conversation = state.messages.find(item => item.id === selectedId) || state.messages[0];
-      const message = String(data.get('message') || '').trim();
-      if (message) {
-        conversation.messages.push(message);
-        conversation.preview = message;
-        conversation.time = 'now';
-        conversation.unread = false;
-        if (!save()) return;
-        render();
-        toast('Saved in this browser only.');
-      }
     } else if (form.id === 'comment-form') {
       const postId = String(data.get('postId'));
       const text = String(data.get('text') || '').trim();
