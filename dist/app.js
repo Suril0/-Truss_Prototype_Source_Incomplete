@@ -3,8 +3,46 @@
 const app = document.getElementById('app');
 const storageKey = 'truss-wireframes-v2';
 const defaultUserAvatar = 'assets/avatar-aarav.jpg';
+const defaultCrewsSeed = [
+  {
+    id: 'crew-stage-rigging',
+    name: 'Stage Rigging Ops',
+    photo: 'assets/post-flow/step1_media_picker_01.jpg',
+    description: '40-tonne modular aluminum truss, motor hang, and arena load-in specialists.',
+    location: 'Mumbai, India',
+    memberIds: ['ansh-kapadia', 'rohan-varma', 'kabir', 'aarav-mehta', 'rahul', 'pooja-sundaram'],
+    adminId: 'ansh-kapadia'
+  },
+  {
+    id: 'crew-foh-audio',
+    name: 'FOH Audio Lab',
+    photo: 'assets/post-sound-stage.jpg',
+    description: 'Quadraphonic live mixing, acoustic calibration, and RF coordination.',
+    location: 'Bengaluru, India',
+    memberIds: ['pooja-sundaram', 'keshav', 'ananya-roy', 'aarav-mehta'],
+    adminId: 'pooja-sundaram'
+  },
+  {
+    id: 'crew-light-dmx',
+    name: 'DMX & Visuals',
+    photo: 'assets/post-flow/step1_media_picker_07.jpg',
+    description: 'Timecode show programming, robotic beam arrays, and stage visual engines.',
+    location: 'New Delhi, India',
+    memberIds: ['rahul', 'sid', 'rohan-varma', 'elena-rostova', 'yash'],
+    adminId: 'rahul'
+  },
+  {
+    id: 'c1',
+    name: 'Need crew',
+    photo: 'assets/home-photo-1.png',
+    description: '36-hour creative hackathon at IIT Delhi bringing together designers, stage managers, and storytellers.',
+    location: 'IIT Delhi, New Delhi',
+    memberIds: ['rahul', 'anika-rao', 'ansh-kapadia', 'sid', 'vikram-patel', 'maya-sen', 'tara-mehta', 'aradhya', 'kabir', 'keshav', 'pooja-sundaram', 'aarav-mehta'],
+    adminId: 'rahul'
+  }
+];
 const seed = {
-  profile: { signedIn: true, name: 'Ansh Kapadia', handle: '@ansh.intent', role: 'Designer', extraDisciplines: ['Stage Scenographer', 'Acoustic Staging'], city: 'Greenpoint, Brooklyn • NY', extraLocations: ['Mumbai'], bio: 'founder of intent studio, designer by profession', website: 'https://intentstudio.design', affiliations: ['Intent Studio'], showVerifiedBadge: true, showDisciplineBadge: true, avatar: defaultUserAvatar, interests: ['Design', 'Venue Acoustics', 'Rigging'], stats: { projects: '42', followers: '3.4k', following: '582' } },
+  profile: { signedIn: true, name: 'Ansh Kapadia', handle: '@ansh.intent', role: 'Designer', extraDisciplines: ['Stage Scenographer', 'Acoustic Staging'], city: 'Greenpoint, Brooklyn • NY', extraLocations: ['Mumbai'], bio: 'founder of intent studio, designer by profession', website: 'https://intentstudio.design', contacts: { instagram: '@ansh.intent', whatsapp: '+1 917 555 0148', email: 'ansh@intentstudio.design' }, affiliations: ['Intent Studio'], showVerifiedBadge: true, showDisciplineBadge: true, avatar: defaultUserAvatar, interests: ['Design', 'Venue Acoustics', 'Rigging'], stats: { projects: '42', followers: '3.4k', following: '582' } },
   events: [
     { id: 'e1', title: 'seedhe maut show', category: 'Show', date: 'Tonight, 10 PM', venue: 'JNS Stadium, Delhi', venueId: 'v3', price: '$24', detail: 'Tier 2', image: 'assets/event-1.png', lineup: ['encore', 'calm', '+2 more'], spots: '180 spots left', saved: false },
     { id: 'e2', title: 'design workshop', category: 'Design', date: 'Saturday, 4 PM', venue: 'IIT Delhi · Innovation Park', venueId: 'v2', price: 'Free', detail: 'Limited entry', image: 'assets/event-2.png', lineup: ['Studio Truss', 'ansh'], spots: 'Limited entry', saved: false },
@@ -165,6 +203,7 @@ const seed = {
   },
   reservations: [],
   circleMembers: [],
+  customCrews: structuredClone(defaultCrewsSeed),
   creditRequests: {},
   settings: {
     notifications: true,
@@ -208,6 +247,7 @@ const crewPeople = [
   {
     name: 'Ansh Kapadia', handle: '@ansh.intent', role: 'Designer', city: 'Brooklyn, NY',
     verified: true, image: defaultUserAvatar,
+    contacts: { instagram: '@ansh.intent', whatsapp: '+1 917 555 0148', email: 'ansh@intentstudio.design' },
     bioHtml: 'Founder of <strong>Intent Studio.</strong> Technical venue design, acoustic staging &amp; rigging specs • Brooklyn, NY',
     bio: 'Founder of Intent Studio. Technical venue design, acoustic staging & rigging specs • Brooklyn, NY',
     stats: { spots: '42', followers: '3.4k', following: '582', mutuals: '21', curated: '18' },
@@ -217,6 +257,7 @@ const crewPeople = [
   {
     name: 'Aarav Mehta', handle: '@aarav.mehta', role: 'Creative Director', city: 'Mumbai',
     verified: true, featuredDiscover: true, image: 'assets/avatar-aarav.jpg',
+    contacts: { instagram: '@aarav.mehta', whatsapp: '+91 98201 44120', email: 'aarav@studioform.in' },
     bioHtml: 'Lead at <strong>Studio Form.</strong> Spatial visual identities, exhibition signage &amp; art direction • Mumbai',
     bio: 'Lead at Studio Form. Spatial visual identities, exhibition signage & art direction • Mumbai',
     stats: { spots: '28', followers: '2.1k', following: '410', mutuals: '14', curated: '12' },
@@ -226,6 +267,7 @@ const crewPeople = [
   {
     name: 'Pooja Sundaram', handle: '@pooja.sundaram', role: 'Sound Designer', city: 'Bengaluru',
     verified: true, featuredDiscover: true, image: 'assets/avatar-pooja.jpg',
+    contacts: { instagram: '@pooja.wavecraft', email: 'pooja@wavecraft.in' },
     bioHtml: 'Founder of <strong>Wavecraft Lab.</strong> Spatial soundscapes, live synth staging &amp; acoustics • Bengaluru',
     bio: 'Founder of Wavecraft Lab. Spatial soundscapes, live synth staging & acoustics • Bengaluru',
     stats: { spots: '34', followers: '4.2k', following: '390', mutuals: '18', curated: '15' },
@@ -235,6 +277,7 @@ const crewPeople = [
   {
     name: 'Rohan Varma', handle: '@rohan.varma', role: 'Stage Producer', city: 'New Delhi',
     verified: true, featuredDiscover: true, image: 'assets/avatar-rohan.jpg',
+    contacts: { whatsapp: '+91 98112 77890', email: 'rohan@trussstageworks.in' },
     bioHtml: 'Director at <strong>Truss Stageworks.</strong> Modular live stages, rigging plots &amp; crew ops • New Delhi',
     bio: 'Director at Truss Stageworks. Modular live stages, rigging plots & crew ops • New Delhi',
     stats: { spots: '39', followers: '2.9k', following: '512', mutuals: '16', curated: '11' },
@@ -244,6 +287,7 @@ const crewPeople = [
   {
     name: 'Elena Rostova', handle: '@elena.rostova', role: 'Exhibition Curator', city: 'Goa',
     verified: true, featuredDiscover: true, image: 'assets/avatar-elena.jpg',
+    contacts: { instagram: '@elena.saltline', whatsapp: '+91 98230 11204' },
     bioHtml: 'Curator at <strong>Saltline Loft.</strong> Contemporary pop-up exhibitions &amp; light installations • Goa',
     bio: 'Curator at Saltline Loft. Contemporary pop-up exhibitions & light installations • Goa',
     stats: { spots: '24', followers: '1.8k', following: '305', mutuals: '9', curated: '14' },
@@ -253,6 +297,7 @@ const crewPeople = [
   {
     name: 'Rahul', handle: '@rahul.collective', role: 'Manager', city: 'New Delhi',
     verified: true, image: 'assets/avatar-rohan.jpg',
+    contacts: { instagram: '@rahul.collective', whatsapp: '+91 98100 55432', email: 'rahul@collective.in' },
     bioHtml: 'Organizer at <strong>Rahul Collective.</strong> Creative hackathons, venue ops &amp; production crews • New Delhi',
     bio: 'Organizer at Rahul Collective. Creative hackathons, venue ops & production crews • New Delhi',
     stats: { spots: '31', followers: '1.9k', following: '448', mutuals: '19', curated: '10' },
@@ -342,6 +387,7 @@ try {
   state.commentsByPost = { ...seed.commentsByPost, ...(state.commentsByPost || {}) };
   state.reservations = Array.isArray(state.reservations) ? state.reservations : [];
   state.circleMembers = Array.isArray(state.circleMembers) ? state.circleMembers : [];
+  state.customCrews = Array.isArray(state.customCrews) && state.customCrews.length ? state.customCrews : structuredClone(defaultCrewsSeed);
   state.creditRequests = state.creditRequests && typeof state.creditRequests === 'object' ? state.creditRequests : {};
   state.settings = { ...seed.settings, ...(state.settings || {}) };
   delete state.messages;
@@ -367,6 +413,8 @@ let searchSort = 'Relevance';
 let showFilterSheet = false;
 let shareModalProfile = null;
 let shareCopied = false;
+let connectModalProfile = null;
+let crewDraft = null;
 let searchExpanded = false;
 let activeSuggestionIndex = -1;
 let createAudience = 'Designer';
@@ -544,6 +592,7 @@ function go(nextPage, id) {
   activeSuggestionIndex = -1;
   shareModalProfile = null;
   shareCopied = false;
+  connectModalProfile = null;
   if (postFlow) postFlow.albumMenuOpen = false;
   navBarAnimate = true;
   nextPageTransition = resolvePageTransition(page, nextPage, 'forward');
@@ -570,6 +619,7 @@ function back() {
   activeSuggestionIndex = -1;
   shareModalProfile = null;
   shareCopied = false;
+  connectModalProfile = null;
   if (postFlow) postFlow.albumMenuOpen = false;
   navBarAnimate = true;
   const prevPage = historyStack.pop() || 'home';
@@ -597,7 +647,7 @@ const homeSliderHeader = () => `
     ${screenLoadingBar('nav')}
   </header>`;
 
-const customHeaderPages = new Set(['home', 'crew-person', 'artist', 'profile', 'edit-profile', 'primary-discipline', 'settings', ...postFlowPages]);
+const customHeaderPages = new Set(['home', 'crew-person', 'artist', 'profile', 'edit-profile', 'primary-discipline', 'settings', 'create-crew', ...postFlowPages]);
 
 const header = () => {
   if (page === 'home') return homeSliderHeader();
@@ -773,7 +823,92 @@ function shareProfileModal() {
   </div>`;
 }
 
-const shell = content => `${header()}${customHeaderPages.has(page) ? '' : `<div class="top-load-anchor">${screenLoadingBar('nav')}</div>`}<main class="view">${content}</main>${page === 'edit-profile' || page === 'primary-discipline' || page === 'settings' || postFlowPages.has(page) ? '' : nav()}${shareProfileModal()}`;
+const connectModalIcons = {
+  instagram: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>',
+  whatsapp: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.8a8.5 8.5 0 0 1-12.5 7.5L3.5 20.5l1.3-4.3A8.5 8.5 0 1 1 20.5 11.8Z"/><path d="M9.4 8.8c.2-.4.4-.4.6-.4h.5c.2 0 .4.1.5.4l.7 1.6c.1.2.1.4 0 .6l-.4.5c-.1.1-.2.3-.1.5.3.6 1 1.4 1.7 1.9.3.2.5.2.7 0l.5-.6c.2-.2.4-.2.6-.1l1.5.7c.2.1.4.3.4.5 0 .6-.4 1.2-1 1.4-.6.2-1.4.2-2.4-.2-1.6-.6-3.4-2.1-4.3-3.9-.5-.9-.6-1.8-.3-2.5.1-.3.3-.4.3-.4Z"/></svg>',
+  email: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>',
+  arrowOut: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6.5 5H11v4.5"/></svg>'
+};
+
+function getPersonContacts(personOrId) {
+  const person = typeof personOrId === 'string'
+    ? crewPeople.find(p => crewPersonId(p) === personOrId || p.name.toLowerCase() === personOrId.toLowerCase())
+    : personOrId;
+  if (person && person.contacts) return person.contacts;
+  const baseHandle = person && person.handle
+    ? normalizeHandle(person.handle).replace(/^@+/, '')
+    : (person && person.name ? person.name.toLowerCase().replace(/[^a-z0-9]+/g, '.') : 'truss.crew');
+  return {
+    instagram: `@${baseHandle}`,
+    email: `${baseHandle}@truss.network`
+  };
+}
+
+function connectPersonModal() {
+  if (!connectModalProfile) return '';
+  const name = connectModalProfile.name || 'Crew Member';
+  const handle = normalizeHandle(connectModalProfile.handle || `@${name.toLowerCase().replace(/[^a-z0-9]+/g, '.')}`);
+  const contacts = connectModalProfile.contacts || {};
+  const channels = [];
+  if (contacts.instagram) {
+    const igHandle = normalizeHandle(contacts.instagram.startsWith('@') ? contacts.instagram : `@${contacts.instagram}`);
+    channels.push({
+      key: 'instagram',
+      label: 'Instagram',
+      value: igHandle,
+      href: `https://instagram.com/${encodeURIComponent(igHandle.replace(/^@+/, ''))}`,
+      icon: connectModalIcons.instagram
+    });
+  }
+  if (contacts.whatsapp) {
+    const cleanPhone = String(contacts.whatsapp).replace(/[^\d+]/g, '');
+    channels.push({
+      key: 'whatsapp',
+      label: 'WhatsApp',
+      value: contacts.whatsapp,
+      href: `https://wa.me/${encodeURIComponent(cleanPhone.replace(/^\+/, ''))}`,
+      icon: connectModalIcons.whatsapp
+    });
+  }
+  if (contacts.email) {
+    channels.push({
+      key: 'email',
+      label: 'Mail',
+      value: String(contacts.email).trim().toLowerCase(),
+      href: `mailto:${encodeURIComponent(String(contacts.email).trim().toLowerCase())}`,
+      icon: connectModalIcons.email
+    });
+  }
+
+  return `<div class="connect-modal-overlay" data-action="close-connect-modal" role="presentation">
+    <section class="connect-modal-sheet" role="dialog" aria-modal="true" aria-labelledby="connect-modal-title">
+      <button class="sm-close-btn" type="button" data-action="close-connect-modal" aria-label="Close connect options">${shareModalIcons.close}</button>
+      <div class="cm-header">
+        <div class="cm-avatar">${connectModalProfile.avatar ? `<img src="${esc(connectModalProfile.avatar)}" alt="${esc(name)}">` : `<span>${esc(initials(name))}</span>`}</div>
+        <div class="cm-head-copy">
+          <span class="cm-eyebrow">PERSONALLY CONNECT</span>
+          <h2 id="connect-modal-title">${esc(name)}</h2>
+          <p>${esc(handle)}</p>
+        </div>
+      </div>
+      <p class="cm-sub">Choose a channel ${esc(name.split(/\s+/)[0])} has added to connect directly outside the app.</p>
+      <div class="cm-channels">
+        ${channels.length
+          ? channels.map(ch => `<button class="cm-channel-row" type="button" data-action="connect-channel" data-channel="${esc(ch.label)}" data-value="${esc(ch.value)}" data-href="${esc(ch.href)}">
+              <span class="cm-channel-icon ${esc(ch.key)}" aria-hidden="true">${ch.icon}</span>
+              <span class="cm-channel-copy">
+                <strong>${esc(ch.label)}</strong>
+                <small>${esc(ch.value)}</small>
+              </span>
+              <span class="cm-channel-arrow" aria-hidden="true">${connectModalIcons.arrowOut}</span>
+            </button>`).join('')
+          : '<div class="empty">No personal contact channels added yet.</div>'}
+      </div>
+    </section>
+  </div>`;
+}
+
+const shell = content => `${header()}${customHeaderPages.has(page) ? '' : `<div class="top-load-anchor">${screenLoadingBar('nav')}</div>`}<main class="view">${content}</main>${page === 'edit-profile' || page === 'primary-discipline' || page === 'settings' || page === 'create-crew' || postFlowPages.has(page) ? '' : nav()}${shareProfileModal()}${connectPersonModal()}`;
 const sectionHeading = (title, subtitle = '', actionLabel = '', action = '') => `
   <div class="section-heading">
     <div><h2>${title}</h2>${subtitle ? `<p>${subtitle}</p>` : ''}</div>
@@ -1434,6 +1569,7 @@ function artistDetail() {
     city: artistCity,
     locations: [artistCity, artistCity === 'Mumbai' ? 'Delhi' : 'Mumbai'],
     avatar: artist.id === 'a1' ? 'assets/avatar-rohan.jpg' : artist.id === 'a2' ? 'assets/profile.png' : 'assets/avatar-aarav.jpg',
+    contacts: getPersonContacts(artist.name),
     bioHtml: `<strong>${esc(artist.role)}</strong> • ${esc(artist.shows)}`,
     stats: { spots: '26', followers: artist.followers, following: '340', mutuals: '15', curated: '14' },
     mutualNames: '<strong>Ansh Kapadia</strong>, <strong>Rahul</strong> &amp; 13 crew',
@@ -3146,68 +3282,269 @@ function postPage() {
     <div class="notice">Comments in this prototype are visible only in this browser.</div></section>`;
 }
 
-function circlePage() {
-  const post = state.feedPosts.find(item => item.circleId === selectedId) || state.feedPosts.find(item => item.kind === 'crew');
-  if (!post) return '<div class="empty">This crew is no longer available.</div>';
-  const circleId = post.circleId || 'c1';
-  const joined = state.circleMembers.includes(circleId);
-  const roles = [
-    { title: 'Designer', detail: 'Help shape the visual identity and event experience.' },
-    { title: 'Speaker', detail: 'Share your knowledge with the creative community.' }
-  ];
-  const members = [
-    { name: 'Rahul', role: 'Organizer', initials: 'R' },
-    { name: 'Anika Rao', role: 'Designer', initials: 'AR' }
-  ];
-  const gallery = (post.images || []).slice(0, 3);
-  let circleContent;
-  if (circleTab === 'roles') {
-    circleContent = `<section class="circle-panel"><div class="circle-section-heading"><div><h2>Open roles</h2><p>Choose how you would like to contribute.</p></div><span>${roles.length} open</span></div>${roles.map(role => `<article class="role-card"><div class="role-card-icon">✦</div><div><strong>${esc(role.title)}</strong><small>${esc(role.detail)}</small></div><span>Open · sample role</span></article>`).join('')}<div class="notice">Role listings are sample content. Join requests stay in this browser.</div></section>`;
-  } else if (circleTab === 'members') {
-    circleContent = `<section class="circle-panel"><div class="circle-section-heading"><div><h2>People in this crew</h2><p>Meet the community organizing this gathering.</p></div><span>${members.length} shown</span></div>${members.map(member => `<div class="circle-member" data-open="crew-person" data-id="${esc(resolveCrewProfileId(member.name) || 'rahul')}" tabindex="0" role="button"><span class="list-avatar">${esc(member.initials)}</span><div><strong>${esc(member.name)}</strong><small>${esc(member.role)} · sample profile</small></div>${member.role === 'Organizer' ? '<span class="organizer-tag">Organizer</span>' : ''}</div>`).join('')}<div class="notice">Member profiles are examples for this local prototype.</div></section>`;
-  } else {
-    circleContent = `<section class="circle-panel"><div class="circle-section-heading"><div><h2>About this crew</h2><p>What they are creating together</p></div></div><p class="circle-about-copy">${esc(post.body)}</p><div class="circle-info-grid"><div><span>Location</span><strong>${esc(cleanLocation(post.location))}</strong></div><div><span>Looking for</span><strong>${roles.map(role => esc(role.title)).join(' · ')}</strong></div></div><div class="organizer-card" data-open="crew-person" data-id="rahul" tabindex="0" role="button"><span class="list-avatar">R</span><div><small>ORGANIZER</small><strong>Rahul</strong><span>Community host · sample profile</span></div><span class="text-action">View ›</span></div><div class="notice">This crew is a local community preview. Dates, roles, and organizer details are sample content.</div></section>`;
+const crewPhotoPresets = [
+  'assets/post-flow/step1_media_picker_01.jpg',
+  'assets/post-sound-stage.jpg',
+  'assets/post-flow/step1_media_picker_07.jpg',
+  'assets/home-photo-1.png',
+  'assets/post-design-studio.jpg'
+];
+
+function resetCrewDraft() {
+  crewDraft = {
+    name: '',
+    description: '',
+    location: 'Mumbai, India',
+    photo: crewPhotoPresets[0],
+    memberIds: ['aarav-mehta', 'pooja-sundaram'],
+    search: ''
+  };
+}
+function getCrewDraft() {
+  if (!crewDraft) resetCrewDraft();
+  return crewDraft;
+}
+
+function getAllCrewsList() {
+  return Array.isArray(state.customCrews) && state.customCrews.length
+    ? state.customCrews
+    : defaultCrewsSeed;
+}
+
+function resolveCrewMemberObj(slug) {
+  if (slug === 'ansh-kapadia') {
+    return {
+      id: 'ansh-kapadia',
+      name: state.profile.name || 'Ansh Kapadia',
+      handle: normalizeHandle(state.profile.handle || '@ansh.intent'),
+      role: state.profile.role || 'Designer',
+      avatar: state.profile.avatar || defaultUserAvatar,
+      contacts: state.profile.contacts || getPersonContacts('Ansh Kapadia')
+    };
   }
+  const idx = crewPeople.findIndex(p => crewPersonId(p) === slug);
+  const person = idx !== -1 ? crewPeople[idx] : null;
+  if (!person) {
+    return {
+      id: slug,
+      name: slug.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase()),
+      handle: `@${slug.replace(/-/g, '.')}`,
+      role: 'Crew Member',
+      avatar: '',
+      contacts: getPersonContacts(slug)
+    };
+  }
+  const sample = crewProfileSamples[idx % crewProfileSamples.length];
+  return {
+    id: slug,
+    name: person.name,
+    handle: person.handle ? normalizeHandle(person.handle) : `@${slug.replace(/-/g, '.')}`,
+    role: person.role || sample.role,
+    avatar: person.image || '',
+    contacts: getPersonContacts(person)
+  };
+}
+
+function circlePage() {
+  const allCrews = getAllCrewsList();
+  const crew = allCrews.find(c => c.id === selectedId) || allCrews[0];
+  if (!crew) return '<div class="empty">This crew is no longer available.</div>';
+  const joined = state.circleMembers.includes(crew.id) || (crew.memberIds || []).includes('ansh-kapadia');
+  const memberIds = Array.from(new Set(crew.memberIds || ['rahul', 'anika-rao']));
+  const members = memberIds.map(resolveCrewMemberObj);
+  const memberCount = Math.max(members.length, Number(crew.memberCount) || members.length);
+
   return `${backButton('Crew & Circles')}
-    <section class="circle-hero">
-      <div class="circle-cover">${gallery.map((image, index) => `<img src="${esc(image)}" alt="${esc(post.title)} crew photo ${index + 1}">`).join('') || '<span>♟</span>'}<span class="circle-cover-label">COMMUNITY PREVIEW</span></div>
-      <div class="circle-hero-content"><div class="circle-title-row"><div><span class="circle-status"><i></i> Recruiting</span><h1>${esc(post.title)}</h1><p>⌖ ${esc(cleanLocation(post.location))}</p></div><button class="circle-share" data-action="circle-share" data-id="${esc(circleId)}" aria-label="Share this crew">↗</button></div><p class="circle-lede">${esc(post.body)}</p><div class="circle-meta"><span>♟ ${members.length} sample members</span><span>✦ ${roles.length} open roles</span></div></div>
-    </section>
-    <div class="circle-actions single-action"><button class="primary-button wide" data-action="circle-join" data-id="${esc(circleId)}" aria-pressed="${joined}">${joined ? 'Request sent · Cancel' : 'Request to join'}</button></div>
-    <div class="circle-tabs" role="tablist" aria-label="Crew details"><button class="${circleTab === 'overview' ? 'active' : ''}" data-circle-tab="overview" role="tab" aria-selected="${circleTab === 'overview'}">Overview</button><button class="${circleTab === 'roles' ? 'active' : ''}" data-circle-tab="roles" role="tab" aria-selected="${circleTab === 'roles'}">Roles (${roles.length})</button><button class="${circleTab === 'members' ? 'active' : ''}" data-circle-tab="members" role="tab" aria-selected="${circleTab === 'members'}">Members (${members.length})</button></div>
-    ${circleContent}`;
+    <article class="crew-info-page">
+      <section class="crew-info-hero">
+        <div class="crew-info-avatar">
+          <img src="${esc(crew.photo || crewPhotoPresets[0])}" alt="${esc(crew.name)}">
+        </div>
+        <h1>${esc(crew.name)}</h1>
+        <p class="crew-info-meta">${memberCount} ${memberCount === 1 ? 'member' : 'members'}${crew.location ? ` · ${esc(cleanLocation(crew.location))}` : ''}</p>
+        ${crew.description ? `<p class="crew-info-desc">${esc(crew.description)}</p>` : ''}
+        <div class="crew-info-actions">
+          <button class="primary-button ${joined ? 'in-crew' : ''}" type="button" data-action="circle-join" data-id="${esc(crew.id)}" aria-pressed="${joined}">
+            ${joined ? 'In Crew ✓' : 'Join Crew'}
+          </button>
+          <button class="secondary-button" type="button" data-action="circle-share" data-id="${esc(crew.id)}">Share Info</button>
+        </div>
+      </section>
+
+      <section class="crew-info-members" aria-labelledby="crew-members-heading">
+        <div class="crew-info-sec-head">
+          <h2 id="crew-members-heading">CREW MEMBERS</h2>
+          <span>${memberCount} ${memberCount === 1 ? 'Member' : 'Members'}</span>
+        </div>
+        <div class="crew-members-list">
+          ${members.map(member => {
+            const isAdmin = member.id === crew.adminId;
+            const isSelf = member.id === 'ansh-kapadia';
+            return `<div class="crew-member-row">
+              <button class="crew-member-main" type="button" data-page="${isSelf ? 'profile' : 'crew-person'}" ${isSelf ? '' : `data-id="${esc(member.id)}"`}>
+                <span class="crew-member-avatar">
+                  ${member.avatar ? `<img src="${esc(member.avatar)}" alt="${esc(member.name)}">` : `<span>${esc(initials(member.name))}</span>`}
+                </span>
+                <span class="crew-member-copy">
+                  <span class="crew-member-name-row">
+                    <strong>${esc(member.name)}</strong>
+                    ${isAdmin ? '<em class="crew-admin-badge">Admin</em>' : ''}
+                  </span>
+                  <small>${esc(member.role)} · ${esc(member.handle)}</small>
+                </span>
+              </button>
+              ${!isSelf ? `<button class="crew-member-connect-btn" type="button" data-action="open-connect-modal" data-id="${esc(member.id)}" data-name="${esc(member.name)}" data-handle="${esc(member.handle)}" data-avatar="${esc(member.avatar)}">Connect</button>` : '<span class="crew-self-tag">You</span>'}
+            </div>`;
+          }).join('')}
+        </div>
+      </section>
+    </article>`;
+}
+
+function createCrewPage() {
+  const draft = getCrewDraft();
+  const term = String(draft.search || '').trim().toLowerCase();
+  const availablePeople = crewPeople.filter(p => crewPersonId(p) !== 'ansh-kapadia');
+  const filteredPeople = availablePeople.filter(p => {
+    if (!term) return true;
+    const h = p.handle ? p.handle.toLowerCase() : '';
+    const r = p.role ? p.role.toLowerCase() : '';
+    return p.name.toLowerCase().includes(term) || h.includes(term) || r.includes(term);
+  });
+  const selectedMembers = draft.memberIds.map(resolveCrewMemberObj);
+  const canCreate = Boolean(String(draft.name || '').trim()) && selectedMembers.length > 0;
+
+  return `<div class="create-crew-screen">
+    <header class="pf-header pf-header-56">
+      <button class="pf-icon-btn" type="button" data-action="back" aria-label="Cancel new crew">
+        <img src="${postFlowIcons.s2Back}" alt="" width="15" height="15">
+      </button>
+      <h1>New Crew</h1>
+      <button class="cc-create-btn" type="button" data-action="submit-create-crew" ${canCreate ? '' : 'disabled'}>Create</button>
+      ${screenLoadingBar('nav')}
+    </header>
+
+    <div class="cc-body">
+      <section class="cc-subject-card">
+        <div class="cc-photo-row">
+          <label class="cc-photo-picker" for="crew-photo-input" aria-label="Choose crew photo">
+            <img id="cc-photo-preview" src="${esc(draft.photo || crewPhotoPresets[0])}" alt="Crew photo">
+            <span class="cc-photo-cam" aria-hidden="true">${editProfileIcons.camera}</span>
+          </label>
+          <input id="crew-photo-input" type="file" accept="image/*" hidden>
+          <div class="cc-name-wrap">
+            <label for="crew-name-input">CREW NAME</label>
+            <input id="crew-name-input" type="text" maxlength="48" value="${esc(draft.name)}" placeholder="e.g. Main Stage Rigging" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="cc-preset-strip" aria-label="Quick crew photo presets">
+          ${crewPhotoPresets.map((src, i) => `<button class="cc-preset-thumb ${draft.photo === src ? 'active' : ''}" type="button" data-action="create-crew-pick-photo" data-src="${esc(src)}" aria-label="Preset photo ${i + 1}"><img src="${esc(src)}" alt=""></button>`).join('')}
+        </div>
+
+        <div class="cc-field">
+          <label for="crew-desc-input">CREW INFO</label>
+          <textarea id="crew-desc-input" rows="2" maxlength="160" placeholder="What this crew does (no group chat — info &amp; direct connect only)">${esc(draft.description)}</textarea>
+        </div>
+
+        <div class="cc-field">
+          <label for="crew-loc-input">BASE LOCATION</label>
+          <input id="crew-loc-input" type="text" maxlength="60" value="${esc(draft.location)}" placeholder="City or venue hub">
+        </div>
+      </section>
+
+      <section class="cc-selected-strip" aria-label="Selected crew members">
+        <div class="cc-sec-head">
+          <h2>MEMBERS ADDED</h2>
+          <span id="cc-selected-count">${selectedMembers.length} selected</span>
+        </div>
+        <div class="cc-selected-avatars" id="cc-selected-avatars">
+          ${selectedMembers.length
+            ? selectedMembers.map(m => `<button class="cc-sel-pill" type="button" data-action="create-crew-remove-member" data-id="${esc(m.id)}" aria-label="Remove ${esc(m.name)}">
+                <span class="cc-sel-ava">${m.avatar ? `<img src="${esc(m.avatar)}" alt="">` : `<span>${esc(initials(m.name))}</span>`}<em>×</em></span>
+                <small>${esc(m.name.split(/\s+/)[0])}</small>
+              </button>`).join('')
+            : '<p class="cc-sel-empty">Tap crew members below to add them</p>'}
+        </div>
+      </section>
+
+      <section class="cc-members-picker">
+        <div class="cc-search-wrap">
+          <span aria-hidden="true">⌕</span>
+          <input id="crew-member-search" type="search" value="${esc(draft.search)}" placeholder="Search people by name, @handle, or role..." autocomplete="off">
+        </div>
+        <div class="cc-people-list" id="cc-people-list">
+          ${filteredPeople.map((p, idx) => {
+            const slug = crewPersonId(p);
+            const selected = draft.memberIds.includes(slug);
+            const sample = crewProfileSamples[idx % crewProfileSamples.length];
+            const handle = p.handle ? normalizeHandle(p.handle) : `@${slug.replace(/-/g, '.')}`;
+            const role = p.role || sample.role;
+            return `<button class="cc-person-row ${selected ? 'selected' : ''}" type="button" data-action="create-crew-toggle-member" data-id="${esc(slug)}" aria-pressed="${selected}">
+              <span class="cc-person-left">
+                <span class="cc-person-avatar">${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}">` : `<span>${esc(initials(p.name))}</span>`}</span>
+                <span class="cc-person-copy">
+                  <strong>${esc(p.name)}</strong>
+                  <small>${esc(role)} · ${esc(handle)}</small>
+                </span>
+              </span>
+              <span class="cc-check-circle ${selected ? 'checked' : ''}" aria-hidden="true">${selected ? otherProfileIcons.check : ''}</span>
+            </button>`;
+          }).join('')}
+        </div>
+      </section>
+    </div>
+  </div>`;
 }
 
 function crewsPage() {
-  const circles = state.feedPosts.filter(post => post.kind === 'crew');
+  const allCrews = getAllCrewsList();
   const term = crewSearch.trim().toLowerCase();
   const filteredPeople = crewPeople.filter(person =>
-    (!term || `${person.name} crew production`.toLowerCase().includes(term)) &&
+    (!term || `${person.name} ${person.role || ''} crew production`.toLowerCase().includes(term)) &&
     (!crewVerifiedOnly || person.verified) &&
-    (crewCategory !== 'Circle')
+    (crewCategory !== 'Crews')
   );
-  const filteredCircles = circles.filter(post =>
-    (!term || `${post.title} ${post.location} ${post.author}`.toLowerCase().includes(term)) &&
-    (crewCategory !== 'Crew')
+  const filteredCrews = allCrews.filter(crew =>
+    (!term || `${crew.name} ${crew.location || ''} ${crew.description || ''}`.toLowerCase().includes(term)) &&
+    (crewCategory !== 'People')
   );
-  const countFor = category => category === 'Circle' ? circles.length : category === 'Crew' ? crewPeople.length : circles.length + crewPeople.length;
-  const tabs = ['All', 'Circle', 'Crew'].map(category => `<button class="${crewCategory === category ? 'active' : ''}" data-crew-category="${category}" aria-pressed="${crewCategory === category}">${category}<span>${countFor(category)}</span></button>`).join('');
+  const countFor = category => category === 'Crews' ? allCrews.length : category === 'People' ? crewPeople.length : allCrews.length + crewPeople.length;
+  const normalizedTab = crewCategory === 'Circle' ? 'Crews' : crewCategory === 'Crew' ? 'People' : crewCategory;
+  const tabs = ['All', 'Crews', 'People'].map(category => `<button class="${normalizedTab === category ? 'active' : ''}" data-crew-category="${category}" aria-pressed="${normalizedTab === category}">${category}<span>${countFor(category)}</span></button>`).join('');
+
+  const crewCards = filteredCrews.map(crew => {
+    const memberCount = Math.max((crew.memberIds || []).length, Number(crew.memberCount) || 0);
+    return `<button class="crew-circle-card" data-page="circle" data-id="${esc(crew.id)}" aria-label="Open ${esc(crew.name)} crew">
+      <span class="crew-circle-avatar">
+        <img src="${esc(crew.photo || crewPhotoPresets[0])}" alt="${esc(crew.name)}">
+      </span>
+      <span class="crew-circle-title">${esc(crew.name)}</span>
+      <small class="crew-circle-count">${memberCount} ${memberCount === 1 ? 'member' : 'members'}</small>
+    </button>`;
+  }).join('');
+
   const personCards = filteredPeople.map(person => `<button class="people-card" data-page="crew-person" data-id="${esc(crewPersonId(person))}" aria-label="View ${esc(person.name)}'s profile">
     <span class="people-portrait tone-${crewPeople.indexOf(person) % 6}">${person.image ? `<img src="${esc(person.image)}" alt="">` : `<span>${esc(initials(person.name))}</span>`}
       <span class="people-name">${esc(person.name)}</span>${person.verified ? '<span class="people-status verified" aria-label="Verified">✓</span>' : person.online ? '<span class="people-status online" aria-label="Available now"></span>' : ''}
     </span>
   </button>`).join('');
-  const circleCards = filteredCircles.map(post => `<button class="circle-directory-card" data-page="circle" data-id="${esc(post.circleId || 'c1')}">
-    <span class="circle-directory-image"><img src="${esc(post.image || (post.images && post.images[0]) || 'assets/home-feature.png')}" alt=""><span>♟</span></span>
-    <span class="circle-directory-title">${esc(post.title)}</span><span class="circle-directory-meta">${esc(post.location)}</span>
-  </button>`).join('');
-  const cards = crewCategory === 'Circle' ? circleCards : `${personCards}${crewCategory === 'All' ? circleCards : ''}`;
-  const hasResults = crewCategory === 'Circle' ? filteredCircles.length > 0 : filteredPeople.length > 0 || (crewCategory === 'All' && filteredCircles.length > 0);
-  return `<div class="people-crew-heading"><div><span class="badge">COMMUNITY DIRECTORY</span><h1>Crew &amp; Circles</h1><p>Find people and circles for your next production.</p></div></div>
-    <div class="people-search-row"><label class="people-search"><span aria-hidden="true">⌕</span><input id="crew-search" type="search" value="${esc(crewSearch)}" placeholder="Search crews, roles, names" aria-label="Search crews, roles, and names"></label><button class="people-filter-button ${crewVerifiedOnly ? 'active' : ''}" data-action="crew-toggle-verified" aria-label="${crewVerifiedOnly ? 'Show all profiles' : 'Show verified profiles'}" aria-pressed="${crewVerifiedOnly}" ${crewCategory === 'Circle' ? 'disabled title="Verified filtering applies to people only"' : ''}>☷</button></div>
+
+  const showCrewsSection = normalizedTab !== 'People' && filteredCrews.length > 0;
+  const showPeopleSection = normalizedTab !== 'Crews' && filteredPeople.length > 0;
+  const hasResults = showCrewsSection || showPeopleSection;
+
+  return `<div class="people-crew-heading">
+      <div><span class="badge">COMMUNITY DIRECTORY</span><h1>Crew &amp; Circles</h1><p>Crews in circles, people in squares — tap to view info or connect.</p></div>
+      <button class="cc-open-btn" type="button" data-action="open-create-crew">${editProfileIcons.plusSmall}<span>New Crew</span></button>
+    </div>
+    <div class="people-search-row"><label class="people-search"><span aria-hidden="true">⌕</span><input id="crew-search" type="search" value="${esc(crewSearch)}" placeholder="Search crews, roles, names" aria-label="Search crews, roles, and names"></label><button class="people-filter-button ${crewVerifiedOnly ? 'active' : ''}" data-action="crew-toggle-verified" aria-label="${crewVerifiedOnly ? 'Show all profiles' : 'Show verified profiles'}" aria-pressed="${crewVerifiedOnly}" ${normalizedTab === 'Crews' ? 'disabled title="Verified filtering applies to people only"' : ''}>☷</button></div>
     <div class="people-tabs" role="group" aria-label="Directory type">${tabs}</div>
-    <div class="people-grid">${hasResults ? cards : '<div class="empty people-empty">No matches found. Try a different name or category.</div>'}</div>
-    <div class="people-directory-note">Profiles and circles are sample content in this local prototype.</div>`;
+    ${hasResults ? `
+      ${showCrewsSection ? `<div class="crews-sub-label">CREWS (${filteredCrews.length})</div><div class="crews-circle-grid">${crewCards}</div>` : ''}
+      ${showPeopleSection ? `<div class="crews-sub-label">PEOPLE (${filteredPeople.length})</div><div class="people-grid">${personCards}</div>` : ''}
+    ` : '<div class="empty people-empty">No matches found. Try a different name or category.</div>'}
+    <div class="people-directory-note">Create a crew with members and connect directly via Instagram, WhatsApp, or Mail.</div>`;
 }
 
 const otherProfileIcons = {
@@ -3467,11 +3804,14 @@ function renderOtherProfilePage(profile) {
         <span class="op-mutual-chevron" aria-hidden="true">${otherProfileIcons.chevronRight}</span>
       </button>` : ''}
 
-      <div class="op-actions single-action">
+      <div class="op-actions">
         <button class="op-follow-pill ${followed ? 'in-circle' : ''}" type="button" data-action="${esc(profile.followAction || 'follow-crew-person')}" data-id="${esc(profile.id)}" aria-pressed="${followed}">
           ${followed
             ? `<span class="op-circle-icon">${otherProfileIcons.checkCircle}</span><span>In Circle</span><span class="op-chevron-down">${otherProfileIcons.chevronDown}</span>`
-            : `<span class="op-follow-icon">${otherProfileIcons.userPlus}</span><span>Follow</span>`}
+            : `<span class="op-follow-icon">${otherProfileIcons.userPlus}</span><span>Add to Circle</span>`}
+        </button>
+        <button class="op-connect-pill" type="button" data-action="open-connect-modal" data-id="${esc(profile.id)}" data-name="${esc(profile.name)}" data-handle="${esc(normalizeHandle(profile.handle))}" data-avatar="${esc(profile.avatar || '')}">
+          <span>Connect</span>
         </button>
       </div>
     </section>
@@ -3516,6 +3856,7 @@ function crewPersonPage() {
     city,
     locations: [city, secondaryCity],
     avatar: person.image || '',
+    contacts: getPersonContacts(person),
     bioHtml: cleanBioHtml,
     stats: person.stats || {
       spots: String(18 + (personIndex * 5) % 30),
@@ -3777,7 +4118,7 @@ const views = {
   home, fields: fieldsPage, search: discovery, events: eventListing, event: eventDetail, map: mapPage,
   venues: venuesPage, venue: venueDetail, artists: artistsPage, artist: artistDetail,
   profile: profilePage, post: postPage,
-  crews: crewsPage, circle: circlePage, 'crew-person': crewPersonPage, 'ticket-preview': ticketPreviewPage, login: loginPage,
+  crews: crewsPage, circle: circlePage, 'create-crew': createCrewPage, 'crew-person': crewPersonPage, 'ticket-preview': ticketPreviewPage, login: loginPage,
   'edit-profile': editProfilePage, 'primary-discipline': primaryDisciplinePage, create: createHubPage, 'create-details': createDetailsPage,
   'create-tag-people': createTagPeoplePage, 'create-event-dir': createEventDirectoryPage, 'create-prod-shift': createProductionShiftPage,
   'create-event': createEventPage, 'create-spot': createSpotPage, 'create-post': createPostPage,
@@ -3985,15 +4326,86 @@ app.addEventListener('click', async event => {
       const item = state.events.find(row => row.id === id);
       if (item) { item.saved = !item.saved; if (!save()) return; render(); toast(item.saved ? 'Event saved' : 'Event removed from saved'); }
     } else if (action === 'follow') {
-      state.following = state.following.includes(id) ? state.following.filter(item => item !== id) : [...state.following, id];
+      const wasInCircle = state.following.includes(id);
+      state.following = wasInCircle ? state.following.filter(item => item !== id) : [...state.following, id];
       if (!save()) return;
       render();
+      toast(wasInCircle ? 'Removed from your Circle' : 'Added to your Circle');
     } else if (action === 'follow-crew-person') {
-      if (!crewPeople.some(person => crewPersonId(person) === id)) return;
+      const person = crewPeople.find(p => crewPersonId(p) === id);
+      if (!person) return;
       const personId = `crew-${id}`;
-      state.following = state.following.includes(personId) ? state.following.filter(item => item !== personId) : [...state.following, personId];
+      const wasInCircle = state.following.includes(personId);
+      state.following = wasInCircle ? state.following.filter(item => item !== personId) : [...state.following, personId];
       if (!save()) return;
       render();
+      toast(wasInCircle ? `Removed ${person.name} from your Circle` : `Added ${person.name} to your Circle`);
+    } else if (action === 'open-connect-modal') {
+      const personName = actionButton.dataset.name || 'Creator';
+      const personHandle = normalizeHandle(actionButton.dataset.handle || '');
+      const personAvatar = actionButton.dataset.avatar || '';
+      const contacts = getPersonContacts(id || personName, personName, personHandle);
+      connectModalProfile = {
+        id: id || personName,
+        name: personName,
+        handle: personHandle,
+        avatar: personAvatar,
+        contacts
+      };
+      render();
+    } else if (action === 'close-connect-modal') {
+      if (event.target.closest('.connect-modal-sheet') && !event.target.closest('.sm-close-btn')) return;
+      connectModalProfile = null;
+      render();
+    } else if (action === 'connect-channel') {
+      const channel = actionButton.dataset.channel || 'Contact';
+      const value = actionButton.dataset.value || '';
+      try {
+        if (navigator.clipboard && window.isSecureContext && value) await navigator.clipboard.writeText(value);
+      } catch (_) {}
+      toast(`${channel} copied: ${value}`);
+    } else if (action === 'open-create-crew') {
+      resetCrewDraft();
+      go('create-crew');
+    } else if (action === 'create-crew-pick-photo') {
+      const draft = getCrewDraft();
+      draft.photo = actionButton.dataset.src || '';
+      render();
+    } else if (action === 'create-crew-toggle-member' || action === 'create-crew-remove-member') {
+      const draft = getCrewDraft();
+      const idx = draft.memberIds.indexOf(id);
+      if (action === 'create-crew-remove-member') {
+        if (idx >= 0) draft.memberIds.splice(idx, 1);
+      } else if (idx >= 0) {
+        draft.memberIds.splice(idx, 1);
+      } else {
+        draft.memberIds.push(id);
+      }
+      render();
+    } else if (action === 'submit-create-crew') {
+      const draft = getCrewDraft();
+      const cleanName = String(draft.name || '').trim();
+      if (!cleanName) {
+        toast('Please enter a crew name.');
+        return;
+      }
+      const newCrewId = `crew-${Date.now()}`;
+      const newCrew = {
+        id: newCrewId,
+        name: cleanName,
+        photo: draft.photo || crewPhotoPresets[0],
+        description: String(draft.description || '').trim() || 'Production crew & direct contact roster.',
+        location: String(draft.location || '').trim() || state.profile.city || 'Mumbai, India',
+        adminId: 'ansh-kapadia',
+        memberIds: ['ansh-kapadia', ...draft.memberIds.filter(m => m !== 'ansh-kapadia' && m !== 'self')]
+      };
+      state.customCrews = [newCrew, ...(Array.isArray(state.customCrews) ? state.customCrews : [])];
+      if (!state.circleMembers.includes(newCrewId)) state.circleMembers.push(newCrewId);
+      resetCrewDraft();
+      if (!save()) return;
+      page = historyStack.pop() || 'crews';
+      go('circle', newCrewId);
+      toast(`Crew "${cleanName}" created`);
     } else if (action === 'share-other-profile') {
       shareCopied = false;
       shareModalProfile = {
@@ -4705,6 +5117,12 @@ app.addEventListener('focusin', event => {
 });
 
 app.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && connectModalProfile) {
+    event.preventDefault();
+    connectModalProfile = null;
+    render();
+    return;
+  }
   if (event.key === 'Escape' && shareModalProfile) {
     event.preventDefault();
     shareModalProfile = null;
@@ -4800,6 +5218,24 @@ app.addEventListener('input', event => {
     if (clearBtn) clearBtn.hidden = !pf.eventSearch;
     const body = document.getElementById('pf-ed-body');
     if (body) body.innerHTML = renderEventDirectoryBodyMarkup(pf);
+  } else if (event.target.id === 'crew-name-input') {
+    const draft = getCrewDraft();
+    draft.name = event.target.value;
+    const btn = app.querySelector('.cc-create-btn');
+    if (btn) btn.disabled = !draft.name.trim();
+  } else if (event.target.id === 'crew-desc-input') {
+    getCrewDraft().description = event.target.value;
+  } else if (event.target.id === 'crew-loc-input') {
+    getCrewDraft().location = event.target.value;
+  } else if (event.target.id === 'crew-member-search') {
+    const position = event.target.selectionStart;
+    getCrewDraft().search = event.target.value;
+    render();
+    const input = document.getElementById('crew-member-search');
+    if (input) {
+      input.focus();
+      if (position !== null) input.setSelectionRange(position, position);
+    }
   } else if (event.target.id === 'ep-handle') {
     const clean = event.target.value.replace(/^@+/, '').replace(/\s+/g, '').toLowerCase();
     if (event.target.value !== clean) {
@@ -4813,6 +5249,19 @@ app.addEventListener('input', event => {
 });
 
 app.addEventListener('change', async event => {
+  if (event.target.id === 'crew-photo-input' && page === 'create-crew') {
+    try {
+      const img = await readImage(event.target);
+      if (img) {
+        getCrewDraft().photo = img;
+        render();
+        toast('Crew photo updated.');
+      }
+    } catch (error) {
+      toast(error.message);
+    }
+    return;
+  }
   if (event.target.id === 'avatar' && page === 'edit-profile') {
     try {
       const img = await readImage(event.target);
