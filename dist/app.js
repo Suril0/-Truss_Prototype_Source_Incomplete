@@ -401,7 +401,16 @@ try {
   storageLoadError = error.name === 'SecurityError' ? 'Browser storage is unavailable; changes will not persist.' : 'Saved demo data could not be read; starting with fresh data.';
 }
 
-let page = 'home';
+let page = 'splash';
+let authState = {
+  fullName: '',
+  email: 'ansh@truss.network',
+  password: '••••••••••',
+  otp: ['5', '0', '0', '3', '4', '5'],
+  resetDone: false,
+  error: ''
+};
+let splashTimer = null;
 let historyStack = [];
 let query = '';
 let activeFilter = 'All';
@@ -509,7 +518,7 @@ function resetEditProfileDrafts() {
   editProfileDraftFields = null;
 }
 
-const postFlowPages = new Set(['create', 'create-post', 'create-details', 'create-tag-people', 'create-event-dir', 'create-prod-shift']);
+const postFlowPages = new Set(['create', 'create-project', 'create-media', 'create-post', 'create-post-light', 'create-details', 'create-tag-people', 'create-event-dir', 'create-prod-shift']);
 const bottomNavOrder = ['home', 'search', 'create', 'crews', 'profile'];
 const zoomOpenPages = new Set(['profile', 'crew-person', 'artist', 'edit-profile']);
 let disciplineReturnTarget = 'edit-profile';
@@ -647,7 +656,8 @@ const homeSliderHeader = () => `
     ${screenLoadingBar('nav')}
   </header>`;
 
-const customHeaderPages = new Set(['home', 'crew-person', 'artist', 'profile', 'edit-profile', 'primary-discipline', 'settings', 'create-crew', ...postFlowPages]);
+const authPages = new Set(['splash', 'login', 'signup', 'verify-email', 'forgot-password', 'reset-password']);
+const customHeaderPages = new Set(['home', 'crew-person', 'artist', 'profile', 'edit-profile', 'primary-discipline', 'settings', 'create-crew', ...authPages, ...postFlowPages]);
 
 const header = () => {
   if (page === 'home') return homeSliderHeader();
@@ -908,7 +918,7 @@ function connectPersonModal() {
   </div>`;
 }
 
-const shell = content => `${header()}${customHeaderPages.has(page) ? '' : `<div class="top-load-anchor">${screenLoadingBar('nav')}</div>`}<main class="view">${content}</main>${page === 'edit-profile' || page === 'primary-discipline' || page === 'settings' || page === 'create-crew' || postFlowPages.has(page) ? '' : nav()}${shareProfileModal()}${connectPersonModal()}`;
+const shell = content => `${header()}${customHeaderPages.has(page) ? '' : `<div class="top-load-anchor">${screenLoadingBar('nav')}</div>`}<main class="view">${content}</main>${page === 'edit-profile' || page === 'primary-discipline' || page === 'settings' || page === 'create-crew' || authPages.has(page) || postFlowPages.has(page) ? '' : nav()}${shareProfileModal()}${connectPersonModal()}`;
 const sectionHeading = (title, subtitle = '', actionLabel = '', action = '') => `
   <div class="section-heading">
     <div><h2>${title}</h2>${subtitle ? `<p>${subtitle}</p>` : ''}</div>
@@ -1638,6 +1648,8 @@ const ownProfileSpots = [
 ];
 
 function ownSpotCard(item, isSavedMode = false) {
+  const linkedPost = state.feedPosts.find(p => p.id === item.targetId);
+  const isSaved = Boolean(linkedPost && linkedPost.saved);
   return `<article class="up-spot-card" data-open="${esc(item.targetPage)}" data-id="${esc(item.targetId)}" tabindex="0">
     <div class="up-spot-media">
       <img src="${esc(item.image)}" alt="${esc(item.title)}">
@@ -1645,15 +1657,16 @@ function ownSpotCard(item, isSavedMode = false) {
     <div class="up-spot-body">
       <div class="up-spot-head">
         <div class="up-spot-title-wrap">
+          ${item.badge ? `<span class="up-kind-pill">${esc(item.badge)}</span>` : ''}
           <h2>${esc(item.title)}</h2>
         </div>
-        <button class="up-more-btn" type="button" data-action="feed-more" data-id="${esc(item.targetId)}" aria-label="More options">${cardIcons.more}</button>
+        ${linkedPost ? `<button class="feed-star ${isSaved ? 'active' : ''}" type="button" data-action="feed-save" data-id="${esc(item.targetId)}" aria-label="${isSaved ? 'Remove bookmark' : 'Save'}" aria-pressed="${isSaved}">${cardIcons.bookmark}</button>` : ''}
       </div>
       <p class="up-spot-excerpt">${esc(item.excerpt)}</p>
       <div class="up-spot-foot">
         <p class="up-spot-loc">${cardIcons.pin}<span>${esc(cleanLocation(item.location))}</span></p>
         <div class="up-spot-ctas">
-          <button class="up-manage-btn" type="button" data-page="${esc(item.targetPage)}" data-id="${esc(item.targetId)}">${isSavedMode ? 'Open' : 'Manage'}</button>
+          <button class="up-manage-btn" type="button" data-page="${esc(item.targetPage)}" data-id="${esc(item.targetId)}">${isSavedMode ? 'Open' : 'View'}</button>
         </div>
       </div>
     </div>
@@ -1662,50 +1675,45 @@ function ownSpotCard(item, isSavedMode = false) {
 
 function profilePage() {
   const stats = state.profile.stats || seed.profile.stats;
-  const userCreatedPosts = state.feedPosts
-    .filter(post => post.handle === '@you')
-    .map(post => ({
-      id: post.id,
-      category: post.kind === 'spot' ? 'Venues' : 'Secret Sessions',
-      badge: 'VERIFIED SPOT',
-      time: post.time || 'Just now',
-      image: post.image || 'assets/vault-sublevel2.jpg',
-      title: post.title || 'Community Spot',
-      location: post.location || state.profile.city || 'Brooklyn, NY',
-      excerpt: post.body || '',
-      saves: String(post.likes || 0),
-      comments: String(post.comments || 0),
-      views: '124',
-      targetPage: 'post',
-      targetId: post.id
-    }));
-  const allOwnCards = [...userCreatedPosts, ...ownProfileSpots];
+  const ownHandle = normalizeHandle(state.profile.handle || '@ansh.intent');
+  const ownFeedEntries = state.feedPosts.filter(
+    post => post.handle === '@you' || normalizeHandle(post.handle) === ownHandle
+  );
+  const toCard = (post, fallbackBadge) => ({
+    id: post.id,
+    category: post.kind === 'spot' ? 'Venues' : (post.category || 'Projects'),
+    badge: post.kind === 'post' ? (post.tag || 'IDEA') : (fallbackBadge || (post.projectMeta && post.projectMeta.eventType) || 'PROJECT'),
+    time: post.time || 'Just now',
+    image: post.image || (post.images && post.images[0]) || 'assets/vault-sublevel2.jpg',
+    title: post.title || 'Untitled',
+    location: post.location || state.profile.city || 'Mumbai, India',
+    excerpt: post.body || '',
+    saves: String(post.likes || 0),
+    comments: String(post.comments || 0),
+    views: '124',
+    targetPage: 'post',
+    targetId: post.id
+  });
+  const ownPosts = ownFeedEntries.filter(post => post.kind === 'post').map(p => toCard(p, 'POST'));
+  const ownProjects = [
+    ...ownFeedEntries.filter(post => post.kind !== 'post').map(p => toCard(p, 'PROJECT')),
+    ...ownProfileSpots
+  ];
   const savedCardsFromFeed = state.feedPosts
     .filter(post => post.saved)
-    .map(post => ({
-      id: `saved-${post.id}`,
-      category: 'Venues',
-      badge: 'SAVED SPOT',
-      time: post.time || 'Saved',
-      image: post.image || (post.images && post.images[0]) || 'assets/post-gallery-night.jpg',
-      title: post.title || 'Saved Spot',
-      location: post.location || 'Community Spot',
-      excerpt: post.body || '',
-      saves: String(post.likes || 0),
-      comments: String(post.comments || 0),
-      views: '1.2k',
-      targetPage: 'post',
-      targetId: post.id
-    }));
+    .map(p => toCard(p, p.kind === 'post' ? 'SAVED POST' : 'SAVED PROJECT'));
   const savedCards = savedCardsFromFeed.length ? savedCardsFromFeed : [ownProfileSpots[1], ownProfileSpots[2]];
-  const subCategories = ['All Posts', 'Venues', 'Secret Sessions', 'Audio Logs'];
+  const subCategories = ['All', 'Venues', 'Secret Sessions', 'Audio Logs'];
   const activeList = profileTab === 'saved'
     ? savedCards
-    : (profileSubCategory === 'All Posts'
-      ? allOwnCards
-      : allOwnCards.filter(item => item.category === profileSubCategory));
-  const myPostsCount = 28 + userCreatedPosts.length;
-  const savedCount = 14 + savedCardsFromFeed.length;
+    : profileTab === 'posts'
+      ? ownPosts
+      : (profileSubCategory === 'All' || profileSubCategory === 'All Posts'
+        ? ownProjects
+        : ownProjects.filter(item => item.category === profileSubCategory));
+  const postsCount = ownPosts.length;
+  const projectsCount = ownProjects.length;
+  const savedCount = savedCardsFromFeed.length || savedCards.length;
   const ownAvatarSrc = state.profile.avatar || defaultUserAvatar;
   const hasAvatarImg = Boolean(ownAvatarSrc);
   const handle = normalizeHandle(state.profile.handle || `@${String(state.profile.name || 'ansh').toLowerCase().split(/\s+/)[0]}.intent`);
@@ -1752,9 +1760,12 @@ function profilePage() {
       </section>
 
       <section class="up-tabs-wrap">
-        <div class="up-segmented" role="tablist" aria-label="Profile sections">
-          <button class="up-seg-btn ${profileTab !== 'saved' ? 'active' : ''}" type="button" data-profile-tab="posts" role="tab" aria-selected="${profileTab !== 'saved'}">
-            <span>My Posts</span><em class="${profileTab !== 'saved' ? 'badge-orange' : ''}">${myPostsCount}</em>
+        <div class="up-segmented up-segmented-3" role="tablist" aria-label="Profile sections">
+          <button class="up-seg-btn ${profileTab === 'posts' ? 'active' : ''}" type="button" data-profile-tab="posts" role="tab" aria-selected="${profileTab === 'posts'}">
+            <span>Posts</span><em class="${profileTab === 'posts' ? 'badge-orange' : ''}">${postsCount}</em>
+          </button>
+          <button class="up-seg-btn ${profileTab === 'projects' ? 'active' : ''}" type="button" data-profile-tab="projects" role="tab" aria-selected="${profileTab === 'projects'}">
+            <span>Projects</span><em class="${profileTab === 'projects' ? 'badge-orange' : ''}">${projectsCount}</em>
           </button>
           <button class="up-seg-btn ${profileTab === 'saved' ? 'active' : ''}" type="button" data-profile-tab="saved" role="tab" aria-selected="${profileTab === 'saved'}">
             <span>Saved</span><em class="${profileTab === 'saved' ? 'badge-orange' : ''}">${savedCount}</em>
@@ -1762,14 +1773,14 @@ function profilePage() {
         </div>
       </section>
 
-      ${profileTab !== 'saved' ? `<nav class="up-subcats" aria-label="Post categories">
-        ${subCategories.map(cat => `<button class="up-subcat-pill ${profileSubCategory === cat ? 'active' : ''}" type="button" data-profile-subcat="${esc(cat)}">${esc(cat)}</button>`).join('')}
+      ${profileTab === 'projects' ? `<nav class="up-subcats" aria-label="Project categories">
+        ${subCategories.map(cat => `<button class="up-subcat-pill ${profileSubCategory === cat || (cat === 'All' && profileSubCategory === 'All Posts') ? 'active' : ''}" type="button" data-profile-subcat="${esc(cat)}">${esc(cat)}</button>`).join('')}
       </nav>` : ''}
 
       <div class="up-cards-stack">
         ${activeList.length
           ? activeList.map(item => ownSpotCard(item, profileTab === 'saved')).join('')
-          : '<div class="empty">No spots in this category yet.</div>'}
+          : `<div class="empty">${profileTab === 'posts' ? 'No creative posts yet. Tap + to share an idea or moodboard.' : profileTab === 'saved' ? 'No saved items yet.' : 'No projects in this category yet.'}</div>`}
       </div>
     </div>
   </div>`;
@@ -2241,6 +2252,35 @@ const productionShifts = [
 const postAlbumOptions = ['Recents', 'Stage & Rigging', 'FOH & Lighting', 'Videos'];
 
 let postFlow = null;
+const projectEventTypes = [
+  'Wedding', 'Corporate', 'Concert', 'Festival', 'Exhibition', 'Conference',
+  'Religious', 'Cultural', 'Sports', 'Private Party', 'Product Launch',
+  'Brand Activation', 'Government Event', 'Other'
+];
+const vendorCategories = [
+  'Decor', 'Catering', 'Sound', 'Lighting', 'Stage / Production', 'LED / AV',
+  'Photography', 'Videography', 'Entertainment', 'Hospitality', 'Logistics',
+  'Transportation', 'Security', 'Printing / Branding', 'Furniture / Rental',
+  'Florist', 'Makeup / Styling', 'Other'
+];
+const postKeywords = ['Idea', 'Moodboard', 'Concept', 'Observation', 'Inspiration'];
+const postTopics = ['Event Design', 'Lighting', 'Stage', 'Audio', 'Decor', 'Production', 'Other'];
+
+let lightPostDraft = null;
+function resetLightPostDraft() {
+  lightPostDraft = {
+    keyword: 'Idea',
+    title: '',
+    body: '',
+    topic: '',
+    image: ''
+  };
+}
+function getLightPostDraft() {
+  if (!lightPostDraft) resetLightPostDraft();
+  return lightPostDraft;
+}
+
 function createDefaultPostFlow() {
   return {
     selectedMediaIds: ['m1', 'm2', 'm3'],
@@ -2267,7 +2307,25 @@ function createDefaultPostFlow() {
     pickingEnd: false,
     shiftId: 'shift-01',
     geofenceEnabled: true,
-    wageLedgerEnabled: true
+    wageLedgerEnabled: true,
+    projectDetails: {
+      title: '',
+      eventType: 'Wedding',
+      year: '2026',
+      location: state.profile.city || 'Mumbai, India',
+      role: state.profile.role || 'Designer',
+      guests: '',
+      organisationName: '',
+      coordinatorName: '',
+      theme: '',
+      description: '',
+      skills: '',
+      sponsors: '',
+      link: '',
+      vendors: [],
+      vendorOpen: false,
+      vendorDraft: { name: '', category: 'Decor', service: '' }
+    }
   };
 }
 function resetPostFlowState() {
@@ -2289,6 +2347,218 @@ function formatShortDateRange(pf) {
   const mShort = (shortMonths[pf.monthIndex] || 'Oct').toUpperCase();
   if (pf.startDay === pf.endDay) return `${mShort} ${pf.startDay}`;
   return `${mShort} ${pf.startDay} – ${pf.endDay}`;
+}
+
+function createChooserPage() {
+  return `<div class="pf-screen pf-chooser">
+    <header class="pf-header pf-header-56">
+      <button class="pf-icon-btn" type="button" data-action="back" aria-label="Go back">
+        <img src="${postFlowIcons.s2Back}" alt="" width="15" height="15">
+      </button>
+      <h1>Create</h1>
+      <span class="pf-header-spacer" aria-hidden="true"></span>
+      ${screenLoadingBar('step', 20)}
+    </header>
+    <div class="ch-body">
+      <div class="ch-intro">
+        <span class="ch-eyebrow">SHOWCASE YOUR CRAFT</span>
+        <h2>What are you sharing today?</h2>
+        <p>Add a completed project to your verified portfolio, or share a lighter post for ideas and visual direction.</p>
+      </div>
+      <div class="ch-cards">
+        <button class="ch-card primary" type="button" data-page="create-project">
+          <div class="ch-card-badge">PORTFOLIO</div>
+          <h3>Add Project to Portfolio</h3>
+          <p>Work you’ve actually delivered — start with project details, event category, vendors &amp; crew, then attach media.</p>
+          <span class="ch-card-cta">Start with Project Details →</span>
+        </button>
+        <button class="ch-card" type="button" data-page="create-post-light">
+          <div class="ch-card-badge muted">CREATIVE POST</div>
+          <h3>Create a Post</h3>
+          <p>Smaller, quick update (up to 160 chars) for an idea, moodboard, or concept you’re exploring.</p>
+          <span class="ch-card-cta">Write a Quick Post →</span>
+        </button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function createProjectDetailsPage() {
+  const pf = getPostFlow();
+  const pd = pf.projectDetails || (pf.projectDetails = createDefaultPostFlow().projectDetails);
+  return `<div class="pf-screen pf-project-details">
+    <header class="pf-header pf-header-56">
+      <button class="pf-icon-btn" type="button" data-action="back" aria-label="Go back">
+        <img src="${postFlowIcons.s2Back}" alt="" width="15" height="15">
+      </button>
+      <h1>Project Details</h1>
+      <span class="pf-header-spacer" aria-hidden="true"></span>
+      ${screenLoadingBar('step', 32)}
+    </header>
+    <div class="cp-body">
+      <div class="cp-step-note">
+        <span>STEP 1 OF 3 · DESCRIPTION FIRST</span>
+        <p>Describe the work you’ve actually completed. You’ll pick photos &amp; media on the next screen.</p>
+      </div>
+
+      <div class="cp-card">
+        <div class="cp-field">
+          <label for="cp-title">PROJECT TITLE *</label>
+          <input id="cp-title" type="text" maxlength="80" value="${esc(pd.title)}" placeholder="e.g. Royal Heritage Sangeet — Udaipur">
+        </div>
+        <div class="cp-grid-2">
+          <div class="cp-field">
+            <label for="cp-event-type">EVENT CATEGORY</label>
+            <select id="cp-event-type">
+              ${projectEventTypes.map(et => `<option value="${esc(et)}" ${pd.eventType === et ? 'selected' : ''}>${esc(et)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="cp-field">
+            <label for="cp-year">YEAR</label>
+            <input id="cp-year" type="text" maxlength="4" value="${esc(pd.year)}" placeholder="2026">
+          </div>
+        </div>
+        <div class="cp-grid-2">
+          <div class="cp-field">
+            <label for="cp-location">LOCATION</label>
+            <input id="cp-location" type="text" maxlength="60" value="${esc(pd.location)}" placeholder="City / Venue">
+          </div>
+          <div class="cp-field">
+            <label for="cp-role">YOUR ROLE</label>
+            <input id="cp-role" type="text" maxlength="50" value="${esc(pd.role)}" placeholder="Stage Designer">
+          </div>
+        </div>
+        <div class="cp-grid-2">
+          <div class="cp-field">
+            <label for="cp-guests">GUESTS / ATTENDEES</label>
+            <input id="cp-guests" type="text" inputmode="numeric" maxlength="12" value="${esc(pd.guests)}" placeholder="e.g. 800">
+          </div>
+          <div class="cp-field">
+            <label for="cp-theme">THEME</label>
+            <input id="cp-theme" type="text" maxlength="60" value="${esc(pd.theme)}" placeholder="e.g. Minimalist Luxury">
+          </div>
+        </div>
+      </div>
+
+      <div class="cp-card">
+        <div class="cp-field">
+          <label for="cp-description">PROJECT DESCRIPTION *</label>
+          <textarea id="cp-description" rows="4" maxlength="500" placeholder="What you designed, produced, rigged, or delivered on site...">${esc(pd.description)}</textarea>
+        </div>
+        <div class="cp-grid-2">
+          <div class="cp-field">
+            <label for="cp-org">EVENT COMPANY / ORG</label>
+            <input id="cp-org" type="text" maxlength="60" value="${esc(pd.organisationName)}" placeholder="Optional">
+          </div>
+          <div class="cp-field">
+            <label for="cp-coord">EVENT COORDINATOR</label>
+            <input id="cp-coord" type="text" maxlength="60" value="${esc(pd.coordinatorName)}" placeholder="Optional">
+          </div>
+        </div>
+        <div class="cp-field">
+          <label for="cp-skills">SKILLS USED (COMMA SEPARATED)</label>
+          <input id="cp-skills" type="text" maxlength="120" value="${esc(pd.skills)}" placeholder="Stage Design, Lighting, Rigging">
+        </div>
+        <div class="cp-grid-2">
+          <div class="cp-field">
+            <label for="cp-sponsors">SPONSORS</label>
+            <input id="cp-sponsors" type="text" maxlength="100" value="${esc(pd.sponsors)}" placeholder="Optional">
+          </div>
+          <div class="cp-field">
+            <label for="cp-link">EXTERNAL LINK</label>
+            <input id="cp-link" type="url" maxlength="140" value="${esc(pd.link)}" placeholder="https://">
+          </div>
+        </div>
+      </div>
+
+      <div class="cp-card">
+        <div class="cp-vendors-head">
+          <div>
+            <strong>VENDORS INVOLVED</strong>
+            <small>Optional · Credit vendors from this event</small>
+          </div>
+          <button class="cp-add-vendor-btn" type="button" data-action="cp-toggle-vendor-form">${pd.vendorOpen ? 'Close' : '+ Add Vendor'}</button>
+        </div>
+        ${pd.vendors.length ? `<div class="cp-vendor-list">
+          ${pd.vendors.map(v => `<div class="cp-vendor-item">
+            <div>
+              <strong>${esc(v.name)}</strong>
+              <span>${esc(v.category)}${v.service ? ` · ${esc(v.service)}` : ''}</span>
+            </div>
+            <button type="button" data-action="cp-remove-vendor" data-id="${esc(v.id)}" aria-label="Remove ${esc(v.name)}">×</button>
+          </div>`).join('')}
+        </div>` : ''}
+        ${pd.vendorOpen ? `<div class="cp-vendor-editor">
+          <input id="cp-vendor-name" type="text" value="${esc(pd.vendorDraft.name)}" placeholder="Vendor name (e.g. Soundcraft Pro)">
+          <select id="cp-vendor-cat">
+            ${vendorCategories.map(vc => `<option value="${esc(vc)}" ${pd.vendorDraft.category === vc ? 'selected' : ''}>${esc(vc)}</option>`).join('')}
+          </select>
+          <input id="cp-vendor-service" type="text" value="${esc(pd.vendorDraft.service)}" placeholder="Service provided (optional)">
+          <button class="cp-save-vendor-btn" type="button" data-action="cp-add-vendor">Add Vendor to Project</button>
+        </div>` : ''}
+      </div>
+    </div>
+    <footer class="pf-sticky-footer">
+      <button class="pf-s2-share-btn" type="button" data-action="pf-project-to-media">Next: Add Project Media →</button>
+    </footer>
+  </div>`;
+}
+
+function createLightPostPage() {
+  const lp = getLightPostDraft();
+  const remaining = 160 - (lp.body || '').length;
+  const canPublish = Boolean((lp.body || '').trim());
+  return `<div class="pf-screen pf-light-post">
+    <header class="pf-header pf-header-56">
+      <button class="pf-icon-btn" type="button" data-action="back" aria-label="Go back">
+        <img src="${postFlowIcons.s2Back}" alt="" width="15" height="15">
+      </button>
+      <h1>New Post</h1>
+      <span class="pf-header-spacer" aria-hidden="true"></span>
+      ${screenLoadingBar('step', 80)}
+    </header>
+    <div class="lp-body">
+      <div class="cp-step-note">
+        <span>CREATIVE POST · UP TO 160 CHARACTERS</span>
+        <p>Share an idea, moodboard, or visual thought — lighter than a completed portfolio project.</p>
+      </div>
+      <div class="cp-card">
+        <div class="cp-field">
+          <label>TAG THIS POST</label>
+          <div class="lp-keyword-row">
+            ${postKeywords.map(kw => `<button class="lp-chip ${lp.keyword === kw ? 'active' : ''}" type="button" data-action="lp-pick-keyword" data-value="${esc(kw)}">${esc(kw)}</button>`).join('')}
+          </div>
+        </div>
+        <div class="cp-field">
+          <div class="lp-label-row">
+            <label for="lp-body">YOUR THOUGHT / CONCEPT *</label>
+            <span id="lp-char-count" class="${remaining < 20 ? 'warn' : ''}">${(lp.body || '').length} / 160</span>
+          </div>
+          <textarea id="lp-body" rows="3" maxlength="160" placeholder="Share a quick idea, moodboard note, or creative spark...">${esc(lp.body)}</textarea>
+        </div>
+        <div class="cp-field">
+          <label for="lp-title">SHORT TITLE (OPTIONAL)</label>
+          <input id="lp-title" type="text" maxlength="50" value="${esc(lp.title)}" placeholder="e.g. Warm Tungsten Courtyard Look">
+        </div>
+        <div class="cp-field">
+          <label>TOPIC (OPTIONAL)</label>
+          <div class="lp-keyword-row">
+            ${postTopics.map(tp => `<button class="lp-chip subtle ${lp.topic === tp ? 'active' : ''}" type="button" data-action="lp-pick-topic" data-value="${esc(tp)}">${esc(tp)}</button>`).join('')}
+          </div>
+        </div>
+        <div class="cp-field">
+          <label>VISUAL REFERENCE (OPTIONAL)</label>
+          <label class="lp-upload-box" for="lp-image-input">
+            <input id="lp-image-input" type="file" accept="image/*" hidden>
+            ${lp.image ? `<img src="${esc(lp.image)}" alt="Post reference">` : '<span>+ Attach reference photo</span>'}
+          </label>
+        </div>
+      </div>
+    </div>
+    <footer class="pf-sticky-footer">
+      <button class="pf-s2-share-btn" type="button" data-action="submit-light-post" ${canPublish ? '' : 'disabled'}>Publish Post</button>
+    </footer>
+  </div>`;
 }
 
 function createHubPage() {
@@ -3207,15 +3477,30 @@ function postPage() {
       <div class="project-action-bar">
         <button class="secondary-button ${post.liked ? 'active-like' : ''}" type="button" data-action="feed-like" data-id="${esc(post.id)}">${cardIcons.heart}<span>${post.liked ? 'Liked' : 'Like'} (${post.likes})</span></button>
         <button class="secondary-button" type="button" data-action="focus-comments" data-id="${esc(post.id)}">${cardIcons.comment}<span>${post.comments}</span></button>
+        <button class="secondary-button ${post.saved ? 'active-save' : ''}" type="button" data-action="feed-save" data-id="${esc(post.id)}" aria-pressed="${Boolean(post.saved)}">${cardIcons.bookmark}<span>${post.saved ? 'Saved' : 'Save'}</span></button>
         <button class="secondary-button" type="button" data-action="feed-share" data-id="${esc(post.id)}">${cardIcons.share}<span>Share</span></button>
       </div>
       <div class="detail-panel project-meta-panel">
         <div class="detail-row"><span>Field</span><b>${esc(post.audience || 'Community')}</b></div>
+        ${meta.eventType ? `<div class="detail-row"><span>Event Type</span><b>${esc(meta.eventType)}${meta.year ? ` · ${esc(meta.year)}` : ''}</b></div>` : ''}
         <div class="detail-row"><span>Location</span><b>${esc(displayLoc)}</b></div>
+        ${meta.guests ? `<div class="detail-row"><span>Guests</span><b>${esc(meta.guests)}</b></div>` : ''}
+        ${meta.theme ? `<div class="detail-row"><span>Theme</span><b>${esc(meta.theme)}</b></div>` : ''}
+        ${meta.organisationName ? `<div class="detail-row"><span>Organisation</span><b>${esc(meta.organisationName)}</b></div>` : ''}
+        ${meta.coordinatorName ? `<div class="detail-row"><span>Coordinator</span><b>${esc(meta.coordinatorName)}</b></div>` : ''}
         ${meta.timeline ? `<div class="detail-row"><span>Timeline</span><b>${esc(meta.timeline)}</b></div>` : ''}
         ${teamLabel ? `<div class="detail-row"><span>Team</span><b class="project-team-value">${teamFaces.length ? `<span class="team-faces-stack" aria-hidden="true">${teamFaces.map(src => `<img src="${esc(src)}" alt="">`).join('')}</span>` : ''}<span>${esc(teamLabel)}</span></b></div>` : ''}
         ${meta.deliverables ? `<div class="detail-row"><span>Deliverables</span><b>${esc(meta.deliverables)}</b></div>` : ''}
+        ${Array.isArray(meta.skills) && meta.skills.length ? `<div class="detail-row"><span>Skills</span><b>${esc(meta.skills.join(', '))}</b></div>` : ''}
+        ${Array.isArray(meta.sponsors) && meta.sponsors.length ? `<div class="detail-row"><span>Sponsors</span><b>${esc(meta.sponsors.join(', '))}</b></div>` : ''}
+        ${meta.link ? `<div class="detail-row"><span>External Link</span><b><a href="${esc(meta.link)}" target="_blank" rel="noreferrer">${esc(meta.link)}</a></b></div>` : ''}
       </div>
+      ${Array.isArray(meta.vendors) && meta.vendors.length ? `<section class="project-vendors-section">
+        <h2>Vendors Involved</h2>
+        <div class="project-vendors-list">
+          ${meta.vendors.map(v => `<div class="project-vendor-chip"><strong>${esc(v.name)}</strong><span>${esc(v.category)}${v.service ? ` · ${esc(v.service)}` : ''}</span></div>`).join('')}
+        </div>
+      </section>` : ''}
       <section class="project-author-card" aria-label="Project creator">
         <div class="feed-author project-author-bar">
           ${authorSlug && !isOwnPost
@@ -3890,10 +4175,157 @@ function filterSheet() {
     <div class="filter-sheet-actions"><button class="secondary-button" data-action="reset-filters">Reset</button><button class="primary-button" data-action="apply-filters">Apply filters</button></div></section></div>`;
 }
 
+const authIcons = {
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
+  google: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8Z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1C3.3 21.3 7.3 24 12 24Z"/><path fill="#FBBC05" d="M5.3 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3V6.6H1.3C.5 8.2 0 10 0 12s.5 3.8 1.3 5.4l4-3.1Z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.3 0 3.3 2.7 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9Z"/></svg>',
+  apple: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.7c0-2.1 1.7-3.1 1.8-3.2-1-1.4-2.5-1.6-3-1.7-1.3-.1-2.5.8-3.2.8-.7 0-1.7-.7-2.8-.7-1.4 0-2.7.8-3.5 2.1-1.5 2.6-.4 6.4 1.1 8.5.7 1 1.6 2.2 2.7 2.1 1.1 0 1.5-.7 2.8-.7 1.3 0 1.7.7 2.8.7 1.2 0 1.9-1 2.6-2.1.8-1.2 1.2-2.4 1.2-2.4-.1 0-2.5-.9-2.5-3.6ZM14.3 6.3c.6-.7 1-1.7.9-2.7-.9 0-1.9.6-2.5 1.3-.5.6-1 1.6-.9 2.6 1 .1 1.9-.5 2.5-1.2Z"/></svg>'
+};
+
+function splashPage() {
+  return `<div class="auth-splash" data-action="auth-skip-splash" role="button" tabindex="0" aria-label="Continue to Truss sign in">
+    <div class="auth-splash-inner">
+      <div class="auth-splash-logo">
+        <img src="assets/truss-logo.png" alt="Truss logo">
+      </div>
+      <h1 class="auth-splash-title">TRUSS</h1>
+      <p class="auth-splash-sub">Built behind the scenes.</p>
+      <div class="auth-splash-loader" aria-hidden="true"><span></span></div>
+    </div>
+    <span class="auth-splash-tap">Tap anywhere to continue</span>
+  </div>`;
+}
+
 function loginPage() {
-  return `${backButton('Welcome')}<div class="auth-panel"><h1>Find your people and places.</h1><p>Sign-in and account creation are not connected in this local prototype.</p>
-    <button class="primary-button wide" data-action="auth-preview">Preview sign in</button><button class="secondary-button wide" data-page="home">Continue as guest</button>
-    <small>No email or password is collected or stored.</small></div>`;
+  return `<div class="auth-screen">
+    <div class="auth-hero-art">
+      <img src="assets/auth-hero.png" alt="Event professionals working behind the scenes">
+    </div>
+    <div class="auth-body">
+      <div class="auth-heading">
+        <h1>Welcome Back to Truss</h1>
+        <p>connect together</p>
+      </div>
+      ${authState.error ? `<p class="auth-error-banner">${esc(authState.error)}</p>` : ''}
+      <div class="auth-form">
+        <div class="auth-field">
+          <label for="auth-login-email">Email</label>
+          <input id="auth-login-email" type="email" value="${esc(authState.email)}" placeholder="Enter Email" autocomplete="email">
+        </div>
+        <div class="auth-field">
+          <label for="auth-login-pass">Password</label>
+          <input id="auth-login-pass" type="password" value="${esc(authState.password)}" placeholder="Enter Password" autocomplete="current-password">
+          <button class="auth-forgot-link" type="button" data-page="forgot-password">Forgot Password?</button>
+        </div>
+        <div class="auth-or-row"><span></span><em>or</em><span></span></div>
+        <div class="auth-social-stack">
+          <button class="auth-social-btn" type="button" data-action="auth-social-login" data-provider="Google">${authIcons.google}<span>Continue with Google</span></button>
+          <button class="auth-social-btn" type="button" data-action="auth-social-login" data-provider="Apple">${authIcons.apple}<span>Continue with Apple</span></button>
+        </div>
+        <button class="auth-primary-btn dark" type="button" data-action="auth-login-submit">Log In</button>
+        <p class="auth-switch-line">Don’t have an account? <button type="button" data-page="signup">Sign Up</button></p>
+      </div>
+    </div>
+  </div>`;
+}
+
+function signupPage() {
+  return `<div class="auth-screen auth-pad-top">
+    <button class="auth-back-circle" type="button" data-action="back" aria-label="Back to login">${authIcons.back}</button>
+    <div class="auth-body">
+      <div class="auth-heading">
+        <h1>Create Your TRUSS Account</h1>
+        <p>CONNECT TOGETHER</p>
+      </div>
+      ${authState.error ? `<p class="auth-error-banner">${esc(authState.error)}</p>` : ''}
+      <div class="auth-form">
+        <div class="auth-field">
+          <label for="auth-signup-name">Full Name</label>
+          <input id="auth-signup-name" type="text" value="${esc(authState.fullName)}" placeholder="Enter Full Name">
+        </div>
+        <div class="auth-field">
+          <label for="auth-signup-email">Email</label>
+          <input id="auth-signup-email" type="email" value="${esc(authState.email)}" placeholder="Enter Email">
+        </div>
+        <div class="auth-field">
+          <label for="auth-signup-pass">Password</label>
+          <input id="auth-signup-pass" type="password" value="${esc(authState.password)}" placeholder="Enter Password">
+        </div>
+        <button class="auth-primary-btn orange" type="button" data-action="auth-signup-submit">Sign Up</button>
+        <p class="auth-switch-line">Already have an account? <button type="button" data-page="login">Log In</button></p>
+      </div>
+    </div>
+  </div>`;
+}
+
+function verifyEmailPage() {
+  const emailShown = authState.email || 'ansh@truss.network';
+  return `<div class="auth-screen auth-pad-top">
+    <button class="auth-back-circle" type="button" data-action="back" aria-label="Go back">${authIcons.back}</button>
+    <div class="auth-body">
+      <div class="auth-heading">
+        <h1>Verify Your Email Address</h1>
+        <p>Enter the code we’ve sent by text to <strong>${esc(emailShown)}</strong></p>
+      </div>
+      <div class="auth-otp-row" role="group" aria-label="Verification code">
+        ${authState.otp.map((digit, idx) => `<input class="auth-otp-box" type="text" inputmode="numeric" maxlength="1" data-otp-index="${idx}" value="${esc(digit)}" aria-label="Digit ${idx + 1}">`).join('')}
+      </div>
+      <div class="auth-resend-wrap">
+        <span>Didn’t receive code?</span>
+        <button type="button" data-action="auth-resend-otp">Resend code</button>
+      </div>
+      <button class="auth-primary-btn orange" type="button" data-action="auth-verify-submit">Verify</button>
+    </div>
+  </div>`;
+}
+
+function forgotPasswordPage() {
+  return `<div class="auth-screen auth-pad-top">
+    <button class="auth-back-circle" type="button" data-action="back" aria-label="Back to login">${authIcons.back}</button>
+    <div class="auth-body">
+      <div class="auth-heading">
+        <h1>Forgot Your Password?</h1>
+        <p>No worries! Enter your email, and we’ll send you a reset link.</p>
+      </div>
+      <div class="auth-form">
+        <div class="auth-field">
+          <label for="auth-forgot-email">Email</label>
+          <input id="auth-forgot-email" type="email" value="${esc(authState.email)}" placeholder="Enter Email">
+        </div>
+        <button class="auth-primary-btn orange" type="button" data-action="auth-forgot-submit">Send Reset Link</button>
+        <button class="auth-text-center-btn" type="button" data-page="login">Back to Login</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function resetPasswordPage() {
+  return `<div class="auth-screen auth-pad-top">
+    <button class="auth-back-circle" type="button" data-action="back" aria-label="Go back">${authIcons.back}</button>
+    <div class="auth-body">
+      <div class="auth-heading">
+        <h1>Reset Your Password</h1>
+        <p>Enter a new password to regain access to your account.</p>
+      </div>
+      <div class="auth-form">
+        <div class="auth-field">
+          <label for="auth-reset-new">New Password</label>
+          <input id="auth-reset-new" type="password" placeholder="Enter New Password">
+        </div>
+        <div class="auth-field">
+          <label for="auth-reset-confirm">Confirm Password</label>
+          <input id="auth-reset-confirm" type="password" placeholder="Enter Confirm Password">
+        </div>
+        <button class="auth-primary-btn orange" type="button" data-action="auth-reset-submit">Reset Password</button>
+      </div>
+    </div>
+    ${authState.resetDone ? `<div class="auth-modal-backdrop">
+      <div class="auth-modal-card" role="dialog" aria-modal="true" aria-labelledby="pw-changed-title">
+        <h2 id="pw-changed-title">Password changed</h2>
+        <p>Your password has been updated. You can now log in with your new credentials.</p>
+        <button class="auth-primary-btn orange" type="button" data-action="auth-reset-done-login">Log In</button>
+      </div>
+    </div>` : ''}
+  </div>`;
 }
 
 function notificationsPage() {
@@ -4118,8 +4550,10 @@ const views = {
   home, fields: fieldsPage, search: discovery, events: eventListing, event: eventDetail, map: mapPage,
   venues: venuesPage, venue: venueDetail, artists: artistsPage, artist: artistDetail,
   profile: profilePage, post: postPage,
-  crews: crewsPage, circle: circlePage, 'create-crew': createCrewPage, 'crew-person': crewPersonPage, 'ticket-preview': ticketPreviewPage, login: loginPage,
-  'edit-profile': editProfilePage, 'primary-discipline': primaryDisciplinePage, create: createHubPage, 'create-details': createDetailsPage,
+  crews: crewsPage, circle: circlePage, 'create-crew': createCrewPage, 'crew-person': crewPersonPage, 'ticket-preview': ticketPreviewPage,
+  splash: splashPage, login: loginPage, signup: signupPage, 'verify-email': verifyEmailPage, 'forgot-password': forgotPasswordPage, 'reset-password': resetPasswordPage,
+  'edit-profile': editProfilePage, 'primary-discipline': primaryDisciplinePage,
+  create: createChooserPage, 'create-project': createProjectDetailsPage, 'create-media': createHubPage, 'create-post-light': createLightPostPage, 'create-details': createDetailsPage,
   'create-tag-people': createTagPeoplePage, 'create-event-dir': createEventDirectoryPage, 'create-prod-shift': createProductionShiftPage,
   'create-event': createEventPage, 'create-spot': createSpotPage, 'create-post': createPostPage,
   notifications: notificationsPage, settings: settingsPage
@@ -4146,6 +4580,15 @@ function render() {
   lastRenderedPage = page;
   if (stepPct !== null) lastStepProgress = stepPct;
   else lastStepProgress = 0;
+  if (splashTimer) {
+    window.clearTimeout(splashTimer);
+    splashTimer = null;
+  }
+  if (page === 'splash') {
+    splashTimer = window.setTimeout(() => {
+      if (page === 'splash') go('login');
+    }, 1500);
+  }
   if (page === 'home') {
     const activeChip = app.querySelector('.home-slider-header .home-filter.active');
     if (activeChip && typeof activeChip.scrollIntoView === 'function') {
@@ -4293,7 +4736,7 @@ app.addEventListener('click', async event => {
       const post = state.feedPosts.find(item => item.id === id);
       if (post) {
         if (action === 'feed-like') { post.liked = !post.liked; post.likes += post.liked ? 1 : -1; }
-        else if (action === 'feed-save') post.saved = !post.saved;
+        else if (action === 'feed-save') { post.saved = !post.saved; toast(post.saved ? 'Saved to your profile' : 'Removed from saved'); }
         else post.featured = post.featured === false;
         if (!save()) return;
         render();
@@ -4545,6 +4988,86 @@ app.addEventListener('click', async event => {
       const pf = getPostFlow();
       pf.proofOnly = !pf.proofOnly;
       render();
+    } else if (action === 'cp-toggle-vendor-form') {
+      const pf = getPostFlow();
+      pf.projectDetails.vendorOpen = !pf.projectDetails.vendorOpen;
+      render();
+    } else if (action === 'cp-add-vendor') {
+      const pf = getPostFlow();
+      const pd = pf.projectDetails;
+      const vName = String(pd.vendorDraft.name || '').trim();
+      if (!vName) { toast('Enter a vendor name.'); return; }
+      pd.vendors.push({
+        id: `v-${Date.now()}`,
+        name: vName,
+        category: pd.vendorDraft.category || 'Decor',
+        service: String(pd.vendorDraft.service || '').trim()
+      });
+      pd.vendorDraft = { name: '', category: 'Decor', service: '' };
+      pd.vendorOpen = false;
+      render();
+    } else if (action === 'cp-remove-vendor') {
+      const pf = getPostFlow();
+      pf.projectDetails.vendors = pf.projectDetails.vendors.filter(v => v.id !== id);
+      render();
+    } else if (action === 'pf-project-to-media') {
+      const pf = getPostFlow();
+      const pd = pf.projectDetails;
+      if (!String(pd.title || '').trim()) { toast('Please enter a project title.'); return; }
+      if (!String(pd.description || '').trim()) { toast('Please add a project description.'); return; }
+      if (pd.location) pf.venue = pd.location;
+      if (pd.role) pf.credential = pd.role;
+      pf.logStatement = pd.description.trim().slice(0, 60);
+      go('create-media');
+    } else if (action === 'lp-pick-keyword') {
+      getLightPostDraft().keyword = actionButton.dataset.value || 'Idea';
+      render();
+    } else if (action === 'lp-pick-topic') {
+      const lp = getLightPostDraft();
+      const val = actionButton.dataset.value || '';
+      lp.topic = lp.topic === val ? '' : val;
+      render();
+    } else if (action === 'submit-light-post') {
+      const lp = getLightPostDraft();
+      const body = String(lp.body || '').trim();
+      if (!body) { toast('Write a short thought or note first.'); return; }
+      const newPostId = `post-${Date.now()}`;
+      const postTitle = String(lp.title || '').trim() || `${lp.keyword || 'Idea'} Note`;
+      const newPost = {
+        id: newPostId,
+        kind: 'post',
+        audience: state.profile.role || 'Designer',
+        author: state.profile.name || 'Ansh Kapadia',
+        handle: normalizeHandle(state.profile.handle || '@ansh.intent'),
+        time: 'Just now',
+        category: String(lp.keyword || 'Idea').toUpperCase(),
+        title: postTitle,
+        location: state.profile.city || 'Mumbai, India',
+        tag: lp.keyword || 'Idea',
+        tags: [lp.keyword ? `#${lp.keyword.toLowerCase()}` : '#idea', ...(lp.topic ? [`#${lp.topic.toLowerCase().replace(/[^a-z0-9]+/g, '')}`] : [])],
+        avatar: state.profile.avatar || defaultUserAvatar,
+        image: lp.image || 'assets/post-design-studio.jpg',
+        images: [lp.image || 'assets/post-design-studio.jpg'],
+        body,
+        projectMeta: {
+          postType: lp.keyword || 'Idea',
+          topic: lp.topic || 'General'
+        },
+        likes: 0,
+        comments: 0,
+        liked: false,
+        saved: false,
+        featured: false
+      };
+      state.feedPosts.unshift(newPost);
+      state.commentsByPost[newPostId] = [];
+      addNotification(`Published ${lp.keyword || 'Idea'} post: ${postTitle}`, 'post', newPostId);
+      resetLightPostDraft();
+      if (!save()) return;
+      profileTab = 'posts';
+      historyStack = [];
+      go('profile');
+      toast('Post published to your profile');
     } else if (action === 'pf-next-step2') {
       const pf = getPostFlow();
       if (!pf.selectedMediaIds.length) {
@@ -4603,31 +5126,46 @@ app.addEventListener('click', async event => {
         .map(tid => tagCrewDirectory.find(m => m.id === tid))
         .filter(Boolean)
         .map(m => normalizeHandle(m.handle));
+      const pd = pf.projectDetails || {};
+      const finalTitle = String(pd.title || '').trim() || ev.name;
+      const finalBody = String(pd.description || '').trim() || pf.logStatement.trim() || 'Verified stage production milestone.';
+      const finalLocation = String(pd.location || '').trim() || pf.venue || ev.venue;
+      const finalRole = String(pd.role || '').trim() || pf.credential;
       const newPostId = `p${Date.now()}`;
       const newPost = {
         id: newPostId,
-        kind: 'event',
+        kind: 'project',
         audience: state.profile.role || 'Designer',
         author: state.profile.name || 'ANSH',
         handle: normalizeHandle(state.profile.handle || '@ansh.intent'),
         time: 'Just now',
-        category: ev.shortName ? ev.shortName.toUpperCase() : 'VERIFIED',
-        title: ev.name.toUpperCase(),
-        location: pf.venue || ev.venue,
-        tag: (ev.tier || 'VERIFIED').toUpperCase(),
+        category: (pd.eventType || ev.shortName || 'PROJECT').toUpperCase(),
+        title: finalTitle.toUpperCase(),
+        location: finalLocation,
+        tag: (pd.eventType || ev.tier || 'VERIFIED').toUpperCase(),
         tags: [
-          `#${String(pf.credential || 'rigging').split(/\s+/)[0].toLowerCase().replace(/[^a-z0-9]/g, '') || 'rigging'}`,
-          `#${String(ev.shortName || 'event').split(/\s+/)[0].toLowerCase().replace(/[^a-z0-9]/g, '') || 'event'}`,
+          `#${String(finalRole || 'rigging').split(/\s+/)[0].toLowerCase().replace(/[^a-z0-9]/g, '') || 'rigging'}`,
+          `#${String(pd.eventType || ev.shortName || 'event').split(/\s+/)[0].toLowerCase().replace(/[^a-z0-9]/g, '') || 'event'}`,
           '#verified'
         ],
         avatar: state.profile.avatar || defaultUserAvatar,
         image: imgs[0],
         images: imgs,
-        body: pf.logStatement.trim() || 'Verified stage production milestone.',
+        body: finalBody,
         projectMeta: {
+          eventType: pd.eventType || 'Other',
+          year: pd.year || String(pf.year || 2026),
+          guests: pd.guests || '',
+          organisationName: pd.organisationName || '',
+          coordinatorName: pd.coordinatorName || '',
+          theme: pd.theme || '',
+          skills: pd.skills ? pd.skills.split(',').map(s => s.trim()).filter(Boolean) : [],
+          sponsors: pd.sponsors ? pd.sponsors.split(',').map(s => s.trim()).filter(Boolean) : [],
+          link: pd.link || '',
+          vendors: Array.isArray(pd.vendors) ? pd.vendors : [],
           timeline: `${formatProductionDateRange(pf)} · ${shift.shortLabel}`,
           team: taggedHandles.length ? taggedHandles.join(', ') : state.profile.name,
-          deliverables: pf.credential
+          deliverables: finalRole
         },
         likes: 1,
         comments: 0,
@@ -5074,7 +5612,70 @@ app.addEventListener('click', async event => {
       if (!save()) return;
       render();
       toast(state.circleMembers.includes(id) ? 'Join request saved in this browser.' : 'Join request removed from this browser.');
-    } else if (action === 'auth-preview') toast('Sign-in is a visual preview only. Continue as guest to use the prototype.');
+    } else if (action === 'auth-skip-splash') {
+      if (splashTimer) { window.clearTimeout(splashTimer); splashTimer = null; }
+      authState.error = '';
+      go('login');
+    } else if (action === 'auth-login-submit') {
+      const emailEl = document.getElementById('auth-login-email');
+      const passEl = document.getElementById('auth-login-pass');
+      authState.email = emailEl ? emailEl.value.trim() : authState.email;
+      authState.password = passEl ? passEl.value : authState.password;
+      if (!authState.email || !authState.password) {
+        authState.error = 'Please enter your email and password.';
+        render();
+        return;
+      }
+      authState.error = '';
+      historyStack = [];
+      go('home');
+      toast(`Welcome back, ${state.profile.name || 'Ansh'}!`);
+    } else if (action === 'auth-social-login') {
+      const provider = actionButton.dataset.provider || 'Google';
+      authState.error = '';
+      historyStack = [];
+      go('home');
+      toast(`Signed in with ${provider}`);
+    } else if (action === 'auth-signup-submit') {
+      const nameEl = document.getElementById('auth-signup-name');
+      const emailEl = document.getElementById('auth-signup-email');
+      const passEl = document.getElementById('auth-signup-pass');
+      authState.fullName = nameEl ? nameEl.value.trim() : authState.fullName;
+      authState.email = emailEl ? emailEl.value.trim() : authState.email;
+      authState.password = passEl ? passEl.value : authState.password;
+      if (!authState.email || !authState.password) {
+        authState.error = 'Please enter your email and password to sign up.';
+        render();
+        return;
+      }
+      authState.error = '';
+      go('verify-email');
+    } else if (action === 'auth-resend-otp') {
+      toast(`Verification code resent to ${authState.email || 'your email'}`);
+    } else if (action === 'auth-verify-submit') {
+      if (authState.fullName) {
+        state.profile.name = authState.fullName;
+        save();
+      }
+      historyStack = [];
+      go('home');
+      toast('Email verified! Welcome to Truss.');
+    } else if (action === 'auth-forgot-submit') {
+      const emailEl = document.getElementById('auth-forgot-email');
+      if (emailEl && emailEl.value.trim()) authState.email = emailEl.value.trim();
+      authState.resetDone = false;
+      go('reset-password');
+      toast('Reset link verified in preview');
+    } else if (action === 'auth-reset-submit') {
+      authState.resetDone = true;
+      render();
+    } else if (action === 'auth-reset-done-login') {
+      authState.resetDone = false;
+      historyStack = [];
+      go('login');
+    } else if (action === 'auth-preview') {
+      go('login');
+    }
     else if (action === 'share') {
       if (!state.settings.publicProfile) toast('Profile preview sharing is turned off in Settings.');
       else {
@@ -5236,6 +5837,46 @@ app.addEventListener('input', event => {
       input.focus();
       if (position !== null) input.setSelectionRange(position, position);
     }
+  } else if (event.target.matches('[data-otp-index]')) {
+    const idx = Number(event.target.dataset.otpIndex);
+    const val = event.target.value.replace(/\D/g, '').slice(-1);
+    event.target.value = val;
+    authState.otp[idx] = val;
+    if (val && idx < 5) {
+      const next = app.querySelector(`[data-otp-index="${idx + 1}"]`);
+      if (next) next.focus();
+    }
+  } else if (event.target.id === 'lp-body') {
+    const lp = getLightPostDraft();
+    lp.body = event.target.value;
+    const countEl = document.getElementById('lp-char-count');
+    if (countEl) {
+      countEl.textContent = `${lp.body.length} / 160`;
+      countEl.classList.toggle('warn', 160 - lp.body.length < 20);
+    }
+    const pubBtn = app.querySelector('[data-action="submit-light-post"]');
+    if (pubBtn) pubBtn.disabled = !lp.body.trim();
+  } else if (event.target.id === 'lp-title') {
+    getLightPostDraft().title = event.target.value;
+  } else if (event.target.id.startsWith('cp-')) {
+    const pd = getPostFlow().projectDetails;
+    const id = event.target.id;
+    if (id === 'cp-title') pd.title = event.target.value;
+    else if (id === 'cp-event-type') pd.eventType = event.target.value;
+    else if (id === 'cp-year') pd.year = event.target.value;
+    else if (id === 'cp-location') pd.location = event.target.value;
+    else if (id === 'cp-role') pd.role = event.target.value;
+    else if (id === 'cp-guests') pd.guests = event.target.value;
+    else if (id === 'cp-theme') pd.theme = event.target.value;
+    else if (id === 'cp-description') pd.description = event.target.value;
+    else if (id === 'cp-org') pd.organisationName = event.target.value;
+    else if (id === 'cp-coord') pd.coordinatorName = event.target.value;
+    else if (id === 'cp-skills') pd.skills = event.target.value;
+    else if (id === 'cp-sponsors') pd.sponsors = event.target.value;
+    else if (id === 'cp-link') pd.link = event.target.value;
+    else if (id === 'cp-vendor-name') pd.vendorDraft.name = event.target.value;
+    else if (id === 'cp-vendor-cat') pd.vendorDraft.category = event.target.value;
+    else if (id === 'cp-vendor-service') pd.vendorDraft.service = event.target.value;
   } else if (event.target.id === 'ep-handle') {
     const clean = event.target.value.replace(/^@+/, '').replace(/\s+/g, '').toLowerCase();
     if (event.target.value !== clean) {
@@ -5249,6 +5890,19 @@ app.addEventListener('input', event => {
 });
 
 app.addEventListener('change', async event => {
+  if (event.target.id === 'lp-image-input' && page === 'create-post-light') {
+    try {
+      const img = await readImage(event.target);
+      if (img) {
+        getLightPostDraft().image = img;
+        render();
+        toast('Reference photo attached.');
+      }
+    } catch (error) {
+      toast(error.message);
+    }
+    return;
+  }
   if (event.target.id === 'crew-photo-input' && page === 'create-crew') {
     try {
       const img = await readImage(event.target);
