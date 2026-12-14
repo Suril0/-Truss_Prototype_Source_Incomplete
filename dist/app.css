@@ -6931,7 +6931,7 @@ body[data-screen="create-prod-shift"] .view {
   font-size: 13px;
   color: var(--muted);
 }
-/* Truss Design System Headline (24 / 30 / 600) unified across all New Entry fields */
+/* Compact, clean New Entry field typography */
 .pf-s2-event-val,
 .pf-s2-cred-val,
 .pf-s2-venue-val,
@@ -6941,10 +6941,10 @@ body[data-screen="create-prod-shift"] .view {
   -webkit-box-orient: vertical;
   overflow: hidden;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
-  font-size: 24px;
+  font-size: 14px;
   font-weight: 600;
-  line-height: 30px;
-  letter-spacing: -.4px;
+  line-height: 20px;
+  letter-spacing: -.1px;
   color: var(--ink);
 }
 .pf-s2-row-chevron {
@@ -9525,6 +9525,95 @@ body[data-screen="create-prod-shift"] .view {
 }
 .project-vendor-chip strong { font-size: 13px; color: #18181B; }
 .project-vendor-chip span { font-size: 11px; color: #71717A; }
+
+/* --- Profile Top Search, Right-Side Filter Drawer, Completion Tiers & New Entry Green Check --- */
+.up-topbar-actions, .op-topbar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.up-notif-btn svg, .op-icon-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.up-notif-btn.active, .op-icon-btn.active { background: #FFF3EC; color: #FF5A16; }
+
+.profile-inline-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #FFFFFF;
+  border: 1px solid rgba(24, 24, 27, 0.14);
+  border-radius: 12px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+}
+.profile-inline-search.op-inline-search { margin: 8px 12px 0; }
+.profile-inline-search svg { width: 15px; height: 15px; color: #71717A; fill: none; stroke: currentColor; stroke-width: 1.8; flex-shrink: 0; }
+.profile-inline-search input { border: 0; outline: 0; background: transparent; width: 100%; font-size: 13px; color: #18181B; }
+.profile-inline-search button { border: 0; background: transparent; font-size: 16px; color: #71717A; cursor: pointer; padding: 0 2px; }
+
+.up-list-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 4px 0 8px;
+}
+.up-list-label { font-size: 12px; font-weight: 700; color: #52525B; }
+.profile-filter-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  border: 1px solid rgba(24, 24, 27, 0.14);
+  background: #FFFFFF;
+  color: #18181B;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.profile-filter-trigger svg { width: 13px; height: 13px; }
+.profile-filter-trigger.active { border-color: #FF5A16; background: #FFF6F1; color: #FF5A16; }
+
+.profile-filter-panel {
+  background: #FFFFFF;
+  border: 1px solid rgba(24, 24, 27, 0.1);
+  border-radius: 14px;
+  padding: 12px;
+  margin-bottom: 12px;
+  display: grid;
+  gap: 10px;
+}
+.pfp-group { display: grid; gap: 6px; }
+.pfp-label { font-size: 10px; font-weight: 700; letter-spacing: .5px; color: #71717A; }
+.pfp-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.profile-completion-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.profile-pct-badge { font-size: 13px; font-weight: 800; }
+
+.pf-step1 .pf-header { gap: 10px; }
+.pf-step1 .pf-header h1 {
+  position: static;
+  transform: none;
+  flex: 1;
+  min-width: 0;
+  font-size: 18px;
+  text-align: left;
+  pointer-events: auto;
+}
+.pf-step1 .pf-s1-next-btn { flex-shrink: 0; }
+.pf-s1-controls-simple { justify-content: flex-start; }
+.pf-field-done {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: rgba(18, 163, 107, 0.14);
+  color: #12A36B;
+  font-size: 11px;
+  font-weight: 800;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
 
 @media (max-width: 599px) {
   #app { max-width: none; margin: 0; border-radius: 0; box-shadow: none; }

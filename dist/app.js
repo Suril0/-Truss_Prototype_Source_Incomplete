@@ -427,8 +427,17 @@ let crewDraft = null;
 let searchExpanded = false;
 let activeSuggestionIndex = -1;
 let createAudience = 'Designer';
-let profileTab = 'posts';
-let profileSubCategory = 'All Posts';
+let profileTab = 'projects';
+let profileSubCategory = 'All';
+let profilePlaceFilter = 'All Places';
+let profileSearchOpen = false;
+let profileSearchQuery = '';
+let profileFilterOpen = false;
+let otherProfileSearchOpen = false;
+let otherProfileSearchQuery = '';
+let otherProfileFilterOpen = false;
+let otherProfileCategoryFilter = 'All';
+let otherProfilePlaceFilter = 'All Places';
 let savedTab = 'events';
 let circleTab = 'overview';
 let crewCategory = 'All';
@@ -1346,18 +1355,29 @@ const cardIcons = {
 
 function profileCompletionCard() {
   if (state.profileCardDismissed) return '';
-  const hasCustomPost = state.feedPosts.some(post => post.handle === '@you');
+  const hasCustomPost = state.feedPosts.some(post => post.handle === '@you' || normalizeHandle(post.handle) === normalizeHandle(state.profile.handle || '@ansh.intent'));
   const hasBio = Boolean(String(state.profile.bio || '').trim());
   const hasInterests = Array.isArray(state.profile.interests) && state.profile.interests.length > 0;
-  const percent = hasCustomPost ? 100 : (hasBio && hasInterests ? 60 : 40);
+  const percent = hasCustomPost ? 92 : (hasBio && hasInterests ? 60 : 30);
   const stepsLeft = hasCustomPost ? 0 : (hasBio && hasInterests ? 2 : 3);
+  const tierColor = percent < 40 ? '#EF4444' : (percent <= 80 ? '#F59E0B' : '#12A36B');
+  const tierClass = percent < 40 ? 'tier-red' : (percent <= 80 ? 'tier-yellow' : 'tier-green');
+  const headingMsg = percent < 40
+    ? 'Let’s build your Truss identity'
+    : (percent <= 80 ? 'You’re almost there!' : 'Your portfolio is ready to shine');
+  const subMsg = percent < 40
+    ? 'Start strong — add your craft, location, and first real experience so crews can find you.'
+    : (percent <= 80 ? 'Add one more project or crew link to stand out to clients and production leads.' : 'Looking sharp — share your verified Truss experience with clients and crews.');
   return `<section class="profile-completion-section" aria-label="Profile completion reminder">
-    <div class="profile-completion-card">
+    <div class="profile-completion-card ${tierClass}">
       <div class="profile-completion-content">
-        <h2>Your profile is ${percent}% complete</h2>
-        <p>${hasCustomPost ? 'Your profile and first project are live.' : 'Add your first project to get discovered.'}</p>
+        <div class="profile-completion-top">
+          <h2>${headingMsg}</h2>
+          <span class="profile-pct-badge" style="color:${tierColor}">${percent}%</span>
+        </div>
+        <p>${subMsg}</p>
         <div class="profile-progress-track" role="progressbar" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100">
-          <div class="profile-progress-fill" style="width:${percent}%"></div>
+          <div class="profile-progress-fill" style="width:${percent}%;background:${tierColor}"></div>
         </div>
         <div class="profile-completion-actions">
           <button class="profile-complete-btn" type="button" data-page="edit-profile"><span>Complete profile</span>${cardIcons.arrowRight}</button>
@@ -1703,14 +1723,24 @@ function profilePage() {
     .filter(post => post.saved)
     .map(p => toCard(p, p.kind === 'post' ? 'SAVED POST' : 'SAVED PROJECT'));
   const savedCards = savedCardsFromFeed.length ? savedCardsFromFeed : [ownProfileSpots[1], ownProfileSpots[2]];
-  const subCategories = ['All', 'Venues', 'Secret Sessions', 'Audio Logs'];
-  const activeList = profileTab === 'saved'
+  const baseList = profileTab === 'saved'
     ? savedCards
     : profileTab === 'posts'
       ? ownPosts
-      : (profileSubCategory === 'All' || profileSubCategory === 'All Posts'
-        ? ownProjects
-        : ownProjects.filter(item => item.category === profileSubCategory));
+      : ownProjects;
+  const subCategories = ['All', ...Array.from(new Set(baseList.map(i => i.category).filter(Boolean)))];
+  const placeOptions = ['All Places', ...Array.from(new Set(baseList.map(i => cleanLocation(i.location)).filter(Boolean)))];
+  const pTerm = String(profileSearchQuery || '').trim().toLowerCase();
+  const activeList = baseList.filter(item => {
+    if (profileTab === 'projects' && profileSubCategory !== 'All' && profileSubCategory !== 'All Posts' && item.category !== profileSubCategory) return false;
+    if (profilePlaceFilter !== 'All Places' && cleanLocation(item.location) !== profilePlaceFilter) return false;
+    if (pTerm) {
+      const hay = `${item.title} ${item.excerpt} ${item.location} ${item.category}`.toLowerCase();
+      if (!hay.includes(pTerm)) return false;
+    }
+    return true;
+  });
+  const hasActiveFilter = (profileTab === 'projects' && profileSubCategory !== 'All' && profileSubCategory !== 'All Posts') || profilePlaceFilter !== 'All Places';
   const postsCount = ownPosts.length;
   const projectsCount = ownProjects.length;
   const savedCount = savedCardsFromFeed.length || savedCards.length;
@@ -1720,13 +1750,21 @@ function profilePage() {
 
   return `<div class="own-profile-screen">
     <header class="up-topbar">
-      <button class="up-notif-btn" type="button" data-page="notifications" aria-label="Notifications">
-        ${bellIconSvg}
-        ${state.notifications.length && state.settings.notifications ? '<span class="up-notif-dot" aria-hidden="true"></span>' : ''}
-      </button>
+      <div class="up-topbar-actions">
+        <button class="up-notif-btn ${profileSearchOpen ? 'active' : ''}" type="button" data-action="toggle-own-profile-search" aria-label="Search this profile">${disciplineIcons.search}</button>
+        <button class="up-notif-btn" type="button" data-page="notifications" aria-label="Notifications">
+          ${bellIconSvg}
+          ${state.notifications.length && state.settings.notifications ? '<span class="up-notif-dot" aria-hidden="true"></span>' : ''}
+        </button>
+      </div>
       ${screenLoadingBar('nav')}
     </header>
     <div class="up-scroll-body">
+      ${profileSearchOpen ? `<div class="profile-inline-search">
+        ${disciplineIcons.search}
+        <input id="own-profile-search" type="search" value="${esc(profileSearchQuery)}" placeholder="Search ${esc(state.profile.name)}’s works..." autocomplete="off">
+        ${profileSearchQuery ? '<button type="button" data-action="clear-own-profile-search" aria-label="Clear search">×</button>' : ''}
+      </div>` : ''}
       <section class="up-header-section">
         <div class="up-identity-row">
           <div class="up-avatar-wrap">
@@ -1773,9 +1811,28 @@ function profilePage() {
         </div>
       </section>
 
-      ${profileTab === 'projects' ? `<nav class="up-subcats" aria-label="Project categories">
-        ${subCategories.map(cat => `<button class="up-subcat-pill ${profileSubCategory === cat || (cat === 'All' && profileSubCategory === 'All Posts') ? 'active' : ''}" type="button" data-profile-subcat="${esc(cat)}">${esc(cat)}</button>`).join('')}
-      </nav>` : ''}
+      <div class="up-list-toolbar">
+        <span class="up-list-label">${profileTab === 'posts' ? 'Creative Posts' : profileTab === 'saved' ? 'Saved Items' : 'Delivered Projects'} (${activeList.length})</span>
+        <button class="profile-filter-trigger ${hasActiveFilter || profileFilterOpen ? 'active' : ''}" type="button" data-action="toggle-own-profile-filter" aria-expanded="${profileFilterOpen}">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 4h12M4 8h8M6 12h4"/></svg>
+          <span>Filter${hasActiveFilter ? ' •' : ''}</span>
+        </button>
+      </div>
+
+      ${profileFilterOpen ? `<div class="profile-filter-panel">
+        ${profileTab === 'projects' ? `<div class="pfp-group">
+          <span class="pfp-label">CATEGORY</span>
+          <div class="pfp-pills">
+            ${subCategories.map(cat => `<button class="up-subcat-pill ${profileSubCategory === cat || (cat === 'All' && profileSubCategory === 'All Posts') ? 'active' : ''}" type="button" data-profile-subcat="${esc(cat)}">${esc(cat)}</button>`).join('')}
+          </div>
+        </div>` : ''}
+        <div class="pfp-group">
+          <span class="pfp-label">PLACE / LOCATION</span>
+          <div class="pfp-pills">
+            ${placeOptions.map(loc => `<button class="up-subcat-pill ${profilePlaceFilter === loc ? 'active' : ''}" type="button" data-action="set-own-place-filter" data-value="${esc(loc)}">${esc(loc)}</button>`).join('')}
+          </div>
+        </div>
+      </div>` : ''}
 
       <div class="up-cards-stack">
         ${activeList.length
@@ -2315,6 +2372,8 @@ function createDefaultPostFlow() {
       location: state.profile.city || 'Mumbai, India',
       role: state.profile.role || 'Designer',
       guests: '',
+      clientName: '',
+      organizingTeam: '',
       organisationName: '',
       coordinatorName: '',
       theme: '',
@@ -2367,10 +2426,10 @@ function createChooserPage() {
       </div>
       <div class="ch-cards">
         <button class="ch-card primary" type="button" data-page="create-project">
-          <div class="ch-card-badge">PORTFOLIO</div>
+          <div class="ch-card-badge">PORTFOLIO · REAL EXPERIENCE</div>
           <h3>Add Project to Portfolio</h3>
-          <p>Work you’ve actually delivered — start with project details, event category, vendors &amp; crew, then attach media.</p>
-          <span class="ch-card-cta">Start with Project Details →</span>
+          <p>Showcase real-world experience you’ve delivered — client, event, organizing team, vendors (manpower/production), &amp; photos.</p>
+          <span class="ch-card-cta">Start with Experience Details →</span>
         </button>
         <button class="ch-card" type="button" data-page="create-post-light">
           <div class="ch-card-badge muted">CREATIVE POST</div>
@@ -2397,14 +2456,24 @@ function createProjectDetailsPage() {
     </header>
     <div class="cp-body">
       <div class="cp-step-note">
-        <span>STEP 1 OF 3 · DESCRIPTION FIRST</span>
-        <p>Describe the work you’ve actually completed. You’ll pick photos &amp; media on the next screen.</p>
+        <span>STEP 1 OF 3 · REAL EXPERIENCE FIRST</span>
+        <p>Document the real-world event experience you delivered — including the client (e.g. Toyota), the event (e.g. Auto Expo), organizing team, and vendors. Photos come next.</p>
       </div>
 
       <div class="cp-card">
         <div class="cp-field">
-          <label for="cp-title">PROJECT TITLE *</label>
-          <input id="cp-title" type="text" maxlength="80" value="${esc(pd.title)}" placeholder="e.g. Royal Heritage Sangeet — Udaipur">
+          <label for="cp-title">EVENT / PROJECT TITLE *</label>
+          <input id="cp-title" type="text" maxlength="80" value="${esc(pd.title)}" placeholder="e.g. Auto Expo Pavilion — Greater Noida">
+        </div>
+        <div class="cp-grid-2">
+          <div class="cp-field">
+            <label for="cp-client">CLIENT NAME</label>
+            <input id="cp-client" type="text" maxlength="60" value="${esc(pd.clientName || '')}" placeholder="e.g. Toyota">
+          </div>
+          <div class="cp-field">
+            <label for="cp-org-team">EVENT ORGANIZING TEAM</label>
+            <input id="cp-org-team" type="text" maxlength="60" value="${esc(pd.organizingTeam || '')}" placeholder="e.g. Auto Expo Ops Team">
+          </div>
         </div>
         <div class="cp-grid-2">
           <div class="cp-field">
@@ -2578,28 +2647,15 @@ function createHubPage() {
         <img src="${postFlowIcons.s1Back}" alt="" width="24" height="24">
       </button>
       <h1>Media Pick</h1>
-      <span class="pf-header-spacer" aria-hidden="true"></span>
-      ${screenLoadingBar('step', 35)}
-    </header>
-
-    <section class="pf-s1-banner">
-      <div class="pf-s1-banner-left">
-        <span class="pf-s1-banner-icon" aria-hidden="true">
-          <img src="${postFlowIcons.s1Entry}" alt="" width="13" height="13">
-        </span>
-        <div class="pf-s1-banner-copy">
-          <h2>New Verification Entry</h2>
-          <p>Select high-fidelity stage &amp;<br>operational proof</p>
-        </div>
-      </div>
       <button class="pf-s1-next-btn" type="button" data-action="pf-next-step2" ${selectedItems.length ? '' : 'disabled'}>
         <span>Next</span>
         <em>${selectedItems.length}</em>
         <img src="${postFlowIcons.s1ArrowRight}" alt="" width="11" height="11">
       </button>
-    </section>
+      ${screenLoadingBar('step', 35)}
+    </header>
 
-    <section class="pf-s1-controls">
+    <section class="pf-s1-controls pf-s1-controls-simple">
       <div class="pf-s1-album-wrap ${pf.albumMenuOpen ? 'open' : ''}">
         <button class="pf-s1-album-btn ${pf.albumMenuOpen ? 'open' : ''}" type="button" data-action="pf-toggle-album-menu" aria-haspopup="listbox" aria-expanded="${Boolean(pf.albumMenuOpen)}">
           <img src="${postFlowIcons.s1Folder}" alt="" width="15" height="12">
@@ -2621,15 +2677,6 @@ function createHubPage() {
             </button>`;
           }).join('')}
         </div>` : ''}
-      </div>
-      <div class="pf-s1-controls-right">
-        <button class="pf-s1-multi-pill ${pf.multiSelect ? 'active' : ''}" type="button" data-action="pf-toggle-multiselect" aria-pressed="${pf.multiSelect}">
-          <img src="${postFlowIcons.s1MultiSelect}" alt="" width="15" height="10">
-          <span>Multi-Select</span>
-        </button>
-        <button class="pf-s1-filter-btn ${pf.proofOnly ? 'active' : ''}" type="button" data-action="pf-toggle-proof-filter" aria-pressed="${pf.proofOnly}" aria-label="Filter verified proof media">
-          <img src="${postFlowIcons.s1FilterSliders}" alt="" width="14" height="14">
-        </button>
       </div>
     </section>
 
@@ -2744,7 +2791,7 @@ function createDetailsPage() {
           </div>
           <div class="pf-s2-caption-main">
             <div class="pf-s2-caption-head">
-              <label for="pf-log-statement">LOG STATEMENT</label>
+              <label for="pf-log-statement">LOG STATEMENT ${String(pf.logStatement || '').trim() ? '<span class="pf-field-done" aria-label="Completed">✓</span>' : ''}</label>
               <span id="pf-log-count">${pf.logStatement.length} / 60</span>
             </div>
             <textarea id="pf-log-statement" class="pf-s2-textarea" maxlength="60" rows="2" placeholder="Describe your technical build or milestone...">${esc(pf.logStatement)}</textarea>
@@ -2759,6 +2806,7 @@ function createDetailsPage() {
             <span class="pf-s2-row-label">CREW ATTESTATIONS</span>
             <span class="pf-s2-chips-row">${attestationPreview}</span>
           </span>
+          ${pf.taggedIds.length ? '<span class="pf-field-done" aria-label="Completed">✓</span>' : ''}
           <span class="pf-s2-row-chevron" aria-hidden="true"><img src="${postFlowIcons.s2ChevronRight}" alt="" width="6" height="10"></span>
         </button>
 
@@ -2770,6 +2818,7 @@ function createDetailsPage() {
             <span class="pf-s2-row-label">EVENT NAME</span>
             <span class="pf-s2-event-val">${esc(currentEvent.name)}</span>
           </span>
+          ${currentEvent.name ? '<span class="pf-field-done" aria-label="Completed">✓</span>' : ''}
           <span class="pf-s2-row-chevron" aria-hidden="true"><img src="${postFlowIcons.s2ChevronRight}" alt="" width="6" height="10"></span>
         </button>
 
@@ -2781,6 +2830,7 @@ function createDetailsPage() {
             <span class="pf-s2-row-label">DESIGNATED CREDENTIAL</span>
             <span class="pf-s2-cred-val">${esc(pf.credential)}</span>
           </span>
+          ${pf.credential ? '<span class="pf-field-done" aria-label="Completed">✓</span>' : ''}
           <span class="pf-s2-row-chevron" aria-hidden="true"><img src="${postFlowIcons.s2ChevronRight}" alt="" width="6" height="10"></span>
         </button>
 
@@ -2792,6 +2842,7 @@ function createDetailsPage() {
             <span class="pf-s2-row-label">VERIFIED DEPLOYMENT VENUE</span>
             <span class="pf-s2-venue-val">${esc(pf.venue)}</span>
           </span>
+          ${pf.venue ? '<span class="pf-field-done" aria-label="Completed">✓</span>' : ''}
           <span class="pf-s2-row-chevron" aria-hidden="true"><img src="${postFlowIcons.s2ChevronRight}" alt="" width="6" height="10"></span>
         </button>
 
@@ -2804,6 +2855,7 @@ function createDetailsPage() {
             <span class="pf-s2-date-val">${esc(formatProductionDateRange(pf))}</span>
           </span>
           <span class="pf-s2-shift-right">
+            ${pf.startDay ? '<span class="pf-field-done" aria-label="Completed">✓</span>' : ''}
             <em>${esc(currentShift.shortLabel)}</em>
             <img src="${postFlowIcons.s2ChevronRight}" alt="" width="6" height="10">
           </span>
@@ -3482,6 +3534,8 @@ function postPage() {
       </div>
       <div class="detail-panel project-meta-panel">
         <div class="detail-row"><span>Field</span><b>${esc(post.audience || 'Community')}</b></div>
+        ${meta.clientName ? `<div class="detail-row"><span>Client</span><b>${esc(meta.clientName)}</b></div>` : ''}
+        ${meta.organizingTeam ? `<div class="detail-row"><span>Organizing Team</span><b>${esc(meta.organizingTeam)}</b></div>` : ''}
         ${meta.eventType ? `<div class="detail-row"><span>Event Type</span><b>${esc(meta.eventType)}${meta.year ? ` · ${esc(meta.year)}` : ''}</b></div>` : ''}
         <div class="detail-row"><span>Location</span><b>${esc(displayLoc)}</b></div>
         ${meta.guests ? `<div class="detail-row"><span>Guests</span><b>${esc(meta.guests)}</b></div>` : ''}
@@ -4023,7 +4077,19 @@ function renderMasonryCard(item, followedMode) {
 function renderOtherProfilePage(profile) {
   const followed = Boolean(profile.following);
   const stats = profile.stats || { spots: '42', followers: '3.4k', following: '582', mutuals: '21', curated: '18' };
-  const displayItems = followed ? followedCatalogItems : unfollowedCatalogItems;
+  const baseItems = followed ? followedCatalogItems : unfollowedCatalogItems;
+  const catOptions = ['All', ...Array.from(new Set(baseItems.map(i => i.category || i.tag).filter(Boolean)))];
+  const placeOptions = ['All Places', ...Array.from(new Set([...(Array.isArray(profile.locations) ? profile.locations : [profile.city || 'Mumbai']), ...baseItems.map(i => i.location)].map(cleanLocation).filter(Boolean)))];
+  const oTerm = String(otherProfileSearchQuery || '').trim().toLowerCase();
+  const displayItems = baseItems.filter(item => {
+    const itemCat = item.category || item.tag || '';
+    const itemLoc = cleanLocation(item.location || profile.city || '');
+    if (otherProfileCategoryFilter !== 'All' && itemCat !== otherProfileCategoryFilter) return false;
+    if (otherProfilePlaceFilter !== 'All Places' && itemLoc !== otherProfilePlaceFilter) return false;
+    if (oTerm && !`${item.title || ''} ${item.sub || ''} ${itemCat} ${itemLoc}`.toLowerCase().includes(oTerm)) return false;
+    return true;
+  });
+  const hasOtherFilter = otherProfileCategoryFilter !== 'All' || otherProfilePlaceFilter !== 'All Places';
   const col1 = displayItems.filter((item, idx) => (item.col !== undefined ? item.col === 0 : idx % 2 === 0));
   const col2 = displayItems.filter((item, idx) => (item.col !== undefined ? item.col === 1 : idx % 2 === 1));
   const disciplineTags = Array.from(new Set(
@@ -4045,9 +4111,18 @@ function renderOtherProfilePage(profile) {
         <button class="op-icon-btn" type="button" data-action="back" aria-label="Go back">${otherProfileIcons.back}</button>
         <h1>${esc(profile.name)}</h1>
       </div>
-      <button class="op-icon-btn" type="button" data-action="share-other-profile" data-name="${esc(profile.name)}" data-handle="${esc(normalizeHandle(profile.handle))}" data-route="${esc(profile.shareRoute || 'crew-person')}" data-id="${esc(profile.id)}" aria-label="Share profile">${otherProfileIcons.share}</button>
+      <div class="op-topbar-actions">
+        <button class="op-icon-btn ${otherProfileSearchOpen ? 'active' : ''}" type="button" data-action="toggle-other-profile-search" aria-label="Search this profile">${disciplineIcons.search}</button>
+        <button class="op-icon-btn" type="button" data-action="share-other-profile" data-name="${esc(profile.name)}" data-handle="${esc(normalizeHandle(profile.handle))}" data-route="${esc(profile.shareRoute || 'crew-person')}" data-id="${esc(profile.id)}" aria-label="Share profile">${otherProfileIcons.share}</button>
+      </div>
       ${screenLoadingBar('nav')}
     </header>
+
+    ${otherProfileSearchOpen ? `<div class="profile-inline-search op-inline-search">
+      ${disciplineIcons.search}
+      <input id="other-profile-search" type="search" value="${esc(otherProfileSearchQuery)}" placeholder="Search ${esc(profile.name)}’s portfolio..." autocomplete="off">
+      ${otherProfileSearchQuery ? '<button type="button" data-action="clear-other-profile-search" aria-label="Clear search">×</button>' : ''}
+    </div>` : ''}
 
     <section class="op-identity">
       <div class="op-user-row">
@@ -4103,9 +4178,29 @@ function renderOtherProfilePage(profile) {
 
     <section class="op-portfolio-section" aria-label="Portfolio works">
       <div class="op-portfolio-head">
-        <h2>Portfolio</h2>
-        <span>${displayItems.length} Works</span>
+        <div>
+          <h2>Portfolio</h2>
+          <span>${displayItems.length} Works</span>
+        </div>
+        <button class="profile-filter-trigger ${hasOtherFilter || otherProfileFilterOpen ? 'active' : ''}" type="button" data-action="toggle-other-profile-filter" aria-expanded="${otherProfileFilterOpen}">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 4h12M4 8h8M6 12h4"/></svg>
+          <span>Filter${hasOtherFilter ? ' •' : ''}</span>
+        </button>
       </div>
+      ${otherProfileFilterOpen ? `<div class="profile-filter-panel">
+        <div class="pfp-group">
+          <span class="pfp-label">CATEGORY</span>
+          <div class="pfp-pills">
+            ${catOptions.map(cat => `<button class="up-subcat-pill ${otherProfileCategoryFilter === cat ? 'active' : ''}" type="button" data-action="set-other-cat-filter" data-value="${esc(cat)}">${esc(cat)}</button>`).join('')}
+          </div>
+        </div>
+        <div class="pfp-group">
+          <span class="pfp-label">PLACE / LOCATION</span>
+          <div class="pfp-pills">
+            ${placeOptions.map(loc => `<button class="up-subcat-pill ${otherProfilePlaceFilter === loc ? 'active' : ''}" type="button" data-action="set-other-place-filter" data-value="${esc(loc)}">${esc(loc)}</button>`).join('')}
+          </div>
+        </div>
+      </div>` : ''}
       <div class="op-masonry-grid">
         <div class="op-masonry-col">${col1.map(item => renderMasonryCard(item, followed)).join('')}</div>
         <div class="op-masonry-col">${col2.map(item => renderMasonryCard(item, followed)).join('')}</div>
@@ -4988,6 +5083,43 @@ app.addEventListener('click', async event => {
       const pf = getPostFlow();
       pf.proofOnly = !pf.proofOnly;
       render();
+    } else if (action === 'toggle-own-profile-search') {
+      profileSearchOpen = !profileSearchOpen;
+      if (!profileSearchOpen) profileSearchQuery = '';
+      render();
+      if (profileSearchOpen) {
+        const inp = document.getElementById('own-profile-search');
+        if (inp) inp.focus();
+      }
+    } else if (action === 'clear-own-profile-search') {
+      profileSearchQuery = '';
+      render();
+    } else if (action === 'toggle-own-profile-filter') {
+      profileFilterOpen = !profileFilterOpen;
+      render();
+    } else if (action === 'set-own-place-filter') {
+      profilePlaceFilter = actionButton.dataset.value || 'All Places';
+      render();
+    } else if (action === 'toggle-other-profile-search') {
+      otherProfileSearchOpen = !otherProfileSearchOpen;
+      if (!otherProfileSearchOpen) otherProfileSearchQuery = '';
+      render();
+      if (otherProfileSearchOpen) {
+        const inp = document.getElementById('other-profile-search');
+        if (inp) inp.focus();
+      }
+    } else if (action === 'clear-other-profile-search') {
+      otherProfileSearchQuery = '';
+      render();
+    } else if (action === 'toggle-other-profile-filter') {
+      otherProfileFilterOpen = !otherProfileFilterOpen;
+      render();
+    } else if (action === 'set-other-cat-filter') {
+      otherProfileCategoryFilter = actionButton.dataset.value || 'All';
+      render();
+    } else if (action === 'set-other-place-filter') {
+      otherProfilePlaceFilter = actionButton.dataset.value || 'All Places';
+      render();
     } else if (action === 'cp-toggle-vendor-form') {
       const pf = getPostFlow();
       pf.projectDetails.vendorOpen = !pf.projectDetails.vendorOpen;
@@ -5156,6 +5288,8 @@ app.addEventListener('click', async event => {
           eventType: pd.eventType || 'Other',
           year: pd.year || String(pf.year || 2026),
           guests: pd.guests || '',
+          clientName: pd.clientName || '',
+          organizingTeam: pd.organizingTeam || '',
           organisationName: pd.organisationName || '',
           coordinatorName: pd.coordinatorName || '',
           theme: pd.theme || '',
@@ -5846,6 +5980,18 @@ app.addEventListener('input', event => {
       const next = app.querySelector(`[data-otp-index="${idx + 1}"]`);
       if (next) next.focus();
     }
+  } else if (event.target.id === 'own-profile-search') {
+    const pos = event.target.selectionStart;
+    profileSearchQuery = event.target.value;
+    render();
+    const inp = document.getElementById('own-profile-search');
+    if (inp) { inp.focus(); if (pos !== null) inp.setSelectionRange(pos, pos); }
+  } else if (event.target.id === 'other-profile-search') {
+    const pos = event.target.selectionStart;
+    otherProfileSearchQuery = event.target.value;
+    render();
+    const inp = document.getElementById('other-profile-search');
+    if (inp) { inp.focus(); if (pos !== null) inp.setSelectionRange(pos, pos); }
   } else if (event.target.id === 'lp-body') {
     const lp = getLightPostDraft();
     lp.body = event.target.value;
@@ -5862,6 +6008,8 @@ app.addEventListener('input', event => {
     const pd = getPostFlow().projectDetails;
     const id = event.target.id;
     if (id === 'cp-title') pd.title = event.target.value;
+    else if (id === 'cp-client') pd.clientName = event.target.value;
+    else if (id === 'cp-org-team') pd.organizingTeam = event.target.value;
     else if (id === 'cp-event-type') pd.eventType = event.target.value;
     else if (id === 'cp-year') pd.year = event.target.value;
     else if (id === 'cp-location') pd.location = event.target.value;
