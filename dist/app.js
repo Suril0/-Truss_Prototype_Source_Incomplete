@@ -42,7 +42,7 @@ const defaultCrewsSeed = [
   }
 ];
 const seed = {
-  profile: { signedIn: true, name: 'Ansh Kapadia', handle: '@ansh.intent', role: 'Designer', extraDisciplines: ['Stage Scenographer', 'Acoustic Staging'], city: 'Greenpoint, Brooklyn • NY', extraLocations: ['Mumbai'], bio: 'founder of intent studio, designer by profession', website: 'https://intentstudio.design', contacts: { instagram: '@ansh.intent', whatsapp: '+1 917 555 0148', email: 'ansh@intentstudio.design' }, affiliations: ['Intent Studio'], showVerifiedBadge: true, showDisciplineBadge: true, avatar: defaultUserAvatar, interests: ['Design', 'Venue Acoustics', 'Rigging'], stats: { projects: '42', followers: '3.4k', following: '582' } },
+  profile: { signedIn: true, name: 'Ansh Kapadia', handle: '@ansh.intent', role: 'Event Design & Experience', primaryCategory: 'Event Design & Experience', extraDisciplines: ['Event / Experience Designer', 'Stage & Set Designer', 'Lighting / Spatial Experience Designer'], hardSkills: ['Stage, set & floor-plan planning', 'Decor & spatial design', 'Graphic / 3D design', 'Lighting & sound operation', 'Production management'], softSkills: ['Creativity', 'Teamwork & collaboration', 'Attention to detail', 'Problem-solving', 'Client handling'], city: 'Greenpoint, Brooklyn • NY', extraLocations: ['Mumbai'], bio: 'founder of intent studio, designer by profession', website: 'https://intentstudio.design', contacts: { instagram: '@ansh.intent', whatsapp: '+1 917 555 0148', email: 'ansh@intentstudio.design' }, affiliations: ['Intent Studio'], showVerifiedBadge: true, showDisciplineBadge: true, avatar: defaultUserAvatar, interests: ['Design', 'Venue Acoustics', 'Rigging'], stats: { projects: '42', followers: '3.4k', following: '582' } },
   events: [
     { id: 'e1', title: 'seedhe maut show', category: 'Show', date: 'Tonight, 10 PM', venue: 'JNS Stadium, Delhi', venueId: 'v3', price: '$24', detail: 'Tier 2', image: 'assets/event-1.png', lineup: ['encore', 'calm', '+2 more'], spots: '180 spots left', saved: false },
     { id: 'e2', title: 'design workshop', category: 'Design', date: 'Saturday, 4 PM', venue: 'IIT Delhi · Innovation Park', venueId: 'v2', price: 'Free', detail: 'Limited entry', image: 'assets/event-2.png', lineup: ['Studio Truss', 'ansh'], spots: 'Limited entry', saved: false },
@@ -350,7 +350,10 @@ try {
         ...(state.profile || {}),
         signedIn: state.profile && state.profile.signedIn !== undefined ? state.profile.signedIn : true,
         avatar: (state.profile && state.profile.avatar) ? state.profile.avatar : seed.profile.avatar,
+        primaryCategory: (state.profile && state.profile.primaryCategory) ? state.profile.primaryCategory : seed.profile.primaryCategory,
         extraDisciplines: Array.isArray(state.profile && state.profile.extraDisciplines) ? state.profile.extraDisciplines : structuredClone(seed.profile.extraDisciplines),
+        hardSkills: Array.isArray(state.profile && state.profile.hardSkills) ? state.profile.hardSkills : structuredClone(seed.profile.hardSkills),
+        softSkills: Array.isArray(state.profile && state.profile.softSkills) ? state.profile.softSkills : structuredClone(seed.profile.softSkills),
         extraLocations: Array.isArray(state.profile && state.profile.extraLocations) ? state.profile.extraLocations : structuredClone(seed.profile.extraLocations),
         affiliations: Array.isArray(state.profile && state.profile.affiliations) ? state.profile.affiliations : structuredClone(seed.profile.affiliations),
         stats: { ...seed.profile.stats, ...((state.profile && state.profile.stats) || {}) }
@@ -1680,7 +1683,7 @@ const ownProfileSpots = [
     id: 'up-vault',
     category: 'Venues',
     badge: 'VERIFIED SPOT',
-    time: '2d ago',
+    time: 'Oct 2026',
     image: 'assets/vault-sublevel2.jpg',
     title: 'Sub–Level 2 Concrete Vault',
     location: 'Greenpoint, Brooklyn • NY',
@@ -1695,7 +1698,7 @@ const ownProfileSpots = [
     id: 'up-archway',
     category: 'Audio Logs',
     badge: 'VERIFIED SPOT',
-    time: '5d ago',
+    time: 'Jul 2025',
     image: 'assets/spec-acoustics.jpg',
     title: 'The Sound Archway',
     location: 'Bushwick, Brooklyn • NY',
@@ -1710,7 +1713,7 @@ const ownProfileSpots = [
     id: 'up-session',
     category: 'Secret Sessions',
     badge: 'VERIFIED SPOT',
-    time: '1w ago',
+    time: 'Mar 2024',
     image: 'assets/post-sound-stage.jpg',
     title: 'Afterhours Warehouse Session',
     location: 'The Black Box Annex • Mumbai',
@@ -1723,9 +1726,25 @@ const ownProfileSpots = [
   }
 ];
 
+function formatMonthYear(raw, fallback = 'Nov 2026') {
+  const s = String(raw || '').trim();
+  const m = s.match(/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*(?:\s+\d{1,2}(?:[–-]\d{1,2})?,?)?\s+(20\d{2})/i);
+  if (m) return `${m[1].slice(0, 3).replace(/^./, c => c.toUpperCase())} ${m[2]}`;
+  if (/^20\d{2}$/.test(s)) return `Nov ${s}`;
+  const fm = String(fallback || '').match(/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+(20\d{2})/i);
+  if (fm) return `${fm[1].slice(0, 3).replace(/^./, c => c.toUpperCase())} ${fm[2]}`;
+  return 'Nov 2026';
+}
+
+let profileSkillsExpanded = false;
+
 function ownSpotCard(item, isSavedMode = false) {
   const linkedPost = state.feedPosts.find(p => p.id === item.targetId);
   const isSaved = Boolean(linkedPost && linkedPost.saved);
+  const dateLabel = formatMonthYear(
+    item.dateLabel || (linkedPost && linkedPost.projectMeta && (linkedPost.projectMeta.year || linkedPost.projectMeta.timeline)) || item.time,
+    item.time
+  );
   return `<article class="up-spot-card" data-open="${esc(item.targetPage)}" data-id="${esc(item.targetId)}" tabindex="0">
     <div class="up-spot-media">
       <img src="${esc(item.image)}" alt="${esc(item.title)}">
@@ -1744,6 +1763,7 @@ function ownSpotCard(item, isSavedMode = false) {
       <p class="up-spot-excerpt">${esc(item.excerpt)}</p>
       <div class="up-spot-foot">
         <p class="up-spot-loc">${cardIcons.pin}<span>${esc(cleanLocation(item.location))}</span></p>
+        <span class="up-spot-date">${esc(dateLabel)}</span>
       </div>
     </div>
   </article>`;
@@ -1829,8 +1849,11 @@ function profilePage() {
           <div class="up-identity-copy">
             <h1>${esc(state.profile.name)}</h1>
             <p class="up-handle">${esc(handle)}</p>
-            ${state.profile.showDisciplineBadge !== false ? `<div class="profile-tags-row" aria-label="Disciplines">
-              ${Array.from(new Set([state.profile.role || 'Designer', ...(Array.isArray(state.profile.extraDisciplines) ? state.profile.extraDisciplines : [])].filter(Boolean))).map(tag => `<span class="profile-discipline-pill">${esc(tag)}</span>`).join('')}
+            ${state.profile.showDisciplineBadge !== false ? `<div class="profile-spec-stack" aria-label="Specialisations">
+              <span class="profile-primary-spec-pill">${esc(state.profile.primaryCategory || state.profile.role || 'Event Design & Experience')}</span>
+              <div class="profile-tags-row">
+                ${(Array.isArray(state.profile.extraDisciplines) ? state.profile.extraDisciplines : []).slice(0, 3).map(tag => `<span class="profile-discipline-pill">${esc(tag)}</span>`).join('')}
+              </div>
             </div>` : ''}
           </div>
         </div>
@@ -1838,6 +1861,31 @@ function profilePage() {
         <div class="profile-locations-row" aria-label="Locations">
           ${Array.from(new Set([state.profile.city, ...(Array.isArray(state.profile.extraLocations) ? state.profile.extraLocations : [])].filter(Boolean))).map(loc => `<span class="profile-loc-chip">${otherProfileIcons.pin}<span>${esc(cleanLocation(loc))}</span></span>`).join('')}
         </div>
+        ${(() => {
+          const hSkills = Array.isArray(state.profile.hardSkills) ? state.profile.hardSkills : seed.profile.hardSkills;
+          const sSkills = Array.isArray(state.profile.softSkills) ? state.profile.softSkills : seed.profile.softSkills;
+          const totalSkills = hSkills.length + sSkills.length;
+          return `<div class="up-skills-card">
+            <button class="up-skills-toggle" type="button" data-action="toggle-profile-skills" aria-expanded="${Boolean(profileSkillsExpanded)}">
+              <div>
+                <strong>Skills &amp; specialisations</strong>
+                <small>${hSkills.length} hard · ${sSkills.length} soft skills</small>
+              </div>
+              <span>${profileSkillsExpanded ? 'Hide' : 'View'}</span>
+            </button>
+            ${profileSkillsExpanded ? `<div class="up-skills-body">
+              <div class="up-skills-col">
+                <span class="up-skills-head">Hard skills</span>
+                <div class="up-skills-pills">${hSkills.map(sk => `<span>${esc(sk)}</span>`).join('')}</div>
+              </div>
+              <div class="up-skills-col">
+                <span class="up-skills-head">Soft skills</span>
+                <div class="up-skills-pills soft">${sSkills.map(sk => `<span>${esc(sk)}</span>`).join('')}</div>
+              </div>
+              <button class="up-skills-edit-link" type="button" data-action="open-primary-discipline">Edit specialisations &amp; skills</button>
+            </div>` : ''}
+          </div>`;
+        })()}
       </section>
 
       <section class="up-metrics-row" aria-label="Profile metrics">
@@ -1938,82 +1986,309 @@ const disciplineIcons = {
 };
 
 const primaryDisciplineRegistry = [
-  { id: 'designer', title: 'Designer', subtitle: 'Creative & Architecture • 1.2k verified', icon: 'compass', tone: 'orange' },
-  { id: 'scenographer', title: 'Spatial & Stage Scenographer', subtitle: 'Scenic Builds & Physical Immersion • 480 verified', icon: 'cube', tone: 'sky' },
-  { id: 'lighting', title: 'Lighting & Visual Designer (LD)', subtitle: 'Lighting Rig, DMX & Visual Engines • 890 verified', icon: 'sun', tone: 'amber' },
-  { id: 'rigger', title: 'Master Rigger / Rigging Specialist', subtitle: 'Rigging & Overhead Safety • Certified', icon: 'tools', tone: 'orange' },
-  { id: 'foh', title: 'Front-of-House (FOH) Engineer', subtitle: 'Live Audio & System Calibration • 720 verified', icon: 'bars', tone: 'indigo' },
-  { id: 'acoustic', title: 'Acoustic Engineer', subtitle: 'RT60 Tuning & Noise Isolation • Verified Member', icon: 'wave', tone: 'teal' }
+  {
+    id: 'prod-plan',
+    title: 'Event Production & Planning',
+    subtitle: 'Weddings, corporate, festivals & live ops',
+    icon: 'tools',
+    tone: 'orange',
+    secondary: [
+      'Wedding Planner',
+      'Corporate Event Planner',
+      'Social & Private Event Planner',
+      'Festival & Concert Planner',
+      'Conference / MICE Planner',
+      'Event Producer',
+      'Event Manager',
+      'Event Coordinator',
+      'Event Operations'
+    ]
+  },
+  {
+    id: 'design-exp',
+    title: 'Event Design & Experience',
+    subtitle: 'Stage, floral, 3D & spatial lighting',
+    icon: 'compass',
+    tone: 'sky',
+    secondary: [
+      'Event / Experience Designer',
+      'Wedding Decorator',
+      'Floral Designer',
+      'Stage & Set Designer',
+      'Exhibition / Booth Designer',
+      'Graphic & Branding Designer',
+      '3D / Visualisation Designer',
+      'Lighting / Spatial Experience Designer'
+    ]
+  },
+  {
+    id: 'photo-film',
+    title: 'Photography & Filmmaking',
+    subtitle: 'Stills, cinema, drone & editing',
+    icon: 'cube',
+    tone: 'indigo',
+    secondary: [
+      'Event Photographer',
+      'Wedding Photographer',
+      'Corporate Event Photographer',
+      'Videographer',
+      'Cinematographer',
+      'Drone Operator',
+      'Video Editor',
+      'Content Creator'
+    ]
+  },
+  {
+    id: 'entertainment',
+    title: 'Entertainment & Performing Arts',
+    subtitle: 'DJs, live music, emcees & stage acts',
+    icon: 'wave',
+    tone: 'amber',
+    secondary: [
+      'DJ',
+      'Singer',
+      'Musician',
+      'Band',
+      'Dancer',
+      'Choreographer',
+      'Anchor / Emcee',
+      'Actor',
+      'Live Performer',
+      'Speaker / Entertainer'
+    ]
+  },
+  {
+    id: 'beauty-style',
+    title: 'Beauty, Fashion & Styling',
+    subtitle: 'Makeup, hair, mehndi & bridal styling',
+    icon: 'sun',
+    tone: 'rose',
+    secondary: [
+      'Makeup Artist (including bridal / groom makeup)',
+      'Hair Stylist',
+      'Mehndi Artist',
+      'Bridal / Fashion Stylist',
+      'Costume Designer',
+      'Jewellery / Accessory Stylist'
+    ]
+  },
+  {
+    id: 'hospitality',
+    title: 'Hospitality & Guest Experience',
+    subtitle: 'Guest relations, hosts & client service',
+    icon: 'bars',
+    tone: 'teal',
+    secondary: [
+      'Hospitality Manager',
+      'Guest Relations Specialist',
+      'Host / Hostess',
+      'Usher',
+      'Registration Executive',
+      'Client Servicing Professional'
+    ]
+  },
+  {
+    id: 'marketing-media',
+    title: 'Event Marketing, Media & Content',
+    subtitle: 'Social, PR, copy & partnerships',
+    icon: 'spark',
+    tone: 'violet',
+    secondary: [
+      'Event Marketing Specialist',
+      'Social Media Manager',
+      'Event Content Creator',
+      'Copywriter',
+      'Public Relations Specialist',
+      'Influencer / Partnership Coordinator',
+      'Event Journalist'
+    ]
+  }
 ];
 
+const pdfHardSkills = [
+  'Event planning & scheduling',
+  'Event operations',
+  'Production management',
+  'Budgeting & cost control',
+  'Vendor & supplier management',
+  'Venue / site coordination',
+  'Stage, set & floor-plan planning',
+  'Decor & spatial design',
+  'Graphic / 3D design',
+  'Photography & videography',
+  'Video editing',
+  'Lighting & sound operation',
+  'AV / LED systems',
+  'Catering & F&B operations',
+  'Guest registration & management',
+  'Marketing & social media',
+  'Content creation'
+];
+
+const pdfSoftSkills = [
+  'Communication',
+  'Teamwork & collaboration',
+  'Leadership',
+  'Problem-solving',
+  'Creativity',
+  'Time management',
+  'Adaptability',
+  'Attention to detail',
+  'Negotiation',
+  'Decision-making',
+  'Client handling',
+  'Working under pressure'
+];
+
+let disciplineDraftSecondary = [];
+let disciplineDraftHardSkills = [];
+let disciplineDraftSoftSkills = [];
+let disciplineCustomSecondaries = [];
+let disciplineCustomHardSkills = [];
+let disciplineCustomSoftSkills = [];
+let disciplineSkillSearch = '';
+
+function getSelectedPrimaryCategoryObj() {
+  return primaryDisciplineRegistry.find(
+    c => c.title.toLowerCase() === String(disciplineDraftRole || '').toLowerCase()
+  ) || primaryDisciplineRegistry[1];
+}
+
 function renderDisciplineCardsMarkup() {
-  const allItems = [...primaryDisciplineRegistry, ...disciplineCustomEntries];
   const term = disciplineSearch.trim().toLowerCase();
   const filtered = term
-    ? allItems.filter(item => item.title.toLowerCase().includes(term) || item.subtitle.toLowerCase().includes(term))
-    : allItems;
+    ? primaryDisciplineRegistry.filter(item =>
+        item.title.toLowerCase().includes(term)
+        || item.subtitle.toLowerCase().includes(term)
+        || item.secondary.some(s => s.toLowerCase().includes(term))
+      )
+    : primaryDisciplineRegistry;
   if (!filtered.length) {
-    return `<div class="pd-empty">No matching discipline found. Use the link below to add "${esc(disciplineSearch.trim())}" as a custom title.</div>`;
+    return `<div class="pd-empty">No matching category found. Try a different keyword or add a custom specialisation below.</div>`;
   }
   return filtered.map(item => {
     const selected = item.title.toLowerCase() === String(disciplineDraftRole || '').toLowerCase();
-    return `<button class="pd-card ${selected ? 'selected' : ''}" type="button" data-action="select-discipline" data-title="${esc(item.title)}" role="radio" aria-checked="${selected}">
-      <span class="pd-card-left">
+    return `<button class="pd-cat-card ${selected ? 'selected' : ''}" type="button" data-action="select-discipline" data-title="${esc(item.title)}" role="radio" aria-checked="${selected}">
+      <div class="pd-cat-card-top">
         <span class="pd-icon-box tone-${esc(item.tone)}" aria-hidden="true">${disciplineIcons[item.icon] || disciplineIcons.spark}</span>
-        <span class="pd-card-copy">
-          <strong>${esc(item.title)}</strong>
-          <small>${esc(item.subtitle)}</small>
-        </span>
-      </span>
-      <span class="pd-radio ${selected ? 'checked' : ''}" aria-hidden="true">${selected ? disciplineIcons.checkCircle : disciplineIcons.radioCircle}</span>
+        <span class="pd-radio ${selected ? 'checked' : ''}" aria-hidden="true">${selected ? disciplineIcons.checkCircle : disciplineIcons.radioCircle}</span>
+      </div>
+      <strong>${esc(item.title)}</strong>
+      <small>${esc(item.subtitle)}</small>
+      <span class="pd-cat-count">${item.secondary.length} specialisations</span>
     </button>`;
   }).join('');
 }
 
+function renderSecondarySpecialisationsMarkup() {
+  const cat = getSelectedPrimaryCategoryObj();
+  const term = disciplineSearch.trim().toLowerCase();
+  const allSec = Array.from(new Set([...cat.secondary, ...disciplineCustomSecondaries]));
+  const filtered = term ? allSec.filter(s => s.toLowerCase().includes(term)) : allSec;
+  return `${filtered.map(spec => {
+    const active = disciplineDraftSecondary.includes(spec);
+    return `<button class="pd-spec-chip ${active ? 'active' : ''}" type="button" data-action="toggle-secondary-spec" data-value="${esc(spec)}" aria-pressed="${active}">
+      <span>${esc(spec)}</span>
+      ${active ? '<em aria-hidden="true">✓</em>' : ''}
+    </button>`;
+  }).join('')}
+  <button class="pd-spec-chip pd-add-manual-chip" type="button" data-action="add-custom-specialisation">+ Add your specialisation</button>`;
+}
+
+function renderSkillsPickerMarkup() {
+  const q = disciplineSkillSearch.trim().toLowerCase();
+  const hardList = Array.from(new Set([...pdfHardSkills, ...disciplineCustomHardSkills])).filter(s => !q || s.toLowerCase().includes(q));
+  const softList = Array.from(new Set([...pdfSoftSkills, ...disciplineCustomSoftSkills])).filter(s => !q || s.toLowerCase().includes(q));
+  return `<div class="pd-skills-group">
+      <div class="pd-skills-group-head">
+        <strong>Hard skills</strong>
+        <span>${disciplineDraftHardSkills.length} selected</span>
+      </div>
+      <div class="pd-chips-wrap">
+        ${hardList.map(sk => {
+          const active = disciplineDraftHardSkills.includes(sk);
+          return `<button class="pd-spec-chip ${active ? 'active' : ''}" type="button" data-action="toggle-hard-skill" data-value="${esc(sk)}" aria-pressed="${active}"><span>${esc(sk)}</span>${active ? '<em aria-hidden="true">✓</em>' : ''}</button>`;
+        }).join('')}
+        <button class="pd-spec-chip pd-add-manual-chip" type="button" data-action="add-custom-skill" data-kind="hard">+ Add a skill</button>
+      </div>
+    </div>
+    <div class="pd-skills-group">
+      <div class="pd-skills-group-head">
+        <strong>Soft skills</strong>
+        <span>${disciplineDraftSoftSkills.length} selected</span>
+      </div>
+      <div class="pd-chips-wrap">
+        ${softList.map(sk => {
+          const active = disciplineDraftSoftSkills.includes(sk);
+          return `<button class="pd-spec-chip soft ${active ? 'active' : ''}" type="button" data-action="toggle-soft-skill" data-value="${esc(sk)}" aria-pressed="${active}"><span>${esc(sk)}</span>${active ? '<em aria-hidden="true">✓</em>' : ''}</button>`;
+        }).join('')}
+        <button class="pd-spec-chip pd-add-manual-chip" type="button" data-action="add-custom-skill" data-kind="soft">+ Add a skill</button>
+      </div>
+    </div>`;
+}
+
 function primaryDisciplinePage() {
-  const isAddingExtra = disciplineReturnTarget === 'edit-profile-extra';
+  const isRolePicker = disciplineReturnTarget === 'create-details';
+  const cat = getSelectedPrimaryCategoryObj();
   return `<div class="primary-discipline-screen">
     <header class="pd-topbar">
-      <button class="pd-close-btn" type="button" data-action="close-primary-discipline" aria-label="Close discipline picker">${disciplineIcons.close}</button>
-      <h1>${isAddingExtra ? 'Add Discipline' : 'Primary Discipline'}</h1>
-      <button class="pd-save-btn" type="button" data-action="save-primary-discipline">${isAddingExtra ? 'Add' : 'Save'}</button>
-      ${disciplineReturnTarget === 'create-details' ? screenLoadingBar('step', 86) : screenLoadingBar('nav')}
+      <button class="pd-close-btn" type="button" data-action="close-primary-discipline" aria-label="Close specialisation picker">${disciplineIcons.close}</button>
+      <h1>${isRolePicker ? 'Your Role' : 'Specialisation & Skills'}</h1>
+      <span class="pf-header-spacer" aria-hidden="true"></span>
+      ${isRolePicker ? screenLoadingBar('step', 86) : screenLoadingBar('nav')}
     </header>
 
     <div class="pd-content">
-      <p class="pd-subtitle">Choose the role that best defines your primary expertise and verified authority on Truss.</p>
+      <p class="pd-subtitle">Select your primary category first, then pick the secondary specialisations and skills that reflect your event craft.</p>
 
       <div class="pd-search-wrap">
         <span class="pd-search-icon" aria-hidden="true">${disciplineIcons.search}</span>
-        <input id="pd-search" class="pd-search-input" type="search" value="${esc(disciplineSearch)}" placeholder="Search title or discipline..." autocomplete="off">
+        <input id="pd-search" class="pd-search-input" type="search" value="${esc(disciplineSearch)}" placeholder="Search category or specialisation..." autocomplete="off">
       </div>
 
-      <div class="pd-toggle-card">
+      ${!isRolePicker ? `<div class="pd-toggle-card">
         <div class="pd-toggle-copy">
-          <strong>Show discipline badge in intro</strong>
-          <small>Displayed directly beside your name in public feeds, verified credits, and node search.</small>
+          <strong>Show specialisation badge in intro</strong>
+          <small>Displayed directly beside your name in feeds, verified credits, and search.</small>
         </div>
-        <button class="pd-switch ${disciplineDraftShowBadge ? 'on' : ''}" type="button" role="switch" aria-checked="${disciplineDraftShowBadge}" data-action="toggle-discipline-badge" aria-label="Show discipline badge in intro">
+        <button class="pd-switch ${disciplineDraftShowBadge ? 'on' : ''}" type="button" role="switch" aria-checked="${disciplineDraftShowBadge}" data-action="toggle-discipline-badge" aria-label="Show specialisation badge in intro">
           <span></span>
         </button>
-      </div>
+      </div>` : ''}
 
       <div class="pd-section-header">
-        <span>SUGGESTED DISCIPLINES</span>
-        <em>TRUSS REGISTRY</em>
+        <span>1. Primary specialisation</span>
+        <small>Pick 1</small>
       </div>
 
-      <div class="pd-cards-list" id="pd-cards-list" role="radiogroup" aria-label="Suggested disciplines">
+      <div class="pd-cat-grid" id="pd-cards-list" role="radiogroup" aria-label="Primary categories">
         ${renderDisciplineCardsMarkup()}
       </div>
 
-      <div class="pd-custom-wrap">
-        <button class="pd-custom-btn" type="button" data-action="request-custom-discipline">
-          <span class="pd-custom-icon" aria-hidden="true">${disciplineIcons.plusCircle}</span>
-          <span>Don't see your discipline? Request or enter custom title</span>
-        </button>
+      <div class="pd-section-header">
+        <span>2. Secondary specialisations</span>
+        <small>${esc(cat.title.split('&')[0].trim())}</small>
       </div>
+      <div class="pd-chips-wrap" id="pd-secondary-list">
+        ${renderSecondarySpecialisationsMarkup()}
+      </div>
+
+      ${!isRolePicker ? `<div class="pd-section-header">
+        <span>3. Skills</span>
+        <small>Hard &amp; Soft</small>
+      </div>
+      <div class="pd-search-wrap pd-skill-search">
+        <span class="pd-search-icon" aria-hidden="true">${disciplineIcons.search}</span>
+        <input id="pd-skill-search" class="pd-search-input" type="search" value="${esc(disciplineSkillSearch)}" placeholder="Search hard or soft skills..." autocomplete="off">
+      </div>
+      <div class="pd-skills-container" id="pd-skills-list">
+        ${renderSkillsPickerMarkup()}
+      </div>` : ''}
     </div>
+
+    <footer class="pf-sticky-footer">
+      <button class="pf-s2-share-btn" type="button" data-action="save-primary-discipline">${isRolePicker ? 'Apply Role' : 'Save Specialisations & Skills'}</button>
+    </footer>
   </div>`;
 }
 
@@ -2823,15 +3098,12 @@ function createHubPage() {
     .filter(Boolean);
 
   return `<div class="pf-screen pf-step1">
-    <header class="pf-header pf-header-64">
+    <header class="pf-header pf-header-56">
       <button class="pf-icon-btn" type="button" data-action="back" aria-label="Go back">
         <img src="${postFlowIcons.s1Back}" alt="" width="24" height="24">
       </button>
-      <h1>Media Pick <span class="pf-step-pill inline">2 / 3</span></h1>
-      <button class="pf-s1-next-btn" type="button" data-action="pf-next-step2" ${selectedItems.length ? '' : 'disabled'}>
-        <span>Next</span>
-        <em>${selectedItems.length}</em>
-      </button>
+      <h1>Media Pick</h1>
+      <span class="pf-step-pill">2 / 3</span>
       ${screenLoadingBar('step', 66)}
     </header>
 
@@ -2896,6 +3168,10 @@ function createHubPage() {
         </button>`;
       }).join('')}
     </section>
+
+    <footer class="pf-sticky-footer">
+      <button class="pf-s2-share-btn" type="button" data-action="pf-next-step2" ${selectedItems.length ? '' : 'disabled'}>Next${selectedItems.length ? ` (${selectedItems.length} selected)` : ''}</button>
+    </footer>
   </div>`;
 }
 
@@ -2971,10 +3247,10 @@ function createDetailsPage() {
           </div>
           <div class="pf-s2-caption-main">
             <div class="pf-s2-caption-head">
-              <label for="pf-log-statement">LOG STATEMENT ${String(pf.logStatement || '').trim() ? '<span class="pf-field-done" aria-label="Completed">✓</span>' : ''}</label>
+              <label for="pf-log-statement">Project summary ${String(pf.logStatement || '').trim() ? '<span class="pf-field-done" aria-label="Completed">✓</span>' : ''}</label>
               <span id="pf-log-count">${pf.logStatement.length} / 60</span>
             </div>
-            <textarea id="pf-log-statement" class="pf-s2-textarea" maxlength="60" rows="2" placeholder="Describe your technical build or milestone...">${esc(pf.logStatement)}</textarea>
+            <textarea id="pf-log-statement" class="pf-s2-textarea" maxlength="60" rows="2" placeholder="Describe what you built, designed, or delivered...">${esc(pf.logStatement)}</textarea>
           </div>
         </div>
 
@@ -2983,7 +3259,7 @@ function createDetailsPage() {
         <button class="pf-s2-row" type="button" data-action="pf-open-tag-people">
           <span class="pf-s2-row-icon" aria-hidden="true"><img src="${postFlowIcons.s2At}" alt="" width="15" height="15"></span>
           <span class="pf-s2-row-copy">
-            <span class="pf-s2-row-label">CREW ATTESTATIONS</span>
+            <span class="pf-s2-row-label">Add people</span>
             <span class="pf-s2-chips-row">${attestationPreview}</span>
           </span>
           ${pf.taggedIds.length ? '<span class="pf-field-done" aria-label="Completed">✓</span>' : ''}
@@ -2995,7 +3271,7 @@ function createDetailsPage() {
         <button class="pf-s2-row" type="button" data-action="pf-open-event-dir">
           <span class="pf-s2-row-icon" aria-hidden="true"><img src="${postFlowIcons.s2EventCal}" alt="" width="14" height="15"></span>
           <span class="pf-s2-row-copy">
-            <span class="pf-s2-row-label">EVENT NAME</span>
+            <span class="pf-s2-row-label">Event name</span>
             <span class="pf-s2-event-val">${esc(currentEvent.name)}</span>
           </span>
           ${currentEvent.name ? '<span class="pf-field-done" aria-label="Completed">✓</span>' : ''}
@@ -3004,11 +3280,14 @@ function createDetailsPage() {
 
         <div class="pf-s2-divider"></div>
 
-        <button class="pf-s2-row" type="button" data-action="pf-open-credential">
+        <button class="pf-s2-row pf-s2-role-row" type="button" data-action="pf-open-credential">
           <span class="pf-s2-row-icon" aria-hidden="true"><img src="${postFlowIcons.s2Credential}" alt="" width="16" height="14"></span>
           <span class="pf-s2-row-copy">
-            <span class="pf-s2-row-label">DESIGNATED CREDENTIAL</span>
-            <span class="pf-s2-cred-val">${esc(pf.credential)}</span>
+            <span class="pf-s2-row-label">Your role</span>
+            <span class="pf-s2-role-val-wrap">
+              <span class="pf-s2-cred-val">${esc(pf.credential)}</span>
+              <span class="pf-s2-role-sub">Tap to pick specialisation</span>
+            </span>
           </span>
           ${pf.credential ? '<span class="pf-field-done" aria-label="Completed">✓</span>' : ''}
           <span class="pf-s2-row-chevron" aria-hidden="true"><img src="${postFlowIcons.s2ChevronRight}" alt="" width="6" height="10"></span>
@@ -3019,7 +3298,7 @@ function createDetailsPage() {
         <button class="pf-s2-row" type="button" data-action="pf-open-event-dir">
           <span class="pf-s2-row-icon" aria-hidden="true"><img src="${postFlowIcons.s2Pin}" alt="" width="12" height="15"></span>
           <span class="pf-s2-row-copy">
-            <span class="pf-s2-row-label">VERIFIED DEPLOYMENT VENUE</span>
+            <span class="pf-s2-row-label">Location</span>
             <span class="pf-s2-venue-val">${esc(pf.venue)}</span>
           </span>
           ${pf.venue ? '<span class="pf-field-done" aria-label="Completed">✓</span>' : ''}
@@ -3031,7 +3310,7 @@ function createDetailsPage() {
         <button class="pf-s2-row" type="button" data-action="pf-open-prod-shift">
           <span class="pf-s2-row-icon" aria-hidden="true"><img src="${postFlowIcons.s2DateCal}" alt="" width="14" height="15"></span>
           <span class="pf-s2-row-copy">
-            <span class="pf-s2-row-label">PRODUCTION DATE</span>
+            <span class="pf-s2-row-label">Event dates</span>
             <span class="pf-s2-date-val">${esc(formatProductionDateRange(pf))}</span>
           </span>
           <span class="pf-s2-shift-right">
@@ -3707,7 +3986,10 @@ function postPage() {
       </div>
       <div class="project-header">
         <h1 class="project-title">${esc(post.title || 'Community Project')}</h1>
-        <p class="location-line project-loc-clean">${cardIcons.pin}<span>${esc(displayLoc)}</span></p>
+        <div class="project-sub-meta">
+          <p class="location-line project-loc-clean">${cardIcons.pin}<span>${esc(displayLoc)}</span></p>
+          <span class="project-date-badge">${esc(formatMonthYear(meta.year || meta.timeline || post.time))}</span>
+        </div>
       </div>
       <section class="project-story">
         <h2>About this project</h2>
@@ -5291,11 +5573,20 @@ app.addEventListener('click', async event => {
     } else if (action === 'cancel-edit-profile') {
       resetEditProfileDrafts();
       back();
+    } else if (action === 'toggle-profile-skills') {
+      profileSkillsExpanded = !profileSkillsExpanded;
+      render();
     } else if (action === 'open-primary-discipline') {
       syncEditProfileDraftFields();
-      disciplineReturnTarget = 'edit-profile';
+      disciplineReturnTarget = page === 'profile' ? 'profile' : 'edit-profile';
       disciplineSearch = '';
-      disciplineDraftRole = (editProfileDraftFields && editProfileDraftFields.role) || state.profile.role || 'Designer';
+      disciplineSkillSearch = '';
+      disciplineDraftRole = state.profile.primaryCategory || (editProfileDraftFields && editProfileDraftFields.role) || state.profile.role || 'Event Design & Experience';
+      disciplineDraftSecondary = Array.isArray(editProfileDraftExtraDisciplines)
+        ? [...editProfileDraftExtraDisciplines]
+        : (Array.isArray(state.profile.extraDisciplines) ? [...state.profile.extraDisciplines] : []);
+      disciplineDraftHardSkills = Array.isArray(state.profile.hardSkills) ? [...state.profile.hardSkills] : [...seed.profile.hardSkills];
+      disciplineDraftSoftSkills = Array.isArray(state.profile.softSkills) ? [...state.profile.softSkills] : [...seed.profile.softSkills];
       disciplineDraftShowBadge = editProfileDraftShowBadge !== null
         ? editProfileDraftShowBadge
         : (state.profile.showDisciplineBadge !== false);
@@ -5304,7 +5595,13 @@ app.addEventListener('click', async event => {
       syncEditProfileDraftFields();
       disciplineReturnTarget = 'edit-profile-extra';
       disciplineSearch = '';
-      disciplineDraftRole = 'Spatial & Stage Scenographer';
+      disciplineSkillSearch = '';
+      disciplineDraftRole = state.profile.primaryCategory || 'Event Design & Experience';
+      disciplineDraftSecondary = Array.isArray(editProfileDraftExtraDisciplines)
+        ? [...editProfileDraftExtraDisciplines]
+        : (Array.isArray(state.profile.extraDisciplines) ? [...state.profile.extraDisciplines] : []);
+      disciplineDraftHardSkills = Array.isArray(state.profile.hardSkills) ? [...state.profile.hardSkills] : [...seed.profile.hardSkills];
+      disciplineDraftSoftSkills = Array.isArray(state.profile.softSkills) ? [...state.profile.softSkills] : [...seed.profile.softSkills];
       disciplineDraftShowBadge = editProfileDraftShowBadge !== null
         ? editProfileDraftShowBadge
         : (state.profile.showDisciplineBadge !== false);
@@ -5322,31 +5619,27 @@ app.addEventListener('click', async event => {
     } else if (action === 'save-primary-discipline') {
       if (disciplineReturnTarget === 'create-details') {
         const pf = getPostFlow();
-        pf.credential = disciplineDraftRole || pf.credential;
+        pf.credential = disciplineDraftSecondary[0] || disciplineDraftRole || pf.credential;
         disciplineReturnTarget = 'edit-profile';
         back();
-        toast(`Designated credential set to ${pf.credential}`);
-      } else if (disciplineReturnTarget === 'edit-profile-extra') {
-        const nextTag = String(disciplineDraftRole || '').trim();
-        const primaryRole = (editProfileDraftFields && editProfileDraftFields.role) || state.profile.role || 'Designer';
-        const current = editProfileDraftExtraDisciplines !== null
-          ? [...editProfileDraftExtraDisciplines]
-          : (Array.isArray(state.profile.extraDisciplines) ? [...state.profile.extraDisciplines] : []);
-        if (nextTag && nextTag.toLowerCase() !== primaryRole.toLowerCase() && !current.some(item => item.toLowerCase() === nextTag.toLowerCase())) {
-          current.push(nextTag);
-        }
-        editProfileDraftExtraDisciplines = current;
-        disciplineReturnTarget = 'edit-profile';
-        back();
-        toast(nextTag ? `Added ${nextTag}` : 'Discipline list updated');
+        toast(`Your role set to ${pf.credential}`);
       } else {
+        const chosenPrimary = disciplineDraftRole || 'Event Design & Experience';
+        state.profile.primaryCategory = chosenPrimary;
+        state.profile.role = chosenPrimary;
+        state.profile.extraDisciplines = [...disciplineDraftSecondary];
+        state.profile.hardSkills = [...disciplineDraftHardSkills];
+        state.profile.softSkills = [...disciplineDraftSoftSkills];
+        state.profile.showDisciplineBadge = disciplineDraftShowBadge;
         editProfileDraftFields = {
           ...(editProfileDraftFields || {}),
-          role: disciplineDraftRole || 'Designer'
+          role: chosenPrimary
         };
+        editProfileDraftExtraDisciplines = [...disciplineDraftSecondary];
         editProfileDraftShowBadge = disciplineDraftShowBadge;
+        save();
         back();
-        toast(`Primary discipline set to ${disciplineDraftRole}`);
+        toast('Specialisations & skills saved');
       }
     } else if (action === 'pf-toggle-media') {
       const pf = getPostFlow();
@@ -5787,9 +6080,69 @@ app.addEventListener('click', async event => {
       back();
       toast(`Schedule applied (${formatShortDateRange(pf)}, ${shift.shortLabel})`);
     } else if (action === 'select-discipline') {
-      disciplineDraftRole = actionButton.dataset.title || 'Designer';
+      disciplineDraftRole = actionButton.dataset.title || 'Event Design & Experience';
       const list = document.getElementById('pd-cards-list');
       if (list) list.innerHTML = renderDisciplineCardsMarkup();
+      const secList = document.getElementById('pd-secondary-list');
+      if (secList) secList.innerHTML = renderSecondarySpecialisationsMarkup();
+      render();
+    } else if (action === 'toggle-secondary-spec') {
+      const val = actionButton.dataset.value || '';
+      if (val) {
+        if (disciplineReturnTarget === 'create-details') {
+          disciplineDraftSecondary = [val];
+        } else if (disciplineDraftSecondary.includes(val)) {
+          disciplineDraftSecondary = disciplineDraftSecondary.filter(s => s !== val);
+        } else {
+          disciplineDraftSecondary = [...disciplineDraftSecondary, val];
+        }
+        const secList = document.getElementById('pd-secondary-list');
+        if (secList) secList.innerHTML = renderSecondarySpecialisationsMarkup();
+      }
+    } else if (action === 'add-custom-specialisation') {
+      const entered = window.prompt('Add your specialisation:', disciplineSearch.trim());
+      const clean = String(entered || '').trim().slice(0, 48);
+      if (clean) {
+        if (!disciplineCustomSecondaries.includes(clean)) disciplineCustomSecondaries.push(clean);
+        if (!disciplineDraftSecondary.includes(clean)) disciplineDraftSecondary.push(clean);
+        const secList = document.getElementById('pd-secondary-list');
+        if (secList) secList.innerHTML = renderSecondarySpecialisationsMarkup();
+        toast(`Added "${clean}"`);
+      }
+    } else if (action === 'toggle-hard-skill') {
+      const val = actionButton.dataset.value || '';
+      if (val) {
+        disciplineDraftHardSkills = disciplineDraftHardSkills.includes(val)
+          ? disciplineDraftHardSkills.filter(s => s !== val)
+          : [...disciplineDraftHardSkills, val];
+        const sk = document.getElementById('pd-skills-list');
+        if (sk) sk.innerHTML = renderSkillsPickerMarkup();
+      }
+    } else if (action === 'toggle-soft-skill') {
+      const val = actionButton.dataset.value || '';
+      if (val) {
+        disciplineDraftSoftSkills = disciplineDraftSoftSkills.includes(val)
+          ? disciplineDraftSoftSkills.filter(s => s !== val)
+          : [...disciplineDraftSoftSkills, val];
+        const sk = document.getElementById('pd-skills-list');
+        if (sk) sk.innerHTML = renderSkillsPickerMarkup();
+      }
+    } else if (action === 'add-custom-skill') {
+      const kind = actionButton.dataset.kind || 'hard';
+      const entered = window.prompt(`Add a ${kind} skill:`, disciplineSkillSearch.trim());
+      const clean = String(entered || '').trim().slice(0, 48);
+      if (clean) {
+        if (kind === 'soft') {
+          if (!disciplineCustomSoftSkills.includes(clean)) disciplineCustomSoftSkills.push(clean);
+          if (!disciplineDraftSoftSkills.includes(clean)) disciplineDraftSoftSkills.push(clean);
+        } else {
+          if (!disciplineCustomHardSkills.includes(clean)) disciplineCustomHardSkills.push(clean);
+          if (!disciplineDraftHardSkills.includes(clean)) disciplineDraftHardSkills.push(clean);
+        }
+        const sk = document.getElementById('pd-skills-list');
+        if (sk) sk.innerHTML = renderSkillsPickerMarkup();
+        toast(`Added ${kind} skill "${clean}"`);
+      }
     } else if (action === 'toggle-discipline-badge') {
       disciplineDraftShowBadge = !disciplineDraftShowBadge;
       actionButton.classList.toggle('on', disciplineDraftShowBadge);
@@ -6235,6 +6588,12 @@ app.addEventListener('input', event => {
     disciplineSearch = event.target.value;
     const list = document.getElementById('pd-cards-list');
     if (list) list.innerHTML = renderDisciplineCardsMarkup();
+    const secList = document.getElementById('pd-secondary-list');
+    if (secList) secList.innerHTML = renderSecondarySpecialisationsMarkup();
+  } else if (event.target.id === 'pd-skill-search') {
+    disciplineSkillSearch = event.target.value;
+    const sk = document.getElementById('pd-skills-list');
+    if (sk) sk.innerHTML = renderSkillsPickerMarkup();
   } else if (event.target.id === 'pf-log-statement') {
     const pf = getPostFlow();
     pf.logStatement = event.target.value;
