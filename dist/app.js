@@ -1405,7 +1405,7 @@ function discovery() {
 const cardIcons = {
   check: '<svg viewBox="0 0 12 10" aria-hidden="true"><path d="M1.5 5.2 4.5 8.2 10.5 2"/></svg>',
   more: '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="4" cy="10" r="1.6"/><circle cx="10" cy="10" r="1.6"/><circle cx="16" cy="10" r="1.6"/></svg>',
-  pin: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14.2s4.8-4 4.8-7.8a4.8 4.8 0 1 0-9.6 0c0 3.8 4.8 7.8 4.8 7.8Z"/><circle cx="8" cy="6.4" r="1.8" fill="#18181B"/></svg>',
+  pin: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14.2s4.8-4 4.8-7.8a4.8 4.8 0 1 0-9.6 0c0 3.8 4.8 7.8 4.8 7.8Z"/><circle cx="8" cy="6.4" r="1.8" fill="#0B0B0C"/></svg>',
   bookmark: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5A1.2 1.2 0 0 1 5.2 1.3h5.6A1.2 1.2 0 0 1 12 2.5v12.2l-4-2.8-4 2.8Z"/></svg>',
   heart: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.7 2.5 8.6a3.5 3.5 0 0 1 5-4.9L8 4.3l.5-.6a3.5 3.5 0 0 1 5 4.9Z"/></svg>',
   comment: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.8a1.5 1.5 0 0 1-1.5 1.5H5.2L2.5 13.8V3.8a1.5 1.5 0 0 1 1.5-1.5h8a1.5 1.5 0 0 1 1.5 1.5Z"/></svg>',

@@ -1,21 +1,24 @@
-/* Design Tokens - Auto-generated */
-/* Do not edit directly - modify tokens.json instead */
+/* Design Tokens — Truss Design System v2.2 (Aligned with https://truss-lp-eta.vercel.app/) */
 
 /* === PRIMITIVES === */
 :root {
   --primitive-color-white: #FFFFFF;
-  --primitive-color-stone-100: #F5F5F4;
-  --primitive-color-stone-200: #EAE8E4;
-  --primitive-color-zinc-300: #CACACE;
-  --primitive-color-zinc-500: #71717A;
-  --primitive-color-zinc-600: #52525B;
-  --primitive-color-zinc-900: #18181B;
-  --primitive-color-orange-50: #FFF4EE;
-  --primitive-color-orange-500: #FF5A16;
-  --primitive-color-orange-600: #E44B0D;
-  --primitive-color-green-600: #12A36B;
-  --primitive-color-amber-500: #F59E0B;
-  --primitive-color-red-500: #EF4444;
+  --primitive-color-slate-50: #F7F7F8;
+  --primitive-color-slate-100: #F4F4F6;
+  --primitive-color-slate-200: #EBEBEF;
+  --primitive-color-slate-300: #DCDCE2;
+  --primitive-color-slate-500: #6B6B76;
+  --primitive-color-slate-600: #4A4A52;
+  --primitive-color-slate-900: #141417;
+  --primitive-color-slate-950: #0B0B0C;
+  --primitive-color-crimson-50: #FEF2F2;
+  --primitive-color-crimson-400: #F25C5C;
+  --primitive-color-crimson-600: #C81E1E;
+  --primitive-color-crimson-700: #B91C1C;
+  --primitive-color-crimson-800: #A81717;
+  --primitive-color-green-600: #166534;
+  --primitive-color-amber-500: #D97706;
+  --primitive-color-red-700: #991B1B;
   --primitive-spacing-1: 4px;
   --primitive-spacing-2: 8px;
   --primitive-spacing-3: 12px;
@@ -46,41 +49,54 @@
 /* === SEMANTIC === */
 :root {
   --bg-canvas-pure: #FFFFFF;
-  --bg-canvas-form: #F5F5F4;
+  --bg-canvas-form: #F4F4F6;
   --bg-card: #FFFFFF;
-  --bg-chip: #EAE8E4;
-  --text-primary: #18181B;
-  --text-secondary: #52525B;
-  --text-muted: #71717A;
-  --icon-muted: #CACACE;
-  --accent-primary: #FF5A16;
-  --accent-hover: #E44B0D;
-  --accent-soft: #FFF4EE;
-  --status-verify: #12A36B;
-  --status-warning: #F59E0B;
-  --status-critical: #EF4444;
-  --border-hairline: rgba(24, 24, 27, 0.08);
-  --border-strong: rgba(24, 24, 27, 0.14);
+  --bg-chip: #EBEBEF;
+  --text-primary: #0B0B0C;
+  --text-secondary: #4A4A52;
+  --text-muted: #6B6B76;
+  --icon-muted: #DCDCE2;
+  --accent-primary: #C81E1E;
+  --accent-hover: #A81717;
+  --accent-on-light: #B91C1C;
+  --accent-on-dark: #F25C5C;
+  --accent-soft: #FEF2F2;
+  --secondary-brand: #0B0B0C;
+  --secondary-surface: #141417;
+  --status-verify: #166534;
+  --status-warning: #D97706;
+  --status-critical: #991B1B;
+  --border-hairline: rgba(11, 11, 12, 0.08);
+  --border-strong: #DCDCE2;
   --margin-screen-x: 12px;
   --card-pad: 16px;
   --card-gap: 8px;
   --card-gap-tight: 4px;
+
+  /* Compatibility aliases */
+  --semantic-bg-canvas-pure: var(--bg-canvas-pure);
+  --semantic-bg-canvas-form: var(--bg-canvas-form);
+  --semantic-text-primary: var(--text-primary);
+  --semantic-text-secondary: var(--text-secondary);
+  --semantic-text-muted: var(--text-muted);
+  --semantic-accent-primary: var(--accent-primary);
+  --semantic-accent-soft: var(--accent-soft);
 }
 
 /* === COMPONENTS === */
 :root {
   --button-radius: 9999px;
-  --button-primary-bg: #FF5A16;
+  --button-primary-bg: #C81E1E;
   --button-primary-fg: #FFFFFF;
-  --button-dark-bg: #18181B;
+  --button-dark-bg: #0B0B0C;
   --button-dark-fg: #FFFFFF;
   --button-sec-bg: #FFFFFF;
-  --button-sec-fg: #18181B;
+  --button-sec-fg: #0B0B0C;
   --card-bg: #FFFFFF;
   --card-radius: 16px;
-  --card-border: rgba(24, 24, 27, 0.08);
-  --icon-well-bg: #F5F5F4;
-  --icon-well-fg: #52525B;
+  --card-border: rgba(11, 11, 12, 0.08);
+  --icon-well-bg: #F4F4F6;
+  --icon-well-fg: #4A4A52;
   --input-radius: 12px;
   --input-font-size: 16px;
 }

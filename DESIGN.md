@@ -3,19 +3,22 @@ name: Truss Design System
 description: Verified event-industry portfolio and crew network — 3-layer tokens, Dual-Canvas surfaces, 4-level mobile typography, and pill controls.
 colors:
   bg-canvas-pure: "#FFFFFF"
-  bg-canvas-form: "#F5F5F4"
+  bg-canvas-form: "#F4F4F6"
   bg-card: "#FFFFFF"
-  bg-chip: "#EAE8E4"
-  text-primary: "#18181B"
-  text-secondary: "#52525B"
-  text-muted: "#71717A"
-  icon-muted: "#CACACE"
-  accent-primary: "#FF5A16"
-  accent-hover: "#E44B0D"
-  accent-soft: "#FFF4EE"
-  status-verify: "#12A36B"
-  status-warning: "#F59E0B"
-  status-critical: "#EF4444"
+  bg-chip: "#EBEBEF"
+  text-primary: "#0B0B0C"
+  text-secondary: "#4A4A52"
+  text-muted: "#6B6B76"
+  icon-muted: "#DCDCE2"
+  accent-primary: "#C81E1E"
+  accent-hover: "#A81717"
+  accent-on-light: "#B91C1C"
+  accent-on-dark: "#F25C5C"
+  accent-soft: "#FEF2F2"
+  secondary-brand: "#0B0B0C"
+  status-verify: "#166534"
+  status-warning: "#D97706"
+  status-critical: "#991B1B"
 typography:
   display:
     fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"
@@ -85,12 +88,14 @@ components:
 ## Overview
 Truss is a mobile-first verified portfolio and crew network for Indian event professionals. The visual system balances **pure gallery clarity** for photography with **crisp tactile separation** on forms and profiles, anchored by Figma `Truss-Showcase` (`node-id=122-1092`).
 
-## Colors — Dual-Canvas System & Quiet Chrome
+## Colors — Dual-Canvas System & Landing Page Brand Palette (`https://truss-lp-eta.vercel.app/`)
+- **Primary Brand Color (Truss Crimson):** `#C81E1E` (`--accent-primary`), Hover `#A81717`, High-Contrast Text on Light `#B91C1C`, Accent on Dark `#F25C5C`, Soft Tint `#FEF2F2` / `rgba(200, 30, 30, 0.08)`.
+- **Secondary Brand Color (Obsidian Ink):** `#0B0B0C` (`--secondary-brand`, primary typography & dark secondary CTAs) paired with Elevated Charcoal `#141417` and Cool Slate `#4A4A52` secondary copy.
 - **Pure White Canvas (`#FFFFFF`)**: Used on photo-first and discovery screens (`Home`, `Search`, `Project Showcase`, `Crew & Circles`, `Splash / Auth`) so photography and typography breathe cleanly.
-- **Warm Stone Form Canvas (`#F5F5F4` / `hsl(30, 5%, 96%)`)**: Used on card- and form-heavy utility screens (`Profile`, `Edit Profile`, `Specialisation & Skills`, `Project Details`, `Media Pick`, `New Entry`, `New Post`, `Crew Info`, `Create Crew`, `Settings`) so `#FFFFFF` cards lift cleanly off the canvas.
-- **Hairline Borders & Elevation**: All cards use `1px solid rgba(24, 24, 27, 0.08)` (`--semantic-border-hairline`) with quiet micro-elevation (`0 1px 2px rgba(24, 24, 27, 0.04)` on form cards, `none` on pure-white feed cards). Heavy drop shadows and multi-hued pastel icon tiles are prohibited.
-- **Monochrome Icon Wells**: Category/discipline icon containers use unified `#F5F5F4` fill with `#52525B` strokes; Signal Orange `#FF5A16` (`#FFF4EE` tint) is reserved strictly for the **selected** state and primary CTAs.
-- **Accent & Semantic Colors**: Signal Orange `#FF5A16` (primary CTAs, active step progress, verified badge), Verify Green `#12A36B`, Warning Amber `#F59E0B`, Critical Red `#EF4444`.
+- **Cool Slate Form Canvas (`#F4F4F6`)**: Matched directly to `--color-surface-light` from the Truss landing page. Used on card- and form-heavy utility screens (`Profile`, `Edit Profile`, `Specialisation & Skills`, `Project Details`, `Media Pick`, `New Entry`, `New Post`, `Crew Info`, `Create Crew`, `Settings`) so `#FFFFFF` cards lift cleanly off the canvas.
+- **Hairline Borders & Elevation**: All cards use `1px solid rgba(11, 11, 12, 0.08)` (`--border-hairline`) with quiet micro-elevation (`0 1px 2px rgba(11, 11, 12, 0.04)` on form cards, `none` on pure-white feed cards). Heavy drop shadows and multi-hued pastel icon tiles are prohibited.
+- **Monochrome Icon Wells**: Category/discipline icon containers use unified `#F4F4F6` fill with `#4A4A52` strokes; Truss Crimson `#C81E1E` (`#FEF2F2` tint) is reserved strictly for the **selected** state and primary CTAs.
+- **Semantic Colors**: Verify Green `#166534`, Warning Amber `#D97706`, Critical Red `#991B1B`.
 
 ## Typography — 4-Level Mobile Scale (`Inter`) & Sentence Case
 - **Weights (`400 / 500 / 600`)**: Cap heading weight at `600` (no shouting `700`–`800` headings). Hierarchy comes from size and color, not excessive weight.
