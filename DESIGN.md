@@ -120,7 +120,8 @@ Truss is a mobile-first verified portfolio and crew network for Indian event pro
 - **Inputs**: `12px` radius, `16px` font size, `1px` hairline border with `#18181B` focus ring.
 - **Headers & Progress**: Edge-to-edge sticky header with Back button + `1 / 3` step pill and top orange loading bar on multi-step flows (`Project Details`, `Media Pick`, `New Entry`). Profile completion progress shows on Home/Profile **only when `<= 90%`** and is hidden on `Search` and `Crews`.
 
-## Motion
-- **Easing**: `cubic-bezier(0.22, 1, 0.36, 1)`
-- **Buttons / Tabs / Toggles**: `150ms`
-- **Sheets / Modals / Page Transitions**: `320ms`
+## Motion & Installed Native Feel (Emil Kowalski 23-Skill Standards)
+- **Custom Easing Curves**: `--ease-out: cubic-bezier(0.23, 1, 0.32, 1)` (UI feedback & popovers, `<300ms`), `--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1)` (on-screen morphs & switches), `--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1)` (iOS-style bottom sheets, `320ms`). Never use `ease-in`, `scale(0)`, or `transition: all`.
+- **Tactile Press Physics**: Every pressable button, card, pill, tab, and media tile responds on pointer-down via `:active { transform: scale(0.97); }` (`140ms var(--ease-out)`).
+- **Platform Native Baseline**: `viewport-fit=cover, interactive-widget=resizes-content`, `-webkit-tap-highlight-color: transparent`, `overscroll-behavior: none` on root (`contain` on sheets), `touch-action: manipulation` + `user-select: none` on controls only, hover states gated behind `@media (hover: hover) and (pointer: fine)`, and `@media (prefers-reduced-motion: reduce)` opacity-only fallbacks.
+- **Native Materials & Geometry**: Frosted translucent bars (`rgba(255,255,255,0.82)` + `backdrop-filter: saturate(180%) blur(20px)` + `0.5px` hairlines), 6-stop eased gradient fades behind bottom CTAs, recessed iOS segmented controls, `58px` inset list separators, concentric card radii (`20px → 14px`, `18px → 10px`), and locked media `aspect-ratio` for zero CLS.

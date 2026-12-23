@@ -1239,7 +1239,7 @@ function searchControls() {
         <div class="search-box" data-action="focus-search">
           <button class="search-back-btn" type="button" data-action="close-search" aria-label="Close search suggestions" tabindex="${searchExpanded ? '0' : '-1'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>
           <span class="search-leading-icon" aria-hidden="true">⌕</span>
-          <input id="search" type="search" value="${esc(query)}" placeholder="Search spots, artists, venues" aria-label="Search spots, artists, venues" aria-autocomplete="list" aria-controls="search-suggestions" aria-expanded="${searchExpanded}">
+          <input id="search" type="search" enterkeyhint="search" autocapitalize="none" autocorrect="off" value="${esc(query)}" placeholder="Search spots, artists, venues" aria-label="Search spots, artists, venues" aria-autocomplete="list" aria-controls="search-suggestions" aria-expanded="${searchExpanded}">
           <button class="search-clear" type="button" data-action="clear-search" aria-label="Clear search"${query ? '' : ' hidden'}>×</button>
         </div>
       </form>
@@ -4788,11 +4788,11 @@ function loginPage() {
         <div class="auth-fields-group">
           <div class="auth-field">
             <label for="auth-login-email">Email</label>
-            <input id="auth-login-email" type="email" value="${esc(authState.email)}" placeholder="Enter email" autocomplete="email">
+            <input id="auth-login-email" type="email" inputmode="email" enterkeyhint="next" autocapitalize="none" autocorrect="off" value="${esc(authState.email)}" placeholder="Enter email" autocomplete="email">
           </div>
           <div class="auth-field">
             <label for="auth-login-pass">Password</label>
-            <input id="auth-login-pass" type="password" value="${esc(authState.password)}" placeholder="Enter password" autocomplete="current-password">
+            <input id="auth-login-pass" type="password" enterkeyhint="go" value="${esc(authState.password)}" placeholder="Enter password" autocomplete="current-password">
             <button class="auth-forgot-link" type="button" data-page="forgot-password">Forgot password?</button>
           </div>
         </div>

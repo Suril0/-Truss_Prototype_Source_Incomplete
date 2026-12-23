@@ -10539,6 +10539,294 @@ h1, h2, h3, h4, strong,
   border-color: rgba(200, 30, 30, 0.22);
 }
 
+/* === Emil Kowalski 23-Skill Native-App Layer & Animate Micro-Interactions === */
+
+/* 1. mobile-native platform baseline */
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
+body {
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+button, a, [role="button"], .tab, .chip, .up-seg-btn, .pd-cat-card, .pd-spec-chip, .pf-s1-tile, .ch-card, .nav-btn, .nav-create {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* 2. Tactile press physics (:active scale 0.97 on pointer-down, <160ms ease-out) */
+button:not(:disabled), [role="button"], .ch-card, .pd-cat-card, .pd-spec-chip, .pf-s1-tile, .nav-btn, .nav-create, .up-circle-btn, .proj-top-save-btn {
+  transition: transform 140ms var(--ease-out), background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, opacity 150ms ease, color 150ms ease;
+}
+button:not(:disabled):active, [role="button"]:active, .ch-card:active, .pd-cat-card:active, .pd-spec-chip:active, .nav-btn:active {
+  transform: scale(0.97);
+}
+.pf-s1-tile:active, .nav-create:active, .feed-star:active, .proj-top-save-btn:active {
+  transform: scale(0.93);
+}
+
+/* 3. Capability-gated hover states (no sticky hover on touchscreens) */
+@media (hover: hover) and (pointer: fine) {
+  .pf-s2-share-btn:hover:not(:disabled) { background: var(--accent-hover, #A81717); }
+  .auth-primary-btn.dark:hover:not(:disabled) { background: #1E1E24; }
+  .ch-card:hover { border-color: rgba(11, 11, 12, 0.22); }
+  .pd-cat-card:hover:not(.selected) { border-color: rgba(11, 11, 12, 0.2); }
+  .pd-spec-chip:hover:not(.active) { background: #F4F4F6; }
+  .pf-s2-row:hover { background: #FAFAFB; }
+  .mm-row:hover { background: #EBEBEF; }
+}
+
+/* 4. Micro-animations (bookmark/like pop, switch glide, selection badge, accordion) */
+@keyframes trussMicroPop {
+  0% { transform: scale(0.92); }
+  60% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+.feed-star.active svg,
+.proj-top-save-btn.active svg,
+.project-action-bar .active-like svg,
+.project-action-bar .active-save svg,
+.pf-s1-tile.selected .pf-s1-num-badge {
+  animation: trussMicroPop 220ms var(--ease-out);
+}
+.pd-switch, .ep-switch {
+  transition: background-color 180ms var(--ease-out);
+}
+.pd-switch span, .ep-switch span {
+  transition: transform 200ms var(--ease-in-out);
+}
+.pd-switch:active span, .ep-switch:active span {
+  width: 23px;
+}
+
+/* 5. Origin-aware Dropdowns & Popovers (scale 0.95 -> 1, never scale 0) */
+.pf-s1-album-menu {
+  transform-origin: top left;
+  border-radius: 16px;
+  border: 0.5px solid rgba(11, 11, 12, 0.1);
+  box-shadow: 0 16px 40px -12px rgba(11, 11, 12, 0.18), 0 4px 12px rgba(11, 11, 12, 0.06);
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+}
+@starting-style {
+  .pf-s1-album-menu { opacity: 0; transform: scale(0.95) translateY(-4px); }
+}
+.profile-filter-panel {
+  transform-origin: top right;
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+}
+@starting-style {
+  .profile-filter-panel { opacity: 0; transform: scale(0.96) translateY(-4px); }
+}
+
+/* 6. Accordion body smooth reveal */
+.up-skills-body, .cp-disclosure-body {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+}
+@starting-style {
+  .up-skills-body, .cp-disclosure-body { opacity: 0; transform: translateY(-4px); }
+}
+
+/* 7. Native Bottom Sheets & Backdrops (--ease-drawer 320ms, overscroll contain) */
+.share-modal-backdrop, .connect-modal-backdrop {
+  transition: opacity 220ms var(--ease-out);
+}
+@starting-style {
+  .share-modal-backdrop, .connect-modal-backdrop { opacity: 0; }
+}
+.more-menu-sheet, .share-modal-sheet, .connect-modal-sheet {
+  border-radius: 28px 28px 0 0;
+  overscroll-behavior: contain;
+  padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  transform: translateY(0);
+  transition: transform 320ms var(--ease-drawer);
+}
+@starting-style {
+  .more-menu-sheet, .share-modal-sheet, .connect-modal-sheet { transform: translateY(100%); }
+}
+
+/* 8. Choreographed subtle stagger on occasional cards (Create Hub & Specialisation Grid) */
+@keyframes trussCardRise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.ch-cards .ch-card,
+.pd-cat-grid .pd-cat-card {
+  animation: trussCardRise 260ms var(--ease-out) both;
+}
+.ch-cards .ch-card:nth-child(2),
+.pd-cat-grid .pd-cat-card:nth-child(2) { animation-delay: 35ms; }
+.pd-cat-grid .pd-cat-card:nth-child(3) { animation-delay: 65ms; }
+.pd-cat-grid .pd-cat-card:nth-child(4) { animation-delay: 90ms; }
+.pd-cat-grid .pd-cat-card:nth-child(5) { animation-delay: 110ms; }
+.pd-cat-grid .pd-cat-card:nth-child(6) { animation-delay: 130ms; }
+.pd-cat-grid .pd-cat-card:nth-child(7) { animation-delay: 145ms; }
+
+/* 9. Apple HIG Frosted Translucent Top Bars & Bottom Nav */
+.pf-header, .pd-topbar, .ep-topbar, .st-topbar, .up-topbar, .op-topbar, .topbar {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 0.5px solid rgba(11, 11, 12, 0.09);
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.navbar {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-top: 0.5px solid rgba(11, 11, 12, 0.09);
+  box-shadow: 0 -1px 0 rgba(11, 11, 12, 0.04);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.nav-create {
+  box-shadow: 0 6px 16px -4px rgba(200, 30, 30, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+/* 10. 6-Stop Eased Gradient Fade behind Bottom Sticky CTAs */
+.pf-sticky-footer {
+  background: linear-gradient(
+    to bottom,
+    rgba(244, 244, 246, 0) 0%,
+    rgba(244, 244, 246, 0.18) 20%,
+    rgba(244, 244, 246, 0.52) 45%,
+    rgba(244, 244, 246, 0.86) 72%,
+    rgba(244, 244, 246, 0.98) 92%,
+    #F4F4F6 100%
+  );
+  padding: 20px 12px calc(14px + env(safe-area-inset-bottom, 0px));
+}
+.pf-s2-share-btn, .auth-primary-btn {
+  height: 50px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  box-shadow: 0 8px 20px -8px rgba(200, 30, 30, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.auth-primary-btn.dark {
+  box-shadow: 0 8px 20px -8px rgba(11, 11, 12, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* 11. Recessed iOS Segmented Control & Inset 58px List Dividers */
+.up-segmented {
+  background: #E8E8ED;
+  padding: 3px;
+  border-radius: 9999px;
+  border: 0.5px solid rgba(11, 11, 12, 0.06);
+}
+.up-seg-btn {
+  border-radius: 9999px;
+  transition: background-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out), color 150ms ease;
+}
+.up-seg-btn.active {
+  background: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(11, 11, 12, 0.1), 0 1px 1px rgba(11, 11, 12, 0.04);
+}
+.pf-s2-divider {
+  margin-left: 58px;
+  background: rgba(11, 11, 12, 0.08);
+  height: 0.5px;
+}
+.pf-s2-row {
+  min-height: 56px;
+  padding: 13px 16px;
+}
+.pf-s2-row-icon {
+  background: #F4F4F6;
+  border-radius: 10px;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+}
+
+/* 12. Concentric Radii, CLS Aspect-Ratio Locks & Scroll-Snap Gestures */
+.feed-post {
+  border-radius: 20px;
+  border: 0.5px solid rgba(11, 11, 12, 0.09);
+  background: #FFFFFF;
+  overflow: hidden;
+}
+.feed-cover, .feed-cover-photo {
+  border-radius: 14px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.pf-s2-card, .cp-card, .up-metrics-row, .up-skills-card, .pd-toggle-card, .pd-skills-group {
+  border-radius: 18px;
+  border: 0.5px solid rgba(11, 11, 12, 0.09);
+  box-shadow: 0 1px 2px rgba(11, 11, 12, 0.03);
+}
+.pf-s1-grid { gap: 3px; }
+.pf-s1-tile {
+  border-radius: 10px;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+}
+.pf-s1-tile.selected { box-shadow: inset 0 0 0 2.5px #C81E1E; }
+.pd-cat-card {
+  border-radius: 18px;
+  border: 0.5px solid rgba(11, 11, 12, 0.09);
+  box-shadow: 0 1px 2px rgba(11, 11, 12, 0.03);
+}
+.pd-cat-card.selected {
+  border: 1.5px solid #C81E1E;
+  box-shadow: 0 0 0 3px rgba(200, 30, 30, 0.1), 0 2px 6px rgba(200, 30, 30, 0.08);
+}
+.discover-people-carousel, .filter-row, .result-tabs, .pf-s1-order-track {
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+}
+.discover-person-card {
+  scroll-snap-align: start;
+  border-radius: 18px;
+  border: 0.5px solid rgba(11, 11, 12, 0.09);
+}
+.feed-copy, .project-story p, .up-bio {
+  max-width: 65ch;
+  line-height: 1.48;
+}
+.feed-avatar, .up-avatar-circle, .discover-avatar-wrap {
+  flex-shrink: 0;
+}
+
+/* 13. Sonner-Style Interruptible Floating Toast */
+#toast.show, .toast {
+  border-radius: 14px;
+  background: rgba(11, 11, 12, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 0.5px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 12px 32px -8px rgba(11, 11, 12, 0.35);
+  font-size: 13px;
+  font-weight: 500;
+  transition: opacity 400ms ease, transform 400ms ease;
+}
+
+/* 14. Reduced Motion Accessibility (gentler opacity-only fallback) */
+@media (prefers-reduced-motion: reduce) {
+  .ch-cards .ch-card,
+  .pd-cat-grid .pd-cat-card,
+  .feed-star.active svg,
+  .proj-top-save-btn.active svg,
+  .pf-s1-tile.selected .pf-s1-num-badge {
+    animation: none !important;
+  }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 @media (max-width: 599px) {
   #app { max-width: none; margin: 0; border-radius: 0; box-shadow: none; }
   .ep-bottom-bar, .pf-sticky-footer, .pf-ts-bottom-bar { width: 100%; }
