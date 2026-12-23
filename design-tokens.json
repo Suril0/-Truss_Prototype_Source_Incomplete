@@ -1,0 +1,95 @@
+{
+  "$schema": "https://design-tokens.org/schema.json",
+  "primitive": {
+    "color": {
+      "white": { "$value": "#FFFFFF", "$type": "color" },
+      "stone": {
+        "100": { "$value": "#F5F5F4", "$type": "color" },
+        "200": { "$value": "#EAE8E4", "$type": "color" }
+      },
+      "zinc": {
+        "300": { "$value": "#CACACE", "$type": "color" },
+        "500": { "$value": "#71717A", "$type": "color" },
+        "600": { "$value": "#52525B", "$type": "color" },
+        "900": { "$value": "#18181B", "$type": "color" }
+      },
+      "orange": {
+        "50": { "$value": "#FFF4EE", "$type": "color" },
+        "500": { "$value": "#FF5A16", "$type": "color" },
+        "600": { "$value": "#E44B0D", "$type": "color" }
+      },
+      "green": {
+        "600": { "$value": "#12A36B", "$type": "color" }
+      },
+      "amber": {
+        "500": { "$value": "#F59E0B", "$type": "color" }
+      },
+      "red": {
+        "500": { "$value": "#EF4444", "$type": "color" }
+      }
+    },
+    "spacing": {
+      "1": { "$value": "4px", "$type": "dimension" },
+      "2": { "$value": "8px", "$type": "dimension" },
+      "3": { "$value": "12px", "$type": "dimension" },
+      "4": { "$value": "16px", "$type": "dimension" },
+      "5": { "$value": "20px", "$type": "dimension" },
+      "6": { "$value": "24px", "$type": "dimension" },
+      "8": { "$value": "32px", "$type": "dimension" }
+    },
+    "radius": {
+      "sm": { "$value": "8px", "$type": "dimension" },
+      "md": { "$value": "12px", "$type": "dimension" },
+      "lg": { "$value": "16px", "$type": "dimension" },
+      "xl": { "$value": "20px", "$type": "dimension" },
+      "pill": { "$value": "9999px", "$type": "dimension" }
+    },
+    "typography": {
+      "size-caption": { "$value": "12px", "$type": "dimension" },
+      "size-control": { "$value": "14px", "$type": "dimension" },
+      "size-body": { "$value": "16px", "$type": "dimension" },
+      "size-h2": { "$value": "18px", "$type": "dimension" },
+      "size-h1": { "$value": "24px", "$type": "dimension" },
+      "lh-caption": { "$value": "16px", "$type": "dimension" },
+      "lh-control": { "$value": "20px", "$type": "dimension" },
+      "lh-body": { "$value": "24px", "$type": "dimension" },
+      "lh-h2": { "$value": "24px", "$type": "dimension" },
+      "lh-h1": { "$value": "32px", "$type": "dimension" }
+    },
+    "motion": {
+      "fast": { "$value": "150ms", "$type": "duration" },
+      "sheet": { "$value": "320ms", "$type": "duration" },
+      "ease": { "$value": "cubic-bezier(0.22, 1, 0.36, 1)", "$type": "cubicBezier" }
+    }
+  },
+  "semantic": {
+    "bg-canvas-pure": { "$value": "{primitive.color.white}", "$type": "color" },
+    "bg-canvas-form": { "$value": "{primitive.color.stone.100}", "$type": "color" },
+    "bg-card": { "$value": "{primitive.color.white}", "$type": "color" },
+    "bg-chip": { "$value": "{primitive.color.stone.200}", "$type": "color" },
+    "text-primary": { "$value": "{primitive.color.zinc.900}", "$type": "color" },
+    "text-secondary": { "$value": "{primitive.color.zinc.600}", "$type": "color" },
+    "text-muted": { "$value": "{primitive.color.zinc.500}", "$type": "color" },
+    "icon-muted": { "$value": "{primitive.color.zinc.300}", "$type": "color" },
+    "accent-primary": { "$value": "{primitive.color.orange.500}", "$type": "color" },
+    "accent-hover": { "$value": "{primitive.color.orange.600}", "$type": "color" },
+    "accent-soft": { "$value": "{primitive.color.orange.50}", "$type": "color" },
+    "status-verify": { "$value": "{primitive.color.green.600}", "$type": "color" },
+    "status-warning": { "$value": "{primitive.color.amber.500}", "$type": "color" },
+    "status-critical": { "$value": "{primitive.color.red.500}", "$type": "color" },
+    "margin-screen-x": { "$value": "{primitive.spacing.3}", "$type": "dimension" }
+  },
+  "component": {
+    "button-radius": { "$value": "{primitive.radius.pill}", "$type": "dimension" },
+    "button-primary-bg": { "$value": "{semantic.accent-primary}", "$type": "color" },
+    "button-primary-fg": { "$value": "{primitive.color.white}", "$type": "color" },
+    "button-dark-bg": { "$value": "{semantic.text-primary}", "$type": "color" },
+    "button-dark-fg": { "$value": "{primitive.color.white}", "$type": "color" },
+    "button-sec-bg": { "$value": "{semantic.bg-card}", "$type": "color" },
+    "button-sec-fg": { "$value": "{semantic.text-primary}", "$type": "color" },
+    "card-bg": { "$value": "{semantic.bg-card}", "$type": "color" },
+    "card-radius": { "$value": "{primitive.radius.lg}", "$type": "dimension" },
+    "input-radius": { "$value": "{primitive.radius.md}", "$type": "dimension" },
+    "input-font-size": { "$value": "{primitive.typography.size-body}", "$type": "dimension" }
+  }
+}

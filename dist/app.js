@@ -927,7 +927,7 @@ function connectPersonModal() {
   </div>`;
 }
 
-const shell = content => `${header()}${customHeaderPages.has(page) ? '' : `<div class="top-load-anchor">${screenLoadingBar('nav')}</div>`}<main class="view">${content}</main>${page === 'edit-profile' || page === 'primary-discipline' || page === 'settings' || page === 'create-crew' || authPages.has(page) || postFlowPages.has(page) ? '' : nav()}${shareProfileModal()}${connectPersonModal()}`;
+const shell = content => `${header()}<main class="view">${content}</main>${page === 'edit-profile' || page === 'primary-discipline' || page === 'settings' || page === 'create-crew' || authPages.has(page) || postFlowPages.has(page) ? '' : nav()}${shareProfileModal()}${connectPersonModal()}`;
 const sectionHeading = (title, subtitle = '', actionLabel = '', action = '') => `
   <div class="section-heading">
     <div><h2>${title}</h2>${subtitle ? `<p>${subtitle}</p>` : ''}</div>
@@ -1359,15 +1359,16 @@ function profileCompletionCard() {
   const hasBio = Boolean(String(state.profile.bio || '').trim());
   const hasInterests = Array.isArray(state.profile.interests) && state.profile.interests.length > 0;
   const percent = hasCustomPost ? 92 : (hasBio && hasInterests ? 60 : 30);
+  if (percent > 90) return '';
   const stepsLeft = hasCustomPost ? 0 : (hasBio && hasInterests ? 2 : 3);
   const tierColor = percent < 40 ? '#EF4444' : (percent <= 80 ? '#F59E0B' : '#12A36B');
   const tierClass = percent < 40 ? 'tier-red' : (percent <= 80 ? 'tier-yellow' : 'tier-green');
   const headingMsg = percent < 40
-    ? 'Let’s build your Truss identity'
-    : (percent <= 80 ? 'You’re almost there!' : 'Your portfolio is ready to shine');
+    ? 'Build your Truss identity'
+    : 'You’re almost there';
   const subMsg = percent < 40
-    ? 'Start strong — add your craft, location, and first real experience so crews can find you.'
-    : (percent <= 80 ? 'Add one more project or crew link to stand out to clients and production leads.' : 'Looking sharp — share your verified Truss experience with clients and crews.');
+    ? 'Add your craft, location, and first real experience so crews can find you.'
+    : 'Add one more project or crew link to stand out to clients and production leads.';
   return `<section class="profile-completion-section" aria-label="Profile completion reminder">
     <div class="profile-completion-card ${tierClass}">
       <div class="profile-completion-content">
@@ -1757,7 +1758,6 @@ function profilePage() {
           ${state.notifications.length && state.settings.notifications ? '<span class="up-notif-dot" aria-hidden="true"></span>' : ''}
         </button>
       </div>
-      ${screenLoadingBar('nav')}
     </header>
     <div class="up-scroll-body">
       ${profileSearchOpen ? `<div class="profile-inline-search">
@@ -2451,28 +2451,28 @@ function createProjectDetailsPage() {
         <img src="${postFlowIcons.s2Back}" alt="" width="15" height="15">
       </button>
       <h1>Project Details</h1>
-      <span class="pf-header-spacer" aria-hidden="true"></span>
-      ${screenLoadingBar('step', 32)}
+      <span class="pf-step-pill">1 / 3</span>
+      ${screenLoadingBar('step', 33)}
     </header>
     <div class="cp-body">
       <div class="cp-step-note">
-        <span>STEP 1 OF 3 · REAL EXPERIENCE FIRST</span>
-        <p>Document the real-world event experience you delivered — including the client (e.g. Toyota), the event (e.g. Auto Expo), organizing team, and vendors. Photos come next.</p>
+        <span>Step 1 of 3 · Real experience</span>
+        <p>Document the real-world event experience you delivered — client (e.g. Toyota), event (e.g. Auto Expo), organizing team, and vendors. Photos come next.</p>
       </div>
 
       <div class="cp-card">
         <div class="cp-field">
-          <label for="cp-title">EVENT / PROJECT TITLE *</label>
+          <label for="cp-title">Event / Project title *</label>
           <input id="cp-title" type="text" maxlength="80" value="${esc(pd.title)}" placeholder="e.g. Auto Expo Pavilion — Greater Noida">
         </div>
         <div class="cp-grid-2">
           <div class="cp-field">
-            <label for="cp-client">CLIENT NAME</label>
+            <label for="cp-client">Client name</label>
             <input id="cp-client" type="text" maxlength="60" value="${esc(pd.clientName || '')}" placeholder="e.g. Toyota">
           </div>
           <div class="cp-field">
-            <label for="cp-org-team">EVENT ORGANIZING TEAM</label>
-            <input id="cp-org-team" type="text" maxlength="60" value="${esc(pd.organizingTeam || '')}" placeholder="e.g. Auto Expo Ops Team">
+            <label for="cp-org-team">Organizing team</label>
+            <input id="cp-org-team" type="text" maxlength="60" value="${esc(pd.organizingTeam || '')}" placeholder="e.g. Auto Expo Ops">
           </div>
         </div>
         <div class="cp-grid-2">
@@ -2646,13 +2646,13 @@ function createHubPage() {
       <button class="pf-icon-btn" type="button" data-action="back" aria-label="Go back">
         <img src="${postFlowIcons.s1Back}" alt="" width="24" height="24">
       </button>
-      <h1>Media Pick</h1>
+      <h1>Media Pick <span class="pf-step-pill inline">2 / 3</span></h1>
       <button class="pf-s1-next-btn" type="button" data-action="pf-next-step2" ${selectedItems.length ? '' : 'disabled'}>
         <span>Next</span>
         <em>${selectedItems.length}</em>
         <img src="${postFlowIcons.s1ArrowRight}" alt="" width="11" height="11">
       </button>
-      ${screenLoadingBar('step', 35)}
+      ${screenLoadingBar('step', 66)}
     </header>
 
     <section class="pf-s1-controls pf-s1-controls-simple">
@@ -2756,8 +2756,8 @@ function createDetailsPage() {
         <img src="${postFlowIcons.s2Back}" alt="" width="15" height="15">
       </button>
       <h1>New Entry</h1>
-      <span class="pf-header-spacer" aria-hidden="true"></span>
-      ${screenLoadingBar('step', 72)}
+      <span class="pf-step-pill">3 / 3</span>
+      ${screenLoadingBar('step', 95)}
     </header>
 
     <section class="pf-s2-carousel ${pf.aspectRatio === '4:5' ? 'ratio-45' : ''}">
@@ -3513,7 +3513,10 @@ function postPage() {
       ])).slice(0, 3)
     : [];
 
-  return `${backButton('Project')}
+  return `<div class="proj-topbar-row">
+      ${backButton('Project')}
+      <button class="proj-top-save-btn ${post.saved ? 'active' : ''}" type="button" data-action="feed-save" data-id="${esc(post.id)}" aria-label="${post.saved ? 'Remove bookmark' : 'Save project'}" aria-pressed="${Boolean(post.saved)}">${cardIcons.bookmark}</button>
+    </div>
     <article class="project-page">
       <div class="project-hero-wrap">
         <img class="project-hero-image" src="${esc(heroImage)}" alt="${esc(post.title || 'Project image')}">
@@ -3527,7 +3530,7 @@ function postPage() {
         <p>${esc(post.body)}</p>
       </section>
       <div class="project-action-bar">
-        <button class="secondary-button ${post.liked ? 'active-like' : ''}" type="button" data-action="feed-like" data-id="${esc(post.id)}">${cardIcons.heart}<span>${post.liked ? 'Liked' : 'Like'} (${post.likes})</span></button>
+        <button class="secondary-button ${post.liked ? 'active-like' : ''}" type="button" data-action="feed-like" data-id="${esc(post.id)}">${cardIcons.heart}<span>${post.likes}</span></button>
         <button class="secondary-button" type="button" data-action="focus-comments" data-id="${esc(post.id)}">${cardIcons.comment}<span>${post.comments}</span></button>
         <button class="secondary-button ${post.saved ? 'active-save' : ''}" type="button" data-action="feed-save" data-id="${esc(post.id)}" aria-pressed="${Boolean(post.saved)}">${cardIcons.bookmark}<span>${post.saved ? 'Saved' : 'Save'}</span></button>
         <button class="secondary-button" type="button" data-action="feed-share" data-id="${esc(post.id)}">${cardIcons.share}<span>Share</span></button>
@@ -3645,9 +3648,16 @@ function getCrewDraft() {
 }
 
 function getAllCrewsList() {
-  return Array.isArray(state.customCrews) && state.customCrews.length
+  const raw = Array.isArray(state.customCrews) && state.customCrews.length
     ? state.customCrews
     : defaultCrewsSeed;
+  const seen = new Set();
+  return raw.filter(c => {
+    const key = String(c.name || '').trim().toLowerCase();
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 function resolveCrewMemberObj(slug) {
@@ -4115,7 +4125,6 @@ function renderOtherProfilePage(profile) {
         <button class="op-icon-btn ${otherProfileSearchOpen ? 'active' : ''}" type="button" data-action="toggle-other-profile-search" aria-label="Search this profile">${disciplineIcons.search}</button>
         <button class="op-icon-btn" type="button" data-action="share-other-profile" data-name="${esc(profile.name)}" data-handle="${esc(normalizeHandle(profile.handle))}" data-route="${esc(profile.shareRoute || 'crew-person')}" data-id="${esc(profile.id)}" aria-label="Share profile">${otherProfileIcons.share}</button>
       </div>
-      ${screenLoadingBar('nav')}
     </header>
 
     ${otherProfileSearchOpen ? `<div class="profile-inline-search op-inline-search">
