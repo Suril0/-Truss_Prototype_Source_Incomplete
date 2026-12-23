@@ -50,8 +50,8 @@ const seed = {
   ],
   feedPosts: [
     {
-      id: 'fp1', kind: 'event', audience: 'Designer', author: 'ANSH', handle: '@ansh.intent', time: '18m ago',
-      category: 'FIGCOM', title: 'DESIGNER JAMMING', location: 'Bengaluru, Karnataka',
+      id: 'fp1', kind: 'event', audience: 'Designer', author: 'Ansh Kapadia', handle: '@ansh.intent', time: '18m ago',
+      category: 'FIGCOM', title: 'Designer Jamming', location: 'Bengaluru, Karnataka',
       tag: 'CONFERENCE', tags: ['#designer', '#figma', '#conference'],
       avatar: defaultUserAvatar,
       image: 'assets/post-design-studio.jpg',
@@ -61,8 +61,8 @@ const seed = {
       likes: 142, comments: 28, liked: false, saved: false, featured: true, eventId: 'e1'
     },
     {
-      id: 'fp-sid', kind: 'event', audience: 'Designer', author: 'sid', handle: '@sid.intent', time: '20m ago',
-      category: 'FIGCOM', title: 'DESIGNER JAMMING', location: 'Bengaluru, Karnataka',
+      id: 'fp-sid', kind: 'event', audience: 'Designer', author: 'Sid', handle: '@sid.intent', time: '20m ago',
+      category: 'FIGCOM', title: 'Designer Jamming', location: 'Bengaluru, Karnataka',
       tag: 'CONFERENCE', tags: ['#designer', '#figma', '#conference'],
       avatar: 'assets/profile.png',
       image: 'assets/post-gallery-night.jpg',
@@ -83,7 +83,7 @@ const seed = {
     },
     {
       id: 'fp3', kind: 'event', audience: 'Musician', author: 'Keshav', handle: '@keshav.sound', time: '3h ago',
-      category: 'LIVE SET', title: 'AFTERHOURS WAREHOUSE', location: 'The Black Box Annex, Mumbai',
+      category: 'LIVE SET', title: 'Afterhours Warehouse', location: 'The Black Box Annex, Mumbai',
       tag: 'MUSIC', tags: ['#musician', '#live', '#synth'],
       image: 'assets/post-sound-stage.jpg',
       images: ['assets/post-sound-stage.jpg', 'assets/home-feature.png', 'assets/event-1.png'],
@@ -103,7 +103,7 @@ const seed = {
     },
     {
       id: 'fp5', kind: 'event', audience: 'Curator', author: 'Tara Mehta', handle: '@tara.curates', time: '5h ago',
-      category: 'EXHIBITION', title: 'TERRACOTTA & LIGHT', location: 'Ballard Estate Loft, Mumbai',
+      category: 'EXHIBITION', title: 'Terracotta & Light', location: 'Ballard Estate Loft, Mumbai',
       tag: 'CURATION', tags: ['#curator', '#exhibition', '#sculpture'],
       image: 'assets/post-gallery-night.jpg',
       images: ['assets/post-gallery-night.jpg', 'assets/home-photo-1.png', 'assets/venue-1.png'],
@@ -113,7 +113,7 @@ const seed = {
     },
     {
       id: 'fp6', kind: 'event', audience: 'Anchor', author: 'Aradhya', handle: '@aradhya.live', time: '6h ago',
-      category: 'STAGE NIGHT', title: 'OPEN MIC & CONVERSATIONS', location: 'Indiranagar Courtyard, Bengaluru',
+      category: 'STAGE NIGHT', title: 'Open Mic & Conversations', location: 'Indiranagar Courtyard, Bengaluru',
       tag: 'ANCHOR', tags: ['#anchor', '#hosting', '#community'],
       image: 'assets/home-feature.png',
       images: ['assets/home-feature.png', 'assets/home-photo-3.png', 'assets/post-sound-stage.jpg'],
@@ -133,7 +133,7 @@ const seed = {
     },
     {
       id: 'fp8', kind: 'event', audience: 'Producer', author: 'Kabir', handle: '@kabir.stage', time: '11h ago',
-      category: 'PRODUCTION', title: 'MODULAR STAGE BUILD 04', location: 'Lower Parel Warehouse, Mumbai',
+      category: 'PRODUCTION', title: 'Modular Stage Build 04', location: 'Lower Parel Warehouse, Mumbai',
       tag: 'PRODUCER', tags: ['#producer', '#stage', '#lighting'],
       image: 'assets/venue-1.png',
       images: ['assets/venue-1.png', 'assets/post-sound-stage.jpg', 'assets/home-photo-2.png'],
@@ -380,6 +380,10 @@ try {
   ];
   state.feedPosts.forEach(post => {
     if (post.handle) post.handle = String(post.handle).trim().toLowerCase();
+    if (post.author && post.author.trim() === 'ANSH') post.author = 'Ansh Kapadia';
+    if (post.title && post.title === post.title.toUpperCase() && post.title.length > 3) {
+      post.title = post.title.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+    }
     if (post.location) post.location = String(post.location).replace(/\s*[·•]\s*[\d.]+\s*mi(?:les?)?\s*away/gi, '').replace(/\s*·\s*Innovation Park Spot/gi, ', New Delhi').trim();
     if (post.projectMeta && post.projectMeta.team) {
       post.projectMeta.team = String(post.projectMeta.team).replace(/ANSH\s*\+\s*6\s*workshop\s*mentors/i, 'Ansh + 6 people');
@@ -1682,7 +1686,7 @@ const ownProfileSpots = [
   {
     id: 'up-vault',
     category: 'Venues',
-    badge: 'VERIFIED SPOT',
+    badge: 'Verified spot',
     time: 'Oct 2026',
     image: 'assets/vault-sublevel2.jpg',
     title: 'Sub–Level 2 Concrete Vault',
@@ -1697,7 +1701,7 @@ const ownProfileSpots = [
   {
     id: 'up-archway',
     category: 'Audio Logs',
-    badge: 'VERIFIED SPOT',
+    badge: 'Verified spot',
     time: 'Jul 2025',
     image: 'assets/spec-acoustics.jpg',
     title: 'The Sound Archway',
@@ -1712,7 +1716,7 @@ const ownProfileSpots = [
   {
     id: 'up-session',
     category: 'Secret Sessions',
-    badge: 'VERIFIED SPOT',
+    badge: 'Verified spot',
     time: 'Mar 2024',
     image: 'assets/post-sound-stage.jpg',
     title: 'Afterhours Warehouse Session',
@@ -1778,7 +1782,7 @@ function profilePage() {
   const toCard = (post, fallbackBadge) => ({
     id: post.id,
     category: post.kind === 'spot' ? 'Venues' : (post.category || 'Projects'),
-    badge: post.kind === 'post' ? (post.tag || 'IDEA') : (fallbackBadge || (post.projectMeta && post.projectMeta.eventType) || 'PROJECT'),
+    badge: post.kind === 'post' ? (post.tag || 'Idea') : (fallbackBadge || (post.projectMeta && post.projectMeta.eventType) || 'Project'),
     time: post.time || 'Just now',
     image: post.image || (post.images && post.images[0]) || 'assets/vault-sublevel2.jpg',
     title: post.title || 'Untitled',
@@ -1790,14 +1794,14 @@ function profilePage() {
     targetPage: 'post',
     targetId: post.id
   });
-  const ownPosts = ownFeedEntries.filter(post => post.kind === 'post').map(p => toCard(p, 'POST'));
+  const ownPosts = ownFeedEntries.filter(post => post.kind === 'post').map(p => toCard(p, 'Post'));
   const ownProjects = [
-    ...ownFeedEntries.filter(post => post.kind !== 'post').map(p => toCard(p, 'PROJECT')),
+    ...ownFeedEntries.filter(post => post.kind !== 'post').map(p => toCard(p, 'Project')),
     ...ownProfileSpots
   ];
   const savedCardsFromFeed = state.feedPosts
     .filter(post => post.saved)
-    .map(p => toCard(p, p.kind === 'post' ? 'SAVED POST' : 'SAVED PROJECT'));
+    .map(p => toCard(p, p.kind === 'post' ? 'Saved post' : 'Saved project'));
   const savedCards = savedCardsFromFeed.length ? savedCardsFromFeed : [ownProfileSpots[1], ownProfileSpots[2]];
   const baseList = profileTab === 'saved'
     ? savedCards
@@ -1865,13 +1869,13 @@ function profilePage() {
           const hSkills = Array.isArray(state.profile.hardSkills) ? state.profile.hardSkills : seed.profile.hardSkills;
           const sSkills = Array.isArray(state.profile.softSkills) ? state.profile.softSkills : seed.profile.softSkills;
           const totalSkills = hSkills.length + sSkills.length;
-          return `<div class="up-skills-card">
+          return `<div class="up-skills-card ${profileSkillsExpanded ? 'open' : ''}">
             <button class="up-skills-toggle" type="button" data-action="toggle-profile-skills" aria-expanded="${Boolean(profileSkillsExpanded)}">
               <div>
                 <strong>Skills &amp; specialisations</strong>
                 <small>${hSkills.length} hard · ${sSkills.length} soft skills</small>
               </div>
-              <span>${profileSkillsExpanded ? 'Hide' : 'View'}</span>
+              <span class="up-accordion-chevron" aria-hidden="true">${editProfileIcons.chevronDown}</span>
             </button>
             ${profileSkillsExpanded ? `<div class="up-skills-body">
               <div class="up-skills-col">
@@ -2750,7 +2754,7 @@ function createChooserPage() {
     </header>
     <div class="ch-body">
       <div class="ch-intro">
-        <span class="ch-eyebrow">Showcase your craft</span>
+        <span class="ch-eyebrow">New Story</span>
         <h2>What are you sharing today?</h2>
         <p>Add a completed project to your verified portfolio, or share a lighter post for ideas and visual direction.</p>
       </div>
@@ -3109,10 +3113,9 @@ function createHubPage() {
 
     <section class="pf-s1-controls pf-s1-controls-simple">
       <div class="pf-s1-album-wrap ${pf.albumMenuOpen ? 'open' : ''}">
-        <button class="pf-s1-album-btn ${pf.albumMenuOpen ? 'open' : ''}" type="button" data-action="pf-toggle-album-menu" aria-haspopup="listbox" aria-expanded="${Boolean(pf.albumMenuOpen)}">
-          <img src="${postFlowIcons.s1Folder}" alt="" width="15" height="12">
+        <button class="pf-s1-album-btn pf-s1-album-native ${pf.albumMenuOpen ? 'open' : ''}" type="button" data-action="pf-toggle-album-menu" aria-haspopup="listbox" aria-expanded="${Boolean(pf.albumMenuOpen)}">
           <span>${esc(pf.album)}</span>
-          <img class="pf-s1-album-caret" src="${postFlowIcons.s1ChevronDown}" alt="" width="9" height="6">
+          <span class="pf-s1-album-chevron" aria-hidden="true">${editProfileIcons.chevronDown}</span>
         </button>
         ${pf.albumMenuOpen ? `<div class="pf-s1-album-menu" role="listbox" aria-label="Select media album">
           ${postAlbumOptions.map(opt => {
@@ -3130,12 +3133,13 @@ function createHubPage() {
           }).join('')}
         </div>` : ''}
       </div>
+      <span class="pf-s1-gallery-count">${visibleItems.length} ${visibleItems.length === 1 ? 'item' : 'items'}</span>
     </section>
 
     <section class="pf-s1-order-ribbon">
       <div class="pf-s1-order-head">
-        <span>ACTIVE ATTACHMENT ORDER</span>
-        <button type="button" data-action="pf-clear-media">Clear All</button>
+        <span>Selected media order</span>
+        <button type="button" data-action="pf-clear-media">Clear all</button>
       </div>
       <div class="pf-s1-order-track">
         ${selectedItems.length
@@ -3218,7 +3222,7 @@ function createDetailsPage() {
 
     <section class="pf-s2-carousel ${pf.aspectRatio === '4:5' ? 'ratio-45' : ''}">
       <img class="pf-s2-slide-img" src="${esc(slides[activeIdx])}" alt="Selected project media ${activeIdx + 1}">
-      <span class="pf-s2-auth-badge"><i></i><span>METADATA AUTHENTICATED</span></span>
+      <span class="pf-s2-auth-badge"><i></i><span>Verified metadata</span></span>
       <button class="pf-s2-aspect-btn" type="button" data-action="pf-toggle-aspect" aria-label="Toggle aspect ratio">
         <img src="${postFlowIcons.s2Aspect}" alt="" width="12" height="10">
         <span>${esc(pf.aspectRatio)}</span>
@@ -3325,7 +3329,7 @@ function createDetailsPage() {
     <div class="pf-sticky-footer pf-s2-sticky-footer">
       <button class="pf-s2-share-btn" type="button" data-action="pf-share-project">
         <img src="${postFlowIcons.s2ShareCheck}" alt="" width="18" height="10">
-        <span>SHARE PROJECT</span>
+        <span>Share project</span>
       </button>
     </div>
   </div>`;
@@ -3910,7 +3914,7 @@ function createPostPage() {
 }
 
 const projectContributorsDefault = [
-  { id: 'aarav-mehta', name: 'Aarav Mehta', handle: '@aarav.mehta', role: 'Lighting & Stage Designer', avatar: 'assets/avatar-aarav.jpg', status: 'self-reported', statusLabel: 'SELF-REPORTED ENTRY' },
+  { id: 'aarav-mehta', name: 'Aarav Mehta', handle: '@aarav.mehta', role: 'Lighting & Stage Designer', avatar: 'assets/avatar-aarav.jpg', status: 'self-reported', statusLabel: 'Self-reported credit' },
   { id: 'kabir-sen', name: 'Kabir Sen', handle: '@kabir.sen', role: 'Stage Rigging Lead', avatar: 'assets/avatar-rohan.jpg', status: 'pending', statusLabel: 'PENDING CORROBORATION' }
 ];
 
@@ -3975,7 +3979,6 @@ function postPage() {
   return `<div class="proj-topbar-row">
       ${backButton(post.kind === 'post' ? 'Post' : 'Project')}
       <div class="proj-topbar-actions">
-        ${isOwnPost ? `<button class="proj-top-edit-btn" type="button" data-action="more-edit-entry" data-id="${esc(post.id)}">Edit</button>` : ''}
         <button class="proj-top-save-btn ${post.saved ? 'active' : ''}" type="button" data-action="feed-save" data-id="${esc(post.id)}" aria-label="${post.saved ? 'Remove bookmark' : 'Save project'}" aria-pressed="${Boolean(post.saved)}">${cardIcons.bookmark}</button>
         <button class="proj-top-save-btn" type="button" data-action="feed-more" data-id="${esc(post.id)}" aria-label="More options">${cardIcons.more}</button>
       </div>
@@ -4042,7 +4045,7 @@ function postPage() {
       ${extraImages.length ? `<section class="project-gallery-section"><h2>Project gallery</h2><div class="project-gallery-grid">${extraImages.map((src, index) => `<div class="project-gallery-tile"><img src="${esc(src)}" alt="${esc(post.title || 'Project')} gallery photo ${index + 1}"></div>`).join('')}</div></section>` : ''}
       <section class="pbtp-section" aria-labelledby="pbtp-heading">
         <div class="pbtp-header">
-          <h2 id="pbtp-heading">PEOPLE BEHIND THIS PROJECT</h2>
+          <h2 id="pbtp-heading">People behind this project</h2>
           <span class="pbtp-count">${contributors.length} ${contributors.length === 1 ? 'Person' : 'People'}</span>
         </div>
         <div class="pbtp-list">
@@ -4777,27 +4780,31 @@ function loginPage() {
     </div>
     <div class="auth-body">
       <div class="auth-heading">
-        <h1>Welcome Back to Truss</h1>
-        <p>connect together</p>
+        <h1>Sign in to Truss</h1>
+        <p class="auth-subcopy">Your verified event portfolio, crew network, and live production credits in one place</p>
       </div>
       ${authState.error ? `<p class="auth-error-banner">${esc(authState.error)}</p>` : ''}
       <div class="auth-form">
-        <div class="auth-field">
-          <label for="auth-login-email">Email</label>
-          <input id="auth-login-email" type="email" value="${esc(authState.email)}" placeholder="Enter Email" autocomplete="email">
+        <div class="auth-fields-group">
+          <div class="auth-field">
+            <label for="auth-login-email">Email</label>
+            <input id="auth-login-email" type="email" value="${esc(authState.email)}" placeholder="Enter email" autocomplete="email">
+          </div>
+          <div class="auth-field">
+            <label for="auth-login-pass">Password</label>
+            <input id="auth-login-pass" type="password" value="${esc(authState.password)}" placeholder="Enter password" autocomplete="current-password">
+            <button class="auth-forgot-link" type="button" data-page="forgot-password">Forgot password?</button>
+          </div>
         </div>
-        <div class="auth-field">
-          <label for="auth-login-pass">Password</label>
-          <input id="auth-login-pass" type="password" value="${esc(authState.password)}" placeholder="Enter Password" autocomplete="current-password">
-          <button class="auth-forgot-link" type="button" data-page="forgot-password">Forgot Password?</button>
+        <button class="auth-primary-btn dark" type="button" data-action="auth-login-submit">Log in</button>
+        <div class="auth-social-group">
+          <div class="auth-or-row"><span></span><em>or</em><span></span></div>
+          <div class="auth-social-stack">
+            <button class="auth-social-btn" type="button" data-action="auth-social-login" data-provider="Google">${authIcons.google}<span>Continue with Google</span></button>
+            <button class="auth-social-btn" type="button" data-action="auth-social-login" data-provider="Apple">${authIcons.apple}<span>Continue with Apple</span></button>
+          </div>
         </div>
-        <div class="auth-or-row"><span></span><em>or</em><span></span></div>
-        <div class="auth-social-stack">
-          <button class="auth-social-btn" type="button" data-action="auth-social-login" data-provider="Google">${authIcons.google}<span>Continue with Google</span></button>
-          <button class="auth-social-btn" type="button" data-action="auth-social-login" data-provider="Apple">${authIcons.apple}<span>Continue with Apple</span></button>
-        </div>
-        <button class="auth-primary-btn dark" type="button" data-action="auth-login-submit">Log In</button>
-        <p class="auth-switch-line">Don’t have an account? <button type="button" data-page="signup">Sign Up</button></p>
+        <p class="auth-switch-line">Don’t have an account? <button type="button" data-page="signup">Sign up</button></p>
       </div>
     </div>
   </div>`;
@@ -4808,8 +4815,8 @@ function signupPage() {
     <button class="auth-back-circle" type="button" data-action="back" aria-label="Back to login">${authIcons.back}</button>
     <div class="auth-body">
       <div class="auth-heading">
-        <h1>Create Your TRUSS Account</h1>
-        <p>CONNECT TOGETHER</p>
+        <h1>Create your Truss account</h1>
+        <p class="auth-subcopy">Build your verified event portfolio and connect with production crews</p>
       </div>
       ${authState.error ? `<p class="auth-error-banner">${esc(authState.error)}</p>` : ''}
       <div class="auth-form">
@@ -5870,7 +5877,7 @@ app.addEventListener('click', async event => {
         handle: normalizeHandle(state.profile.handle || '@ansh.intent'),
         time: 'Just now',
         category: (pd.eventType || ev.shortName || 'PROJECT').toUpperCase(),
-        title: finalTitle.toUpperCase(),
+        title: finalTitle,
         location: finalLocation,
         tag: (pd.eventType || ev.tier || 'VERIFIED').toUpperCase(),
         tags: [

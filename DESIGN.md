@@ -85,27 +85,35 @@ components:
 ## Overview
 Truss is a mobile-first verified portfolio and crew network for Indian event professionals. The visual system balances **pure gallery clarity** for photography with **crisp tactile separation** on forms and profiles, anchored by Figma `Truss-Showcase` (`node-id=122-1092`).
 
-## Colors — Dual-Canvas System
+## Colors — Dual-Canvas System & Quiet Chrome
 - **Pure White Canvas (`#FFFFFF`)**: Used on photo-first and discovery screens (`Home`, `Search`, `Project Showcase`, `Crew & Circles`, `Splash / Auth`) so photography and typography breathe cleanly.
-- **Warm Stone Form Canvas (`#F5F5F4` / `hsl(30, 5%, 96%)`)**: Used on card- and form-heavy utility screens (`Profile`, `Edit Profile`, `Project Details`, `Media Pick`, `New Entry`, `New Post`, `Crew Info`, `Create Crew`, `Settings`) so `#FFFFFF` cards lift cleanly off the canvas with `1px` hairlines (`rgba(24, 24, 27, 0.10)`).
+- **Warm Stone Form Canvas (`#F5F5F4` / `hsl(30, 5%, 96%)`)**: Used on card- and form-heavy utility screens (`Profile`, `Edit Profile`, `Specialisation & Skills`, `Project Details`, `Media Pick`, `New Entry`, `New Post`, `Crew Info`, `Create Crew`, `Settings`) so `#FFFFFF` cards lift cleanly off the canvas.
+- **Hairline Borders & Elevation**: All cards use `1px solid rgba(24, 24, 27, 0.08)` (`--semantic-border-hairline`) with quiet micro-elevation (`0 1px 2px rgba(24, 24, 27, 0.04)` on form cards, `none` on pure-white feed cards). Heavy drop shadows and multi-hued pastel icon tiles are prohibited.
+- **Monochrome Icon Wells**: Category/discipline icon containers use unified `#F5F5F4` fill with `#52525B` strokes; Signal Orange `#FF5A16` (`#FFF4EE` tint) is reserved strictly for the **selected** state and primary CTAs.
 - **Accent & Semantic Colors**: Signal Orange `#FF5A16` (primary CTAs, active step progress, verified badge), Verify Green `#12A36B`, Warning Amber `#F59E0B`, Critical Red `#EF4444`.
 
-## Typography — 4-Level Mobile Scale (`Inter`)
-- **L1 · Display / Screen Title (`24px / 32px`, `600`–`700`)**: Page titles (`Settings`, `Welcome Back to Truss`, Project Showcase H1).
+## Typography — 4-Level Mobile Scale (`Inter`) & Sentence Case
+- **Weights (`400 / 500 / 600`)**: Cap heading weight at `600` (no shouting `700`–`800` headings). Hierarchy comes from size and color, not excessive weight.
+- **Sentence / Title Case Everywhere**: All buttons, badges, section headers, and card titles use natural sentence/title case (e.g., `Share project`, `Designer Jamming`, `Selected media order`, `Verified metadata`, `Hard skills`, `Soft skills`). No uppercase tracked micro-labels.
+- **Tabular Numbers**: All metrics, tab counts, step indicators (`1 / 3`), character counters (`0 / 60`), and `Month Year` dates (`Nov 2026`) use `font-variant-numeric: tabular-nums`.
+- **L1 · Display / Screen Title (`24px / 32px`, `600`)**: Page titles (`Settings`, `Sign in to Truss`, Project Showcase H1).
 - **L2 · Section / Card Title (`18px / 24px`, `600`)**: User names, card headings, modal titles, section headers.
 - **L3 · Body & Form Inputs (`16px / 24px`, `400`–`500`)**: Reading text, bios, descriptions, and `<input>` / `<textarea>` fields (prevents mobile auto-zoom). Compact pill buttons & tabs use `14px / 20px`.
 - **L4 · Caption & Meta (`12px / 16px`, `400`–`500`)**: Hard mobile floor (`>= 12px`) for `@handles`, dates, member counts, and field labels.
 
-## Layout & Responsive Grid
-- **Responsive Width**: No fixed pixel widths on inner screens; every screen adapts fluidly to the viewport with **`12px` left & right horizontal margins**.
-- **Spacing Scale**: `4px` / `8px` grid (`4, 8, 12, 16, 20, 24, 32`).
-- **Bottom Clearance**: Scrollable views with bottom navigation maintain `88px` bottom padding so cards and tabs never clip behind the `64px` fixed nav bar.
+## Layout, Rhythm & Proximity (`16 / 8 / 4` Rule)
+- **Responsive Width**: No fixed pixel widths on inner screens; every screen adapts fluidly to the viewport with **`12px` left & right horizontal margins** on content bodies, while sticky top headers span **100% edge-to-edge left-to-right**.
+- **Card Rhythm (`16 / 8 / 4`)**: `16px` outer card padding, `8px` gap between sibling elements inside a card, `4px` tight gap between paired text lines (e.g., heading + subheading).
+- **Law of Proximity (Grouping)**: Related controls sit closer together (`6px`–`12px`) than distinct sections (`20px`–`24px`). Never space unrelated sections equally.
+- **Bottom CTAs & Clearance**: Primary completion buttons sit at the bottom as full-width `9999px` pills over a subtle canvas fade (no boxed white "island"). Scrollable views with bottom navigation maintain `88px` bottom padding.
 
 ## Shapes & Components
-- **Buttons**: Always fully rounded pills (`9999px`) across primary, dark, secondary, and danger actions.
-- **Cards**: Pure `#FFFFFF`, `16px` radius, `1px solid rgba(24, 24, 27, 0.10)` hairline border, neutral micro-shadow `0 1px 3px rgba(0, 0, 0, 0.04)`.
+- **Buttons**: Always fully rounded pills (`9999px`) across primary, dark, secondary, and danger actions; sentence-case labels (`Share project`, `Next`, `Save`).
+- **Accordions**: Expandable inline panels (such as `Skills & specialisations` on Profile) use a clean rotating chevron icon (`⌄`/`⌃`, `150ms`) rather than a pill button.
+- **Gallery Album Switcher**: Inline `15px / 600` album title + chevron (`Recents ⌄`) paired with a right-aligned `tabular-nums` item count (iOS/Instagram native pattern).
+- **Cards**: Pure `#FFFFFF`, `16px` radius, `16px` padding, `1px solid rgba(24, 24, 27, 0.08)` hairline border.
 - **Inputs**: `12px` radius, `16px` font size, `1px` hairline border with `#18181B` focus ring.
-- **Headers & Progress**: Consistent Back button + `1 / 3` step pill and top orange loading bar on multi-step flows (`Project Details`, `Media Pick`, `New Entry`). Profile completion progress shows on Home/Profile **only when `<= 90%`** and is hidden on `Search` and `Crews`.
+- **Headers & Progress**: Edge-to-edge sticky header with Back button + `1 / 3` step pill and top orange loading bar on multi-step flows (`Project Details`, `Media Pick`, `New Entry`). Profile completion progress shows on Home/Profile **only when `<= 90%`** and is hidden on `Search` and `Crews`.
 
 ## Motion
 - **Easing**: `cubic-bezier(0.22, 1, 0.36, 1)`

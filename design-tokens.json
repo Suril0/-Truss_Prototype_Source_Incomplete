@@ -77,7 +77,12 @@
     "status-verify": { "$value": "{primitive.color.green.600}", "$type": "color" },
     "status-warning": { "$value": "{primitive.color.amber.500}", "$type": "color" },
     "status-critical": { "$value": "{primitive.color.red.500}", "$type": "color" },
-    "margin-screen-x": { "$value": "{primitive.spacing.3}", "$type": "dimension" }
+    "border-hairline": { "$value": "rgba(24, 24, 27, 0.08)", "$type": "color" },
+    "border-strong": { "$value": "rgba(24, 24, 27, 0.14)", "$type": "color" },
+    "margin-screen-x": { "$value": "{primitive.spacing.3}", "$type": "dimension" },
+    "card-pad": { "$value": "{primitive.spacing.4}", "$type": "dimension" },
+    "card-gap": { "$value": "{primitive.spacing.2}", "$type": "dimension" },
+    "card-gap-tight": { "$value": "{primitive.spacing.1}", "$type": "dimension" }
   },
   "component": {
     "button-radius": { "$value": "{primitive.radius.pill}", "$type": "dimension" },
@@ -89,6 +94,10 @@
     "button-sec-fg": { "$value": "{semantic.text-primary}", "$type": "color" },
     "card-bg": { "$value": "{semantic.bg-card}", "$type": "color" },
     "card-radius": { "$value": "{primitive.radius.lg}", "$type": "dimension" },
+    "card-border": { "$value": "{semantic.border-hairline}", "$type": "color" },
+    "card-pad": { "$value": "{semantic.card-pad}", "$type": "dimension" },
+    "icon-well-bg": { "$value": "{semantic.bg-canvas-form}", "$type": "color" },
+    "icon-well-fg": { "$value": "{semantic.text-secondary}", "$type": "color" },
     "input-radius": { "$value": "{primitive.radius.md}", "$type": "dimension" },
     "input-font-size": { "$value": "{primitive.typography.size-body}", "$type": "dimension" }
   }

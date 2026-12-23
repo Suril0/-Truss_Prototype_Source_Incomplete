@@ -59,7 +59,12 @@
   --status-verify: #12A36B;
   --status-warning: #F59E0B;
   --status-critical: #EF4444;
+  --border-hairline: rgba(24, 24, 27, 0.08);
+  --border-strong: rgba(24, 24, 27, 0.14);
   --margin-screen-x: 12px;
+  --card-pad: 16px;
+  --card-gap: 8px;
+  --card-gap-tight: 4px;
 }
 
 /* === COMPONENTS === */
@@ -73,6 +78,9 @@
   --button-sec-fg: #18181B;
   --card-bg: #FFFFFF;
   --card-radius: 16px;
+  --card-border: rgba(24, 24, 27, 0.08);
+  --icon-well-bg: #F5F5F4;
+  --icon-well-fg: #52525B;
   --input-radius: 12px;
   --input-font-size: 16px;
 }
