@@ -423,6 +423,11 @@ let showFilterSheet = false;
 let shareModalProfile = null;
 let shareCopied = false;
 let connectModalProfile = null;
+let moreMenuPostId = null;
+let mutedPostIds = [];
+let editEntryDraft = null;
+let projectDetailsExpanded = { scope: false, credits: false };
+let showcaseExtraOpen = false;
 let crewDraft = null;
 let searchExpanded = false;
 let activeSuggestionIndex = -1;
@@ -527,7 +532,7 @@ function resetEditProfileDrafts() {
   editProfileDraftFields = null;
 }
 
-const postFlowPages = new Set(['create', 'create-project', 'create-media', 'create-post', 'create-post-light', 'create-details', 'create-tag-people', 'create-event-dir', 'create-prod-shift']);
+const postFlowPages = new Set(['create', 'create-project', 'create-media', 'create-post', 'create-post-light', 'create-details', 'create-tag-people', 'create-event-dir', 'create-prod-shift', 'edit-entry']);
 const bottomNavOrder = ['home', 'search', 'create', 'crews', 'profile'];
 const zoomOpenPages = new Set(['profile', 'crew-person', 'artist', 'edit-profile']);
 let disciplineReturnTarget = 'edit-profile';
@@ -927,7 +932,57 @@ function connectPersonModal() {
   </div>`;
 }
 
-const shell = content => `${header()}<main class="view">${content}</main>${page === 'edit-profile' || page === 'primary-discipline' || page === 'settings' || page === 'create-crew' || authPages.has(page) || postFlowPages.has(page) ? '' : nav()}${shareProfileModal()}${connectPersonModal()}`;
+function postMoreMenuModal() {
+  if (!moreMenuPostId) return '';
+  const post = state.feedPosts.find(p => p.id === moreMenuPostId);
+  if (!post) return '';
+  const ownHandle = normalizeHandle(state.profile.handle || '@ansh.intent');
+  const isOwn = post.handle === '@you' || normalizeHandle(post.handle) === ownHandle;
+  const label = post.kind === 'post' ? 'post' : 'project';
+  return `<div class="connect-modal-overlay" data-action="close-more-menu" role="presentation">
+    <section class="connect-modal-sheet more-menu-sheet" role="dialog" aria-modal="true" aria-label="Post options">
+      <div class="mm-handle" aria-hidden="true"></div>
+      <div class="mm-head">
+        <strong>${esc(post.title || 'Options')}</strong>
+        <button class="sm-close-btn" type="button" data-action="close-more-menu" aria-label="Close menu">${shareModalIcons.close}</button>
+      </div>
+      <div class="mm-list">
+        ${isOwn ? `
+          <button class="mm-row" type="button" data-action="more-edit-entry" data-id="${esc(post.id)}">
+            <span>Edit ${label}</span><small>Update details, description, or credits</small>
+          </button>
+          <button class="mm-row" type="button" data-action="feed-save" data-id="${esc(post.id)}">
+            <span>${post.saved ? 'Remove from saved' : 'Save'}</span><small>${post.saved ? 'Currently in your Saved tab' : 'Bookmark to revisit later'}</small>
+          </button>
+          <button class="mm-row" type="button" data-action="feed-share" data-id="${esc(post.id)}">
+            <span>Share</span><small>Copy link to this ${label}</small>
+          </button>
+          <button class="mm-row danger" type="button" data-action="more-delete-entry" data-id="${esc(post.id)}">
+            <span>Delete ${label}</span><small>Permanently remove from your profile</small>
+          </button>
+        ` : `
+          <button class="mm-row" type="button" data-action="more-interested" data-id="${esc(post.id)}">
+            <span>Interested</span><small>See more work like this in your feed</small>
+          </button>
+          <button class="mm-row" type="button" data-action="more-not-interested" data-id="${esc(post.id)}">
+            <span>Not interested</span><small>Hide this ${label} from your feed</small>
+          </button>
+          <button class="mm-row" type="button" data-action="feed-save" data-id="${esc(post.id)}">
+            <span>${post.saved ? 'Remove from saved' : 'Save'}</span><small>${post.saved ? 'Currently in your Saved tab' : 'Bookmark to revisit later'}</small>
+          </button>
+          <button class="mm-row" type="button" data-action="feed-share" data-id="${esc(post.id)}">
+            <span>Share</span><small>Copy link to this ${label}</small>
+          </button>
+          <button class="mm-row danger" type="button" data-action="more-report" data-id="${esc(post.id)}">
+            <span>Report</span><small>Flag spam, wrong credit, or inappropriate content</small>
+          </button>
+        `}
+      </div>
+    </section>
+  </div>`;
+}
+
+const shell = content => `${header()}<main class="view">${content}</main>${page === 'edit-profile' || page === 'primary-discipline' || page === 'settings' || page === 'create-crew' || authPages.has(page) || postFlowPages.has(page) ? '' : nav()}${shareProfileModal()}${connectPersonModal()}${postMoreMenuModal()}`;
 const sectionHeading = (title, subtitle = '', actionLabel = '', action = '') => `
   <div class="section-heading">
     <div><h2>${title}</h2>${subtitle ? `<p>${subtitle}</p>` : ''}</div>
@@ -1472,7 +1527,7 @@ function discoverPeopleSection() {
 }
 
 function home() {
-  const posts = state.feedPosts.filter(post => homeFilter === 'All Spots' || post.audience === homeFilter);
+  const posts = state.feedPosts.filter(post => !mutedPostIds.includes(post.id) && (homeFilter === 'All Spots' || post.audience === homeFilter));
   const feedContent = posts.length
     ? `${profileCompletionCard()}${feedPost(posts[0])}${discoverPeopleSection()}${posts.slice(1).map(feedPost).join('')}`
     : `${profileCompletionCard()}<div class="empty">No ${esc(homeFilter.toLowerCase())} spots yet.<br><button class="inline-action" data-action="${homeFilter === 'Anchor' ? 'create-spot' : 'create-post'}" data-audience="${esc(homeFilter)}">Add the first one</button></div>${discoverPeopleSection()}`;
@@ -1681,14 +1736,14 @@ function ownSpotCard(item, isSavedMode = false) {
           ${item.badge ? `<span class="up-kind-pill">${esc(item.badge)}</span>` : ''}
           <h2>${esc(item.title)}</h2>
         </div>
-        ${linkedPost ? `<button class="feed-star ${isSaved ? 'active' : ''}" type="button" data-action="feed-save" data-id="${esc(item.targetId)}" aria-label="${isSaved ? 'Remove bookmark' : 'Save'}" aria-pressed="${isSaved}">${cardIcons.bookmark}</button>` : ''}
+        <div class="up-card-icon-actions">
+          ${linkedPost ? `<button class="feed-star ${isSaved ? 'active' : ''}" type="button" data-action="feed-save" data-id="${esc(item.targetId)}" aria-label="${isSaved ? 'Remove bookmark' : 'Save'}" aria-pressed="${isSaved}">${cardIcons.bookmark}</button>` : ''}
+          ${linkedPost ? `<button class="up-more-btn" type="button" data-action="feed-more" data-id="${esc(item.targetId)}" aria-label="More options">${cardIcons.more}</button>` : ''}
+        </div>
       </div>
       <p class="up-spot-excerpt">${esc(item.excerpt)}</p>
       <div class="up-spot-foot">
         <p class="up-spot-loc">${cardIcons.pin}<span>${esc(cleanLocation(item.location))}</span></p>
-        <div class="up-spot-ctas">
-          <button class="up-manage-btn" type="button" data-page="${esc(item.targetPage)}" data-id="${esc(item.targetId)}">${isSavedMode ? 'Open' : 'View'}</button>
-        </div>
       </div>
     </div>
   </article>`;
@@ -2420,22 +2475,22 @@ function createChooserPage() {
     </header>
     <div class="ch-body">
       <div class="ch-intro">
-        <span class="ch-eyebrow">SHOWCASE YOUR CRAFT</span>
+        <span class="ch-eyebrow">Showcase your craft</span>
         <h2>What are you sharing today?</h2>
         <p>Add a completed project to your verified portfolio, or share a lighter post for ideas and visual direction.</p>
       </div>
       <div class="ch-cards">
         <button class="ch-card primary" type="button" data-page="create-project">
-          <div class="ch-card-badge">PORTFOLIO · REAL EXPERIENCE</div>
-          <h3>Add Project to Portfolio</h3>
-          <p>Showcase real-world experience you’ve delivered — client, event, organizing team, vendors (manpower/production), &amp; photos.</p>
-          <span class="ch-card-cta">Start with Experience Details →</span>
+          <div class="ch-card-badge">Portfolio · Real experience</div>
+          <h3>Add project to portfolio</h3>
+          <p>Showcase real-world experience you’ve delivered — start with the essentials and unfold client, team, and vendor details as needed.</p>
+          <span class="ch-card-cta">Start with experience details</span>
         </button>
         <button class="ch-card" type="button" data-page="create-post-light">
-          <div class="ch-card-badge muted">CREATIVE POST</div>
-          <h3>Create a Post</h3>
+          <div class="ch-card-badge muted">Creative post</div>
+          <h3>Create a post</h3>
           <p>Smaller, quick update (up to 160 chars) for an idea, moodboard, or concept you’re exploring.</p>
-          <span class="ch-card-cta">Write a Quick Post →</span>
+          <span class="ch-card-cta">Write a quick post</span>
         </button>
       </div>
     </div>
@@ -2445,6 +2500,8 @@ function createChooserPage() {
 function createProjectDetailsPage() {
   const pf = getPostFlow();
   const pd = pf.projectDetails || (pf.projectDetails = createDefaultPostFlow().projectDetails);
+  const scopeCount = [pd.clientName, pd.organizingTeam, pd.guests, pd.theme].filter(Boolean).length;
+  const creditsCount = (pd.vendors ? pd.vendors.length : 0) + [pd.skills, pd.sponsors, pd.link].filter(Boolean).length;
   return `<div class="pf-screen pf-project-details">
     <header class="pf-header pf-header-56">
       <button class="pf-icon-btn" type="button" data-action="back" aria-label="Go back">
@@ -2457,7 +2514,7 @@ function createProjectDetailsPage() {
     <div class="cp-body">
       <div class="cp-step-note">
         <span>Step 1 of 3 · Real experience</span>
-        <p>Document the real-world event experience you delivered — client (e.g. Toyota), event (e.g. Auto Expo), organizing team, and vendors. Photos come next.</p>
+        <p>Start with the core event details. Expand optional sections below only when you want to add client, team, or vendor credits.</p>
       </div>
 
       <div class="cp-card">
@@ -2467,108 +2524,116 @@ function createProjectDetailsPage() {
         </div>
         <div class="cp-grid-2">
           <div class="cp-field">
-            <label for="cp-client">Client name</label>
-            <input id="cp-client" type="text" maxlength="60" value="${esc(pd.clientName || '')}" placeholder="e.g. Toyota">
-          </div>
-          <div class="cp-field">
-            <label for="cp-org-team">Organizing team</label>
-            <input id="cp-org-team" type="text" maxlength="60" value="${esc(pd.organizingTeam || '')}" placeholder="e.g. Auto Expo Ops">
-          </div>
-        </div>
-        <div class="cp-grid-2">
-          <div class="cp-field">
-            <label for="cp-event-type">EVENT CATEGORY</label>
+            <label for="cp-event-type">Event category</label>
             <select id="cp-event-type">
               ${projectEventTypes.map(et => `<option value="${esc(et)}" ${pd.eventType === et ? 'selected' : ''}>${esc(et)}</option>`).join('')}
             </select>
           </div>
           <div class="cp-field">
-            <label for="cp-year">YEAR</label>
-            <input id="cp-year" type="text" maxlength="4" value="${esc(pd.year)}" placeholder="2026">
+            <label for="cp-year">Month &amp; year</label>
+            <input id="cp-year" type="text" maxlength="16" value="${esc(pd.year)}" placeholder="e.g. Mar 2026">
           </div>
         </div>
         <div class="cp-grid-2">
           <div class="cp-field">
-            <label for="cp-location">LOCATION</label>
+            <label for="cp-location">Location</label>
             <input id="cp-location" type="text" maxlength="60" value="${esc(pd.location)}" placeholder="City / Venue">
           </div>
           <div class="cp-field">
-            <label for="cp-role">YOUR ROLE</label>
+            <label for="cp-role">Your role</label>
             <input id="cp-role" type="text" maxlength="50" value="${esc(pd.role)}" placeholder="Stage Designer">
           </div>
         </div>
-        <div class="cp-grid-2">
-          <div class="cp-field">
-            <label for="cp-guests">GUESTS / ATTENDEES</label>
-            <input id="cp-guests" type="text" inputmode="numeric" maxlength="12" value="${esc(pd.guests)}" placeholder="e.g. 800">
-          </div>
-          <div class="cp-field">
-            <label for="cp-theme">THEME</label>
-            <input id="cp-theme" type="text" maxlength="60" value="${esc(pd.theme)}" placeholder="e.g. Minimalist Luxury">
-          </div>
+        <div class="cp-field">
+          <label for="cp-description">Project description *</label>
+          <textarea id="cp-description" rows="3" maxlength="500" placeholder="What you designed, produced, rigged, or delivered on site">${esc(pd.description)}</textarea>
         </div>
       </div>
 
-      <div class="cp-card">
-        <div class="cp-field">
-          <label for="cp-description">PROJECT DESCRIPTION *</label>
-          <textarea id="cp-description" rows="4" maxlength="500" placeholder="What you designed, produced, rigged, or delivered on site...">${esc(pd.description)}</textarea>
-        </div>
-        <div class="cp-grid-2">
-          <div class="cp-field">
-            <label for="cp-org">EVENT COMPANY / ORG</label>
-            <input id="cp-org" type="text" maxlength="60" value="${esc(pd.organisationName)}" placeholder="Optional">
-          </div>
-          <div class="cp-field">
-            <label for="cp-coord">EVENT COORDINATOR</label>
-            <input id="cp-coord" type="text" maxlength="60" value="${esc(pd.coordinatorName)}" placeholder="Optional">
-          </div>
-        </div>
-        <div class="cp-field">
-          <label for="cp-skills">SKILLS USED (COMMA SEPARATED)</label>
-          <input id="cp-skills" type="text" maxlength="120" value="${esc(pd.skills)}" placeholder="Stage Design, Lighting, Rigging">
-        </div>
-        <div class="cp-grid-2">
-          <div class="cp-field">
-            <label for="cp-sponsors">SPONSORS</label>
-            <input id="cp-sponsors" type="text" maxlength="100" value="${esc(pd.sponsors)}" placeholder="Optional">
-          </div>
-          <div class="cp-field">
-            <label for="cp-link">EXTERNAL LINK</label>
-            <input id="cp-link" type="url" maxlength="140" value="${esc(pd.link)}" placeholder="https://">
-          </div>
-        </div>
-      </div>
-
-      <div class="cp-card">
-        <div class="cp-vendors-head">
+      <div class="cp-card cp-disclosure">
+        <button class="cp-disclosure-btn" type="button" data-action="cp-toggle-section" data-id="scope" aria-expanded="${Boolean(projectDetailsExpanded.scope)}">
           <div>
-            <strong>VENDORS INVOLVED</strong>
-            <small>Optional · Credit vendors from this event</small>
+            <strong>Client, organizing team &amp; scope</strong>
+            <small>${scopeCount ? `${scopeCount} added` : 'Optional · Client (e.g. Toyota), team, guests, theme'}</small>
           </div>
-          <button class="cp-add-vendor-btn" type="button" data-action="cp-toggle-vendor-form">${pd.vendorOpen ? 'Close' : '+ Add Vendor'}</button>
-        </div>
-        ${pd.vendors.length ? `<div class="cp-vendor-list">
-          ${pd.vendors.map(v => `<div class="cp-vendor-item">
-            <div>
-              <strong>${esc(v.name)}</strong>
-              <span>${esc(v.category)}${v.service ? ` · ${esc(v.service)}` : ''}</span>
+          <span>${projectDetailsExpanded.scope ? 'Hide' : '+ Add'}</span>
+        </button>
+        ${projectDetailsExpanded.scope ? `<div class="cp-disclosure-body">
+          <div class="cp-grid-2">
+            <div class="cp-field">
+              <label for="cp-client">Client name</label>
+              <input id="cp-client" type="text" maxlength="60" value="${esc(pd.clientName || '')}" placeholder="e.g. Toyota">
             </div>
-            <button type="button" data-action="cp-remove-vendor" data-id="${esc(v.id)}" aria-label="Remove ${esc(v.name)}">×</button>
-          </div>`).join('')}
+            <div class="cp-field">
+              <label for="cp-org-team">Organizing team</label>
+              <input id="cp-org-team" type="text" maxlength="60" value="${esc(pd.organizingTeam || '')}" placeholder="e.g. Auto Expo Ops">
+            </div>
+          </div>
+          <div class="cp-grid-2">
+            <div class="cp-field">
+              <label for="cp-guests">Guests / attendees</label>
+              <input id="cp-guests" type="text" inputmode="numeric" maxlength="12" value="${esc(pd.guests)}" placeholder="e.g. 800">
+            </div>
+            <div class="cp-field">
+              <label for="cp-theme">Theme</label>
+              <input id="cp-theme" type="text" maxlength="60" value="${esc(pd.theme)}" placeholder="e.g. Minimalist Luxury">
+            </div>
+          </div>
         </div>` : ''}
-        ${pd.vendorOpen ? `<div class="cp-vendor-editor">
-          <input id="cp-vendor-name" type="text" value="${esc(pd.vendorDraft.name)}" placeholder="Vendor name (e.g. Soundcraft Pro)">
-          <select id="cp-vendor-cat">
-            ${vendorCategories.map(vc => `<option value="${esc(vc)}" ${pd.vendorDraft.category === vc ? 'selected' : ''}>${esc(vc)}</option>`).join('')}
-          </select>
-          <input id="cp-vendor-service" type="text" value="${esc(pd.vendorDraft.service)}" placeholder="Service provided (optional)">
-          <button class="cp-save-vendor-btn" type="button" data-action="cp-add-vendor">Add Vendor to Project</button>
+      </div>
+
+      <div class="cp-card cp-disclosure">
+        <button class="cp-disclosure-btn" type="button" data-action="cp-toggle-section" data-id="credits" aria-expanded="${Boolean(projectDetailsExpanded.credits)}">
+          <div>
+            <strong>Vendors, skills &amp; credits</strong>
+            <small>${creditsCount ? `${creditsCount} added` : 'Optional · Manpower/production vendors, skills, sponsors, link'}</small>
+          </div>
+          <span>${projectDetailsExpanded.credits ? 'Hide' : '+ Add'}</span>
+        </button>
+        ${projectDetailsExpanded.credits ? `<div class="cp-disclosure-body">
+          <div class="cp-vendors-head">
+            <div>
+              <strong>Vendors involved</strong>
+              <small>Credit manpower, production, audio, or decor vendors</small>
+            </div>
+            <button class="cp-add-vendor-btn" type="button" data-action="cp-toggle-vendor-form">${pd.vendorOpen ? 'Close' : '+ Add vendor'}</button>
+          </div>
+          ${pd.vendors.length ? `<div class="cp-vendor-list">
+            ${pd.vendors.map(v => `<div class="cp-vendor-item">
+              <div>
+                <strong>${esc(v.name)}</strong>
+                <span>${esc(v.category)}${v.service ? ` · ${esc(v.service)}` : ''}</span>
+              </div>
+              <button type="button" data-action="cp-remove-vendor" data-id="${esc(v.id)}" aria-label="Remove ${esc(v.name)}">×</button>
+            </div>`).join('')}
+          </div>` : ''}
+          ${pd.vendorOpen ? `<div class="cp-vendor-editor">
+            <input id="cp-vendor-name" type="text" value="${esc(pd.vendorDraft.name)}" placeholder="Vendor name (e.g. Soundcraft Pro)">
+            <select id="cp-vendor-cat">
+              ${vendorCategories.map(vc => `<option value="${esc(vc)}" ${pd.vendorDraft.category === vc ? 'selected' : ''}>${esc(vc)}</option>`).join('')}
+            </select>
+            <input id="cp-vendor-service" type="text" value="${esc(pd.vendorDraft.service)}" placeholder="Service provided (optional)">
+            <button class="cp-save-vendor-btn" type="button" data-action="cp-add-vendor">Add vendor to project</button>
+          </div>` : ''}
+          <div class="cp-field">
+            <label for="cp-skills">Skills used (comma separated)</label>
+            <input id="cp-skills" type="text" maxlength="120" value="${esc(pd.skills)}" placeholder="Stage Design, Lighting, Rigging">
+          </div>
+          <div class="cp-grid-2">
+            <div class="cp-field">
+              <label for="cp-sponsors">Sponsors</label>
+              <input id="cp-sponsors" type="text" maxlength="100" value="${esc(pd.sponsors)}" placeholder="Optional">
+            </div>
+            <div class="cp-field">
+              <label for="cp-link">External link</label>
+              <input id="cp-link" type="url" maxlength="140" value="${esc(pd.link)}" placeholder="https://">
+            </div>
+          </div>
         </div>` : ''}
       </div>
     </div>
     <footer class="pf-sticky-footer">
-      <button class="pf-s2-share-btn" type="button" data-action="pf-project-to-media">Next: Add Project Media →</button>
+      <button class="pf-s2-share-btn" type="button" data-action="pf-project-to-media">Next: Add Media</button>
     </footer>
   </div>`;
 }
@@ -2588,35 +2653,35 @@ function createLightPostPage() {
     </header>
     <div class="lp-body">
       <div class="cp-step-note">
-        <span>CREATIVE POST · UP TO 160 CHARACTERS</span>
+        <span>Creative post · Up to 160 characters</span>
         <p>Share an idea, moodboard, or visual thought — lighter than a completed portfolio project.</p>
       </div>
       <div class="cp-card">
         <div class="cp-field">
-          <label>TAG THIS POST</label>
+          <label>Tag this post</label>
           <div class="lp-keyword-row">
             ${postKeywords.map(kw => `<button class="lp-chip ${lp.keyword === kw ? 'active' : ''}" type="button" data-action="lp-pick-keyword" data-value="${esc(kw)}">${esc(kw)}</button>`).join('')}
           </div>
         </div>
         <div class="cp-field">
           <div class="lp-label-row">
-            <label for="lp-body">YOUR THOUGHT / CONCEPT *</label>
+            <label for="lp-body">Your thought / concept *</label>
             <span id="lp-char-count" class="${remaining < 20 ? 'warn' : ''}">${(lp.body || '').length} / 160</span>
           </div>
-          <textarea id="lp-body" rows="3" maxlength="160" placeholder="Share a quick idea, moodboard note, or creative spark...">${esc(lp.body)}</textarea>
+          <textarea id="lp-body" rows="3" maxlength="160" placeholder="Share a quick idea, moodboard note, or creative spark">${esc(lp.body)}</textarea>
         </div>
         <div class="cp-field">
-          <label for="lp-title">SHORT TITLE (OPTIONAL)</label>
+          <label for="lp-title">Short title (optional)</label>
           <input id="lp-title" type="text" maxlength="50" value="${esc(lp.title)}" placeholder="e.g. Warm Tungsten Courtyard Look">
         </div>
         <div class="cp-field">
-          <label>TOPIC (OPTIONAL)</label>
+          <label>Topic (optional)</label>
           <div class="lp-keyword-row">
             ${postTopics.map(tp => `<button class="lp-chip subtle ${lp.topic === tp ? 'active' : ''}" type="button" data-action="lp-pick-topic" data-value="${esc(tp)}">${esc(tp)}</button>`).join('')}
           </div>
         </div>
         <div class="cp-field">
-          <label>VISUAL REFERENCE (OPTIONAL)</label>
+          <label>Visual reference (optional)</label>
           <label class="lp-upload-box" for="lp-image-input">
             <input id="lp-image-input" type="file" accept="image/*" hidden>
             ${lp.image ? `<img src="${esc(lp.image)}" alt="Post reference">` : '<span>+ Attach reference photo</span>'}
@@ -2626,6 +2691,122 @@ function createLightPostPage() {
     </div>
     <footer class="pf-sticky-footer">
       <button class="pf-s2-share-btn" type="button" data-action="submit-light-post" ${canPublish ? '' : 'disabled'}>Publish Post</button>
+    </footer>
+  </div>`;
+}
+
+function editEntryPage() {
+  if (!editEntryDraft) return '<div class="empty">Nothing selected to edit.</div>';
+  const d = editEntryDraft;
+  const isPost = d.kind === 'post';
+  return `<div class="pf-screen pf-edit-entry">
+    <header class="pf-header pf-header-56">
+      <button class="pf-icon-btn" type="button" data-action="back" aria-label="Cancel editing">
+        <img src="${postFlowIcons.s2Back}" alt="" width="15" height="15">
+      </button>
+      <h1>${isPost ? 'Edit Post' : 'Edit Project'}</h1>
+      <button class="ee-del-head-btn" type="button" data-action="more-delete-entry" data-id="${esc(d.id)}">Delete</button>
+    </header>
+    <div class="cp-body">
+      ${isPost ? `
+        <div class="cp-card">
+          <div class="cp-field">
+            <label>Tag this post</label>
+            <div class="lp-keyword-row">
+              ${postKeywords.map(kw => `<button class="lp-chip ${d.keyword === kw ? 'active' : ''}" type="button" data-action="ee-pick-keyword" data-value="${esc(kw)}">${esc(kw)}</button>`).join('')}
+            </div>
+          </div>
+          <div class="cp-field">
+            <label for="ee-title">Short title</label>
+            <input id="ee-title" type="text" maxlength="60" value="${esc(d.title)}" placeholder="Post title">
+          </div>
+          <div class="cp-field">
+            <div class="lp-label-row">
+              <label for="ee-body">Thought / concept</label>
+              <span id="ee-char-count">${(d.body || '').length} / 160</span>
+            </div>
+            <textarea id="ee-body" rows="3" maxlength="160">${esc(d.body)}</textarea>
+          </div>
+          <div class="cp-field">
+            <label>Topic</label>
+            <div class="lp-keyword-row">
+              ${postTopics.map(tp => `<button class="lp-chip subtle ${d.topic === tp ? 'active' : ''}" type="button" data-action="ee-pick-topic" data-value="${esc(tp)}">${esc(tp)}</button>`).join('')}
+            </div>
+          </div>
+        </div>
+      ` : `
+        <div class="cp-card">
+          <div class="cp-field">
+            <label for="ee-title">Event / Project title *</label>
+            <input id="ee-title" type="text" maxlength="80" value="${esc(d.title)}">
+          </div>
+          <div class="cp-grid-2">
+            <div class="cp-field">
+              <label for="ee-event-type">Event category</label>
+              <select id="ee-event-type">
+                ${projectEventTypes.map(et => `<option value="${esc(et)}" ${d.eventType === et ? 'selected' : ''}>${esc(et)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="cp-field">
+              <label for="ee-year">Month &amp; year</label>
+              <input id="ee-year" type="text" maxlength="16" value="${esc(d.year)}">
+            </div>
+          </div>
+          <div class="cp-grid-2">
+            <div class="cp-field">
+              <label for="ee-location">Location</label>
+              <input id="ee-location" type="text" maxlength="60" value="${esc(d.location)}">
+            </div>
+            <div class="cp-field">
+              <label for="ee-role">Your role</label>
+              <input id="ee-role" type="text" maxlength="50" value="${esc(d.role)}">
+            </div>
+          </div>
+          <div class="cp-field">
+            <label for="ee-body">Project description *</label>
+            <textarea id="ee-body" rows="4" maxlength="500">${esc(d.body)}</textarea>
+          </div>
+        </div>
+        <div class="cp-card">
+          <div class="cp-grid-2">
+            <div class="cp-field">
+              <label for="ee-client">Client name</label>
+              <input id="ee-client" type="text" maxlength="60" value="${esc(d.clientName)}">
+            </div>
+            <div class="cp-field">
+              <label for="ee-org-team">Organizing team</label>
+              <input id="ee-org-team" type="text" maxlength="60" value="${esc(d.organizingTeam)}">
+            </div>
+          </div>
+          <div class="cp-grid-2">
+            <div class="cp-field">
+              <label for="ee-guests">Guests / attendees</label>
+              <input id="ee-guests" type="text" maxlength="12" value="${esc(d.guests)}">
+            </div>
+            <div class="cp-field">
+              <label for="ee-theme">Theme</label>
+              <input id="ee-theme" type="text" maxlength="60" value="${esc(d.theme)}">
+            </div>
+          </div>
+          <div class="cp-field">
+            <label for="ee-skills">Skills used</label>
+            <input id="ee-skills" type="text" maxlength="120" value="${esc(d.skills)}">
+          </div>
+          <div class="cp-grid-2">
+            <div class="cp-field">
+              <label for="ee-sponsors">Sponsors</label>
+              <input id="ee-sponsors" type="text" maxlength="100" value="${esc(d.sponsors)}">
+            </div>
+            <div class="cp-field">
+              <label for="ee-link">External link</label>
+              <input id="ee-link" type="url" maxlength="140" value="${esc(d.link)}">
+            </div>
+          </div>
+        </div>
+      `}
+    </div>
+    <footer class="pf-sticky-footer">
+      <button class="pf-s2-share-btn" type="button" data-action="save-edit-entry">Save Changes</button>
     </footer>
   </div>`;
 }
@@ -2650,7 +2831,6 @@ function createHubPage() {
       <button class="pf-s1-next-btn" type="button" data-action="pf-next-step2" ${selectedItems.length ? '' : 'disabled'}>
         <span>Next</span>
         <em>${selectedItems.length}</em>
-        <img src="${postFlowIcons.s1ArrowRight}" alt="" width="11" height="11">
       </button>
       ${screenLoadingBar('step', 66)}
     </header>
@@ -3514,8 +3694,12 @@ function postPage() {
     : [];
 
   return `<div class="proj-topbar-row">
-      ${backButton('Project')}
-      <button class="proj-top-save-btn ${post.saved ? 'active' : ''}" type="button" data-action="feed-save" data-id="${esc(post.id)}" aria-label="${post.saved ? 'Remove bookmark' : 'Save project'}" aria-pressed="${Boolean(post.saved)}">${cardIcons.bookmark}</button>
+      ${backButton(post.kind === 'post' ? 'Post' : 'Project')}
+      <div class="proj-topbar-actions">
+        ${isOwnPost ? `<button class="proj-top-edit-btn" type="button" data-action="more-edit-entry" data-id="${esc(post.id)}">Edit</button>` : ''}
+        <button class="proj-top-save-btn ${post.saved ? 'active' : ''}" type="button" data-action="feed-save" data-id="${esc(post.id)}" aria-label="${post.saved ? 'Remove bookmark' : 'Save project'}" aria-pressed="${Boolean(post.saved)}">${cardIcons.bookmark}</button>
+        <button class="proj-top-save-btn" type="button" data-action="feed-more" data-id="${esc(post.id)}" aria-label="More options">${cardIcons.more}</button>
+      </div>
     </div>
     <article class="project-page">
       <div class="project-hero-wrap">
@@ -3538,26 +3722,31 @@ function postPage() {
       <div class="detail-panel project-meta-panel">
         <div class="detail-row"><span>Field</span><b>${esc(post.audience || 'Community')}</b></div>
         ${meta.clientName ? `<div class="detail-row"><span>Client</span><b>${esc(meta.clientName)}</b></div>` : ''}
-        ${meta.organizingTeam ? `<div class="detail-row"><span>Organizing Team</span><b>${esc(meta.organizingTeam)}</b></div>` : ''}
-        ${meta.eventType ? `<div class="detail-row"><span>Event Type</span><b>${esc(meta.eventType)}${meta.year ? ` · ${esc(meta.year)}` : ''}</b></div>` : ''}
+        ${meta.organizingTeam ? `<div class="detail-row"><span>Organizing team</span><b>${esc(meta.organizingTeam)}</b></div>` : ''}
+        ${meta.eventType ? `<div class="detail-row"><span>Event type</span><b>${esc(meta.eventType)}${meta.year ? ` · ${esc(meta.year)}` : ''}</b></div>` : ''}
         <div class="detail-row"><span>Location</span><b>${esc(displayLoc)}</b></div>
-        ${meta.guests ? `<div class="detail-row"><span>Guests</span><b>${esc(meta.guests)}</b></div>` : ''}
-        ${meta.theme ? `<div class="detail-row"><span>Theme</span><b>${esc(meta.theme)}</b></div>` : ''}
-        ${meta.organisationName ? `<div class="detail-row"><span>Organisation</span><b>${esc(meta.organisationName)}</b></div>` : ''}
-        ${meta.coordinatorName ? `<div class="detail-row"><span>Coordinator</span><b>${esc(meta.coordinatorName)}</b></div>` : ''}
         ${meta.timeline ? `<div class="detail-row"><span>Timeline</span><b>${esc(meta.timeline)}</b></div>` : ''}
         ${teamLabel ? `<div class="detail-row"><span>Team</span><b class="project-team-value">${teamFaces.length ? `<span class="team-faces-stack" aria-hidden="true">${teamFaces.map(src => `<img src="${esc(src)}" alt="">`).join('')}</span>` : ''}<span>${esc(teamLabel)}</span></b></div>` : ''}
-        ${meta.deliverables ? `<div class="detail-row"><span>Deliverables</span><b>${esc(meta.deliverables)}</b></div>` : ''}
-        ${Array.isArray(meta.skills) && meta.skills.length ? `<div class="detail-row"><span>Skills</span><b>${esc(meta.skills.join(', '))}</b></div>` : ''}
-        ${Array.isArray(meta.sponsors) && meta.sponsors.length ? `<div class="detail-row"><span>Sponsors</span><b>${esc(meta.sponsors.join(', '))}</b></div>` : ''}
-        ${meta.link ? `<div class="detail-row"><span>External Link</span><b><a href="${esc(meta.link)}" target="_blank" rel="noreferrer">${esc(meta.link)}</a></b></div>` : ''}
+        ${meta.deliverables ? `<div class="detail-row"><span>Role / Deliverables</span><b>${esc(meta.deliverables)}</b></div>` : ''}
+        ${(meta.guests || meta.theme || (Array.isArray(meta.skills) && meta.skills.length) || (Array.isArray(meta.sponsors) && meta.sponsors.length) || meta.link || (Array.isArray(meta.vendors) && meta.vendors.length)) ? `
+          <button class="proj-more-meta-btn" type="button" data-action="toggle-showcase-extra" aria-expanded="${Boolean(showcaseExtraOpen)}">
+            <span>${showcaseExtraOpen ? 'Hide extra details' : 'More project details'}</span>
+          </button>
+          ${showcaseExtraOpen ? `
+            ${meta.guests ? `<div class="detail-row"><span>Guests</span><b>${esc(meta.guests)}</b></div>` : ''}
+            ${meta.theme ? `<div class="detail-row"><span>Theme</span><b>${esc(meta.theme)}</b></div>` : ''}
+            ${Array.isArray(meta.skills) && meta.skills.length ? `<div class="detail-row"><span>Skills</span><b>${esc(meta.skills.join(', '))}</b></div>` : ''}
+            ${Array.isArray(meta.sponsors) && meta.sponsors.length ? `<div class="detail-row"><span>Sponsors</span><b>${esc(meta.sponsors.join(', '))}</b></div>` : ''}
+            ${meta.link ? `<div class="detail-row"><span>External link</span><b><a href="${esc(meta.link)}" target="_blank" rel="noreferrer">${esc(meta.link)}</a></b></div>` : ''}
+            ${Array.isArray(meta.vendors) && meta.vendors.length ? `<div class="project-vendors-section">
+              <h2>Vendors involved</h2>
+              <div class="project-vendors-list">
+                ${meta.vendors.map(v => `<div class="project-vendor-chip"><strong>${esc(v.name)}</strong><span>${esc(v.category)}${v.service ? ` · ${esc(v.service)}` : ''}</span></div>`).join('')}
+              </div>
+            </div>` : ''}
+          ` : ''}
+        ` : ''}
       </div>
-      ${Array.isArray(meta.vendors) && meta.vendors.length ? `<section class="project-vendors-section">
-        <h2>Vendors Involved</h2>
-        <div class="project-vendors-list">
-          ${meta.vendors.map(v => `<div class="project-vendor-chip"><strong>${esc(v.name)}</strong><span>${esc(v.category)}${v.service ? ` · ${esc(v.service)}` : ''}</span></div>`).join('')}
-        </div>
-      </section>` : ''}
       <section class="project-author-card" aria-label="Project creator">
         <div class="feed-author project-author-bar">
           ${authorSlug && !isOwnPost
@@ -4657,7 +4846,7 @@ const views = {
   crews: crewsPage, circle: circlePage, 'create-crew': createCrewPage, 'crew-person': crewPersonPage, 'ticket-preview': ticketPreviewPage,
   splash: splashPage, login: loginPage, signup: signupPage, 'verify-email': verifyEmailPage, 'forgot-password': forgotPasswordPage, 'reset-password': resetPasswordPage,
   'edit-profile': editProfilePage, 'primary-discipline': primaryDisciplinePage,
-  create: createChooserPage, 'create-project': createProjectDetailsPage, 'create-media': createHubPage, 'create-post-light': createLightPostPage, 'create-details': createDetailsPage,
+  create: createChooserPage, 'create-project': createProjectDetailsPage, 'create-media': createHubPage, 'create-post-light': createLightPostPage, 'edit-entry': editEntryPage, 'create-details': createDetailsPage,
   'create-tag-people': createTagPeoplePage, 'create-event-dir': createEventDirectoryPage, 'create-prod-shift': createProductionShiftPage,
   'create-event': createEventPage, 'create-spot': createSpotPage, 'create-post': createPostPage,
   notifications: notificationsPage, settings: settingsPage
@@ -4863,7 +5052,114 @@ app.addEventListener('click', async event => {
       if (!save()) return;
       render();
     }
-    else if (action === 'feed-more') go('post', id);
+    else if (action === 'feed-more') {
+      moreMenuPostId = id;
+      render();
+    } else if (action === 'close-more-menu') {
+      if (event.target.closest('.more-menu-sheet') && !event.target.closest('.sm-close-btn')) return;
+      moreMenuPostId = null;
+      render();
+    } else if (action === 'more-interested') {
+      moreMenuPostId = null;
+      render();
+      toast('We’ll show more work like this in your feed');
+    } else if (action === 'more-not-interested') {
+      if (id && !mutedPostIds.includes(id)) mutedPostIds.push(id);
+      moreMenuPostId = null;
+      if (page === 'post' && selectedId === id) go('home');
+      else render();
+      toast('Hidden from your feed');
+    } else if (action === 'more-report') {
+      moreMenuPostId = null;
+      render();
+      toast('Report submitted for review');
+    } else if (action === 'more-edit-entry') {
+      const target = state.feedPosts.find(p => p.id === id);
+      if (!target) return;
+      const m = target.projectMeta || {};
+      editEntryDraft = {
+        id: target.id,
+        kind: target.kind || 'project',
+        title: target.title || '',
+        body: target.body || '',
+        keyword: target.tag || m.postType || 'Idea',
+        topic: m.topic || '',
+        eventType: m.eventType || 'Wedding',
+        year: m.year || 'Mar 2026',
+        location: target.location || '',
+        role: m.deliverables || state.profile.role || 'Designer',
+        clientName: m.clientName || '',
+        organizingTeam: m.organizingTeam || '',
+        guests: m.guests || '',
+        theme: m.theme || '',
+        skills: Array.isArray(m.skills) ? m.skills.join(', ') : '',
+        sponsors: Array.isArray(m.sponsors) ? m.sponsors.join(', ') : '',
+        link: m.link || ''
+      };
+      moreMenuPostId = null;
+      go('edit-entry', target.id);
+    } else if (action === 'more-delete-entry') {
+      const target = state.feedPosts.find(p => p.id === id);
+      if (!target) return;
+      state.feedPosts = state.feedPosts.filter(p => p.id !== id);
+      moreMenuPostId = null;
+      editEntryDraft = null;
+      if (!save()) return;
+      if (page === 'post' || page === 'edit-entry') go('profile');
+      else render();
+      toast(target.kind === 'post' ? 'Post deleted' : 'Project deleted');
+    } else if (action === 'save-edit-entry') {
+      if (!editEntryDraft) return;
+      const target = state.feedPosts.find(p => p.id === editEntryDraft.id);
+      if (!target) return;
+      const cleanTitle = String(editEntryDraft.title || '').trim();
+      const cleanBody = String(editEntryDraft.body || '').trim();
+      if (!cleanBody) { toast('Description cannot be empty'); return; }
+      target.title = cleanTitle || target.title;
+      target.body = cleanBody;
+      if (editEntryDraft.kind === 'post') {
+        target.tag = editEntryDraft.keyword || 'Idea';
+        target.category = String(editEntryDraft.keyword || 'Idea').toUpperCase();
+        target.projectMeta = { ...(target.projectMeta || {}), postType: target.tag, topic: editEntryDraft.topic || 'General' };
+      } else {
+        target.location = String(editEntryDraft.location || '').trim() || target.location;
+        target.category = String(editEntryDraft.eventType || 'Project').toUpperCase();
+        target.projectMeta = {
+          ...(target.projectMeta || {}),
+          eventType: editEntryDraft.eventType || 'Other',
+          year: String(editEntryDraft.year || '').trim(),
+          deliverables: String(editEntryDraft.role || '').trim(),
+          clientName: String(editEntryDraft.clientName || '').trim(),
+          organizingTeam: String(editEntryDraft.organizingTeam || '').trim(),
+          guests: String(editEntryDraft.guests || '').trim(),
+          theme: String(editEntryDraft.theme || '').trim(),
+          skills: String(editEntryDraft.skills || '').split(',').map(s => s.trim()).filter(Boolean),
+          sponsors: String(editEntryDraft.sponsors || '').split(',').map(s => s.trim()).filter(Boolean),
+          link: String(editEntryDraft.link || '').trim()
+        };
+      }
+      const editedId = target.id;
+      editEntryDraft = null;
+      if (!save()) return;
+      go('post', editedId);
+      toast('Changes saved');
+    } else if (action === 'cp-toggle-section') {
+      if (id === 'scope' || id === 'credits') {
+        projectDetailsExpanded[id] = !projectDetailsExpanded[id];
+        render();
+      }
+    } else if (action === 'toggle-showcase-extra') {
+      showcaseExtraOpen = !showcaseExtraOpen;
+      render();
+    } else if (action === 'ee-pick-keyword') {
+      if (editEntryDraft) { editEntryDraft.keyword = actionButton.dataset.value || 'Idea'; render(); }
+    } else if (action === 'ee-pick-topic') {
+      if (editEntryDraft) {
+        const val = actionButton.dataset.value || '';
+        editEntryDraft.topic = editEntryDraft.topic === val ? '' : val;
+        render();
+      }
+    }
     else if (action === 'feed-comments') go('post', id);
     else if (action === 'feed-share') {
       const post = state.feedPosts.find(item => item.id === id);
@@ -5861,6 +6157,12 @@ app.addEventListener('focusin', event => {
 });
 
 app.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && moreMenuPostId) {
+    event.preventDefault();
+    moreMenuPostId = null;
+    render();
+    return;
+  }
   if (event.key === 'Escape' && connectModalProfile) {
     event.preventDefault();
     connectModalProfile = null;
@@ -6013,6 +6315,25 @@ app.addEventListener('input', event => {
     if (pubBtn) pubBtn.disabled = !lp.body.trim();
   } else if (event.target.id === 'lp-title') {
     getLightPostDraft().title = event.target.value;
+  } else if (event.target.id.startsWith('ee-') && editEntryDraft) {
+    const eid = event.target.id;
+    if (eid === 'ee-title') editEntryDraft.title = event.target.value;
+    else if (eid === 'ee-body') {
+      editEntryDraft.body = event.target.value;
+      const cnt = document.getElementById('ee-char-count');
+      if (cnt) cnt.textContent = `${editEntryDraft.body.length} / 160`;
+    }
+    else if (eid === 'ee-event-type') editEntryDraft.eventType = event.target.value;
+    else if (eid === 'ee-year') editEntryDraft.year = event.target.value;
+    else if (eid === 'ee-location') editEntryDraft.location = event.target.value;
+    else if (eid === 'ee-role') editEntryDraft.role = event.target.value;
+    else if (eid === 'ee-client') editEntryDraft.clientName = event.target.value;
+    else if (eid === 'ee-org-team') editEntryDraft.organizingTeam = event.target.value;
+    else if (eid === 'ee-guests') editEntryDraft.guests = event.target.value;
+    else if (eid === 'ee-theme') editEntryDraft.theme = event.target.value;
+    else if (eid === 'ee-skills') editEntryDraft.skills = event.target.value;
+    else if (eid === 'ee-sponsors') editEntryDraft.sponsors = event.target.value;
+    else if (eid === 'ee-link') editEntryDraft.link = event.target.value;
   } else if (event.target.id.startsWith('cp-')) {
     const pd = getPostFlow().projectDetails;
     const id = event.target.id;
