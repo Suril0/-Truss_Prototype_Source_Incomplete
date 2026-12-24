@@ -4761,15 +4761,18 @@ const authIcons = {
 
 function splashPage() {
   return `<div class="auth-splash" data-action="auth-skip-splash" role="button" tabindex="0" aria-label="Continue to Truss sign in">
-    <div class="auth-splash-inner">
-      <div class="auth-splash-logo">
-        <img src="assets/truss-logo.png" alt="Truss logo">
-      </div>
-      <h1 class="auth-splash-title">TRUSS</h1>
-      <p class="auth-splash-sub">Built behind the scenes.</p>
-      <div class="auth-splash-loader" aria-hidden="true"><span></span></div>
+    <img class="auth-splash-bg" src="assets/post-sound-stage.jpg" alt="" aria-hidden="true">
+    <div class="auth-splash-scrim" aria-hidden="true"></div>
+    <div class="auth-splash-top">
+      <span class="auth-splash-mark"><img src="assets/truss-logo.png" alt="Truss"></span>
+      <span class="auth-splash-edition">Live Production Network</span>
     </div>
-    <span class="auth-splash-tap">Tap anywhere to continue</span>
+    <div class="auth-splash-content">
+      <span class="auth-splash-rule" aria-hidden="true"></span>
+      <h1 class="auth-splash-title">TRUSS</h1>
+      <p class="auth-splash-sub">Verified portfolios, stage credits, and production crews in one place.</p>
+      <span class="auth-splash-enter">Enter Truss <span aria-hidden="true">→</span></span>
+    </div>
   </div>`;
 }
 
@@ -4796,7 +4799,7 @@ function loginPage() {
             <button class="auth-forgot-link" type="button" data-page="forgot-password">Forgot password?</button>
           </div>
         </div>
-        <button class="auth-primary-btn dark" type="button" data-action="auth-login-submit">Log in</button>
+        <button class="auth-primary-btn orange" type="button" data-action="auth-login-submit">Log in</button>
         <div class="auth-social-group">
           <div class="auth-or-row"><span></span><em>or</em><span></span></div>
           <div class="auth-social-stack">
