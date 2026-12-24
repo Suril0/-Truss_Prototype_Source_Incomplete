@@ -75,15 +75,27 @@
   --card-pad: 16px;
   --card-gap: 8px;
   --card-gap-tight: 4px;
+  --warning-surface: #FEF3C7;
+  --warning-ink: #92400E;
+  --success-surface: #F0FDF4;
+  --success-ink: #166534;
+  --focus-ring: rgba(200, 30, 30, 0.28);
 
-  /* Compatibility aliases */
+  /* Compatibility aliases (zero undefined vars) */
   --semantic-bg-canvas-pure: var(--bg-canvas-pure);
   --semantic-bg-canvas-form: var(--bg-canvas-form);
+  --semantic-bg-card: var(--bg-card);
+  --semantic-bg-chip: var(--bg-chip);
   --semantic-text-primary: var(--text-primary);
   --semantic-text-secondary: var(--text-secondary);
   --semantic-text-muted: var(--text-muted);
+  --semantic-icon-muted: var(--icon-muted);
   --semantic-accent-primary: var(--accent-primary);
+  --semantic-accent-hover: var(--accent-hover);
   --semantic-accent-soft: var(--accent-soft);
+  --semantic-status-verify: var(--status-verify);
+  --semantic-status-warning: var(--status-warning);
+  --semantic-status-critical: var(--status-critical);
 }
 
 /* === COMPONENTS === */

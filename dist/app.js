@@ -1423,7 +1423,7 @@ function profileCompletionCard() {
   const percent = hasCustomPost ? 92 : (hasBio && hasInterests ? 60 : 30);
   if (percent > 90) return '';
   const stepsLeft = hasCustomPost ? 0 : (hasBio && hasInterests ? 2 : 3);
-  const tierColor = percent < 40 ? '#EF4444' : (percent <= 80 ? '#F59E0B' : '#12A36B');
+  const tierColor = percent < 40 ? 'var(--status-critical)' : (percent <= 80 ? 'var(--status-warning)' : 'var(--status-verify)');
   const tierClass = percent < 40 ? 'tier-red' : (percent <= 80 ? 'tier-yellow' : 'tier-green');
   const headingMsg = percent < 40
     ? 'Build your Truss identity'
@@ -4919,7 +4919,7 @@ function notificationsPage() {
 const settingsIcons = {
   backArrow: '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 8H3.5M7.5 4 3.5 8l4 4"/></svg>',
   helpCircle: '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M7.9 7.8a2.2 2.2 0 0 1 4.2.7c0 1.4-2.1 1.7-2.1 3"/><circle cx="10" cy="14.4" r=".8" fill="currentColor" stroke="none"/></svg>',
-  shieldCheckFill: '<svg viewBox="0 0 18 20" fill="none" aria-hidden="true"><path d="M9 1.5 2.2 4.3v5.2c0 4.4 2.9 7.9 6.8 9 3.9-1.1 6.8-4.6 6.8-9V4.3L9 1.5Z" fill="currentColor"/><path d="M6.2 10.1 8.1 12l3.8-4" stroke="#FBF9F5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  shieldCheckFill: '<svg viewBox="0 0 18 20" fill="none" aria-hidden="true"><path d="M9 1.5 2.2 4.3v5.2c0 4.4 2.9 7.9 6.8 9 3.9-1.1 6.8-4.6 6.8-9V4.3L9 1.5Z" fill="currentColor"/><path d="M6.2 10.1 8.1 12l3.8-4" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   idBadge: '<svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="2.2" y="3.5" width="13.6" height="11" rx="2"/><circle cx="6.5" cy="8.4" r="1.5"/><path d="M4.3 12.2c.4-1.2 1.3-1.7 2.2-1.7s1.8.5 2.2 1.7M10.5 7.5h3.2M10.5 10.5h2.5"/></svg>',
   checkCircle: '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.4"/><path d="M5.4 8.2 7.2 10l3.5-3.7"/></svg>',
   qrHeading: '<svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="5" height="5" rx="1"/><rect x="10.5" y="2.5" width="5" height="5" rx="1"/><rect x="2.5" y="10.5" width="5" height="5" rx="1"/><path d="M10.5 10.5h2v2h-2Zm3 0h2v2h-2Zm-3 3h2v2h-2Zm3 0h2v2h-2Z" fill="currentColor" stroke="none"/></svg>',
@@ -4928,7 +4928,7 @@ const settingsIcons = {
   bellActive: '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M14.8 8.5a4.8 4.8 0 0 0-9.6 0c0 4.6-2 5.3-2 6.5h13.6c0-1.2-2-1.9-2-6.5Z"/><path d="M8.5 16.8a1.6 1.6 0 0 0 3 0M3.2 5.8A7.5 7.5 0 0 1 5 3.6M16.8 5.8A7.5 7.5 0 0 0 15 3.6"/></svg>',
   warningTriangle: '<svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M8.1 3.3 2.1 13.8a1 1 0 0 0 .9 1.5h12a1 1 0 0 0 .9-1.5L9.9 3.3a1 1 0 0 0-1.8 0Z"/><path d="M9 7.2v3.3"/><circle cx="9" cy="12.7" r=".7" fill="currentColor" stroke="none"/></svg>',
   banknote: '<svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="2" y="4.5" width="14" height="9" rx="1.6"/><circle cx="9" cy="9" r="2"/><path d="M4.6 9h.01M13.4 9h.01"/></svg>',
-  shieldLockFill: '<svg viewBox="0 0 18 20" fill="none" aria-hidden="true"><path d="M9 1.5 2.2 4.3v5.2c0 4.4 2.9 7.9 6.8 9 3.9-1.1 6.8-4.6 6.8-9V4.3L9 1.5Z" fill="currentColor"/><rect x="6.5" y="9.4" width="5" height="4.2" rx="1" fill="#FBF9F5"/><path d="M7.5 9.4V8.1a1.5 1.5 0 0 1 3 0v1.3" stroke="#FBF9F5" stroke-width="1.3"/></svg>',
+  shieldLockFill: '<svg viewBox="0 0 18 20" fill="none" aria-hidden="true"><path d="M9 1.5 2.2 4.3v5.2c0 4.4 2.9 7.9 6.8 9 3.9-1.1 6.8-4.6 6.8-9V4.3L9 1.5Z" fill="currentColor"/><rect x="6.5" y="9.4" width="5" height="4.2" rx="1" fill="#FFFFFF"/><path d="M7.5 9.4V8.1a1.5 1.5 0 0 1 3 0v1.3" stroke="#FFFFFF" stroke-width="1.3"/></svg>',
   lockOutline: '<svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="4" y="8" width="10" height="7.2" rx="1.8"/><path d="M6.2 8V6.1a2.8 2.8 0 0 1 5.6 0V8"/><circle cx="9" cy="11.5" r=".9" fill="currentColor" stroke="none"/></svg>',
   download: '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.5M5 7.2 8 10.2l3-3M2.5 12.8h11"/></svg>',
   shieldFooter: '<svg viewBox="0 0 14 16" fill="none" aria-hidden="true"><path d="M7 1.3 2 3.4v4.1c0 3.3 2.1 6 5 6.9 2.9-.9 5-3.6 5-6.9V3.4L7 1.3Z"/></svg>'
