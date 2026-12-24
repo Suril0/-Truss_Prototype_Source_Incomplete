@@ -31,6 +31,8 @@
   --primitive-radius-lg: 16px;
   --primitive-radius-xl: 20px;
   --primitive-radius-pill: 9999px;
+  --font-sans: 'Space Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+  --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --primitive-typography-size-caption: 12px;
   --primitive-typography-size-control: 14px;
   --primitive-typography-size-body: 16px;

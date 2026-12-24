@@ -4953,7 +4953,7 @@ function splashPage() {
     <img class="auth-splash-bg" src="assets/post-sound-stage.jpg" alt="" aria-hidden="true">
     <div class="auth-splash-scrim" aria-hidden="true"></div>
     <div class="auth-splash-top">
-      <span class="auth-splash-mark"><img src="assets/truss-logo.png" alt="Truss"></span>
+      <span class="auth-splash-mark"><img src="assets/truss-mark.svg" alt="Truss"></span>
       <span class="auth-splash-edition">Live Production Network</span>
     </div>
     <div class="auth-splash-content">

@@ -47,6 +47,8 @@
       "pill": { "$value": "9999px", "$type": "dimension" }
     },
     "typography": {
+      "font-primary": { "$value": "'Space Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif", "$type": "fontFamily" },
+      "font-display": { "$value": "'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", "$type": "fontFamily" },
       "size-caption": { "$value": "12px", "$type": "dimension" },
       "size-control": { "$value": "14px", "$type": "dimension" },
       "size-body": { "$value": "16px", "$type": "dimension" },

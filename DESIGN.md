@@ -21,27 +21,27 @@ colors:
   status-critical: "#991B1B"
 typography:
   display:
-    fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"
+    fontFamily: "'Space Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"
     fontSize: "24px"
     fontWeight: 600
     lineHeight: "32px"
   heading:
-    fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"
+    fontFamily: "'Space Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"
     fontSize: "18px"
     fontWeight: 600
     lineHeight: "24px"
   body:
-    fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"
+    fontFamily: "'Space Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"
     fontSize: "16px"
     fontWeight: 400
     lineHeight: "24px"
   control:
-    fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"
+    fontFamily: "'Space Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"
     fontSize: "14px"
     fontWeight: 500
     lineHeight: "20px"
   caption:
-    fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"
+    fontFamily: "'Space Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"
     fontSize: "12px"
     fontWeight: 400
     lineHeight: "16px"
@@ -97,7 +97,7 @@ Truss is a mobile-first verified portfolio and crew network for Indian event pro
 - **Monochrome Icon Wells**: Category/discipline icon containers use unified `#F4F4F6` fill with `#4A4A52` strokes; Truss Crimson `#C81E1E` (`#FEF2F2` tint) is reserved strictly for the **selected** state and primary CTAs.
 - **Semantic Colors**: Verify Green `#166534`, Warning Amber `#D97706`, Critical Red `#991B1B`.
 
-## Typography — 4-Level Mobile Scale (`Inter`) & Sentence Case
+## Typography — 4-Level Mobile Scale (`Space Grotesk`) & Sentence Case
 - **Weights (`400 / 500 / 600`)**: Cap heading weight at `600` (no shouting `700`–`800` headings). Hierarchy comes from size and color, not excessive weight.
 - **Sentence / Title Case Everywhere**: All buttons, badges, section headers, and card titles use natural sentence/title case (e.g., `Share project`, `Designer Jamming`, `Selected media order`, `Verified metadata`, `Hard skills`, `Soft skills`). No uppercase tracked micro-labels.
 - **Tabular Numbers**: All metrics, tab counts, step indicators (`1 / 3`), character counters (`0 / 60`), and `Month Year` dates (`Nov 2026`) use `font-variant-numeric: tabular-nums`.
