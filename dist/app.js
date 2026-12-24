@@ -687,7 +687,7 @@ const header = () => {
 
 const navIcons = {
   home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10.5 9-7.5 9 7.5"/><path d="M5.5 9.5V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.5"/><path d="M9.5 21v-6.5h5V21"/></svg>',
-  search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="15.8 8.2 13.7 13.7 8.2 15.8 10.3 10.3 15.8 8.2"/></svg>',
+  search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.8"/><path d="m16.2 16.2 4.3 4.3"/></svg>',
   create: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
   crews: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5a6 6 0 0 1 12 0"/><circle cx="16.8" cy="9.2" r="2.4"/><path d="M16.5 14.3a4.5 4.5 0 0 1 4.5 5.2"/></svg>',
   profile: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>'
@@ -911,29 +911,93 @@ function connectPersonModal() {
     });
   }
 
-  return `<div class="connect-modal-overlay" data-action="close-connect-modal" role="presentation">
-    <section class="connect-modal-sheet" role="dialog" aria-modal="true" aria-labelledby="connect-modal-title">
+  return `<div class="connect-modal-overlay cm-centered-overlay" data-action="close-connect-modal" role="presentation">
+    <section class="connect-modal-sheet cm-centered-card" role="dialog" aria-modal="true" aria-labelledby="connect-modal-title">
       <button class="sm-close-btn" type="button" data-action="close-connect-modal" aria-label="Close connect options">${shareModalIcons.close}</button>
       <div class="cm-header">
         <div class="cm-avatar">${connectModalProfile.avatar ? `<img src="${esc(connectModalProfile.avatar)}" alt="${esc(name)}">` : `<span>${esc(initials(name))}</span>`}</div>
         <div class="cm-head-copy">
-          <span class="cm-eyebrow">PERSONALLY CONNECT</span>
+          <span class="cm-eyebrow">Connect directly</span>
           <h2 id="connect-modal-title">${esc(name)}</h2>
           <p>${esc(handle)}</p>
         </div>
       </div>
-      <p class="cm-sub">Choose a channel ${esc(name.split(/\s+/)[0])} has added to connect directly outside the app.</p>
-      <div class="cm-channels">
+      <p class="cm-sub">Reach ${esc(name.split(/\s+/)[0])} directly outside Truss via their preferred channels.</p>
+      <div class="cm-channels-grid">
         ${channels.length
-          ? channels.map(ch => `<button class="cm-channel-row" type="button" data-action="connect-channel" data-channel="${esc(ch.label)}" data-value="${esc(ch.value)}" data-href="${esc(ch.href)}">
+          ? channels.map(ch => `<button class="cm-channel-tile" type="button" data-action="connect-channel" data-channel="${esc(ch.label)}" data-value="${esc(ch.value)}" data-href="${esc(ch.href)}">
               <span class="cm-channel-icon ${esc(ch.key)}" aria-hidden="true">${ch.icon}</span>
-              <span class="cm-channel-copy">
-                <strong>${esc(ch.label)}</strong>
-                <small>${esc(ch.value)}</small>
-              </span>
-              <span class="cm-channel-arrow" aria-hidden="true">${connectModalIcons.arrowOut}</span>
+              <strong>${esc(ch.label)}</strong>
+              <small>${esc(ch.value)}</small>
             </button>`).join('')
           : '<div class="empty">No personal contact channels added yet.</div>'}
+      </div>
+    </section>
+  </div>`;
+}
+
+let crewMemberActionTarget = null;
+let crewAddPeopleModalCrewId = null;
+let otherProfileCircleMenuOpen = false;
+let otherProfileWorkTab = 'projects';
+
+function crewMemberActionModal() {
+  if (!crewMemberActionTarget) return '';
+  const { crewId, memberId, memberName, memberRole, memberHandle, memberAvatar, isSuperAdmin, isAdmin, canManage } = crewMemberActionTarget;
+  return `<div class="connect-modal-overlay cm-centered-overlay" data-action="close-crew-member-modal" role="presentation">
+    <section class="connect-modal-sheet cm-centered-card" role="dialog" aria-modal="true" aria-label="Member options">
+      <button class="sm-close-btn" type="button" data-action="close-crew-member-modal" aria-label="Close">${shareModalIcons.close}</button>
+      <div class="cm-header">
+        <div class="cm-avatar">${memberAvatar ? `<img src="${esc(memberAvatar)}" alt="${esc(memberName)}">` : `<span>${esc(initials(memberName))}</span>`}</div>
+        <div class="cm-head-copy">
+          <span class="cm-eyebrow">${isSuperAdmin ? 'Super Admin' : isAdmin ? 'Admin' : 'Crew member'}</span>
+          <h2>${esc(memberName)}</h2>
+          <p>${esc(memberRole)} · ${esc(memberHandle)}</p>
+        </div>
+      </div>
+      <div class="mm-list">
+        ${canManage && !isSuperAdmin ? `<button class="mm-row" type="button" data-action="toggle-crew-member-admin" data-crew-id="${esc(crewId)}" data-id="${esc(memberId)}">
+          <span>${isAdmin ? 'Dismiss as Admin' : 'Make Crew Admin'}</span>
+          <small>${isAdmin ? 'Revoke admin privileges for this member' : 'Allow this member to add people and edit crew visibility'}</small>
+        </button>` : ''}
+        <button class="mm-row" type="button" data-action="crew-member-connect-from-sheet" data-id="${esc(memberId)}" data-name="${esc(memberName)}" data-handle="${esc(memberHandle)}" data-avatar="${esc(memberAvatar || '')}">
+          <span>Connect directly</span>
+          <small>Open Instagram, WhatsApp, or Mail outside Truss</small>
+        </button>
+        ${canManage && !isSuperAdmin ? `<button class="mm-row danger" type="button" data-action="remove-crew-member-from-crew" data-crew-id="${esc(crewId)}" data-id="${esc(memberId)}">
+          <span>Remove from crew</span>
+          <small>Remove ${esc(memberName.split(/\s+/)[0])} from this crew roster</small>
+        </button>` : ''}
+      </div>
+    </section>
+  </div>`;
+}
+
+function crewAddPeopleModal() {
+  if (!crewAddPeopleModalCrewId) return '';
+  const allCrews = getAllCrewsList();
+  const crew = allCrews.find(c => c.id === crewAddPeopleModalCrewId);
+  if (!crew) return '';
+  const currentSet = new Set(crew.memberIds || []);
+  const candidates = crewPeople.filter(p => !currentSet.has(crewPersonId(p)));
+  return `<div class="connect-modal-overlay cm-centered-overlay" data-action="close-crew-add-modal" role="presentation">
+    <section class="connect-modal-sheet cm-centered-card" role="dialog" aria-modal="true" aria-label="Add people to crew">
+      <button class="sm-close-btn" type="button" data-action="close-crew-add-modal" aria-label="Close">${shareModalIcons.close}</button>
+      <div class="cm-head-copy" style="margin-bottom:12px;">
+        <span class="cm-eyebrow">${esc(crew.name)}</span>
+        <h2>Add people to crew</h2>
+      </div>
+      <div class="cc-people-list cm-add-list">
+        ${candidates.length ? candidates.slice(0, 8).map((p, idx) => {
+          const slug = crewPersonId(p);
+          const sample = crewProfileSamples[idx % crewProfileSamples.length];
+          const role = p.role || sample.role;
+          return `<button class="cc-person-row" type="button" data-action="add-person-to-crew" data-crew-id="${esc(crew.id)}" data-id="${esc(slug)}">
+            <span class="cc-person-avatar">${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}">` : `<span>${esc(initials(p.name))}</span>`}</span>
+            <span class="cc-person-copy"><strong>${esc(p.name)}</strong><span>${esc(role)}</span></span>
+            <span class="cm-add-pill">Add</span>
+          </button>`;
+        }).join('') : '<p class="cc-sel-empty">Everyone in your directory is already in this crew.</p>'}
       </div>
     </section>
   </div>`;
@@ -989,11 +1053,11 @@ function postMoreMenuModal() {
   </div>`;
 }
 
-const shell = content => `${header()}<main class="view">${content}</main>${page === 'edit-profile' || page === 'primary-discipline' || page === 'settings' || page === 'create-crew' || authPages.has(page) || postFlowPages.has(page) ? '' : nav()}${shareProfileModal()}${connectPersonModal()}${postMoreMenuModal()}`;
+const shell = content => `${header()}<main class="view">${content}</main>${page === 'edit-profile' || page === 'primary-discipline' || page === 'settings' || page === 'create-crew' || authPages.has(page) || postFlowPages.has(page) ? '' : nav()}${shareProfileModal()}${connectPersonModal()}${postMoreMenuModal()}${crewMemberActionModal()}${crewAddPeopleModal()}`;
 const sectionHeading = (title, subtitle = '', actionLabel = '', action = '') => `
   <div class="section-heading">
     <div><h2>${title}</h2>${subtitle ? `<p>${subtitle}</p>` : ''}</div>
-    ${actionLabel ? `<button class="text-action" data-page="${action}">${actionLabel} <span>→</span></button>` : ''}
+    ${actionLabel ? `<button class="text-action" data-page="${action}">${actionLabel}</button>` : ''}
   </div>`;
 const backButton = label => `<button class="back" data-action="back">‹ <span>${label}</span></button>`;
 
@@ -1379,11 +1443,35 @@ function discoveryBody() {
   if (isLanding) {
     const landingArtists = state.artists.filter(artist => matchesLocation(artist.city));
     const recents = state.recentSearches.map(item => `<button class="recent-chip" data-action="use-recent" data-value="${esc(item)}">⌕ ${esc(item)} <span>×</span></button>`).join('');
-    return `<section class="recent-searches"><div class="subsection-heading"><h2>Recent Searches</h2><button data-action="clear-recent-searches">Clear all</button></div><div class="recent-chip-list">${recents || '<p class="muted-copy">Your recent searches will appear here.</p>'}</div></section>
-      ${sectionHeading('Featured Artists', 'Creators shaping sound, visuals, and nights', 'View all', 'artists')}
-      <div class="artist-list">${landingArtists.length ? landingArtists.slice(0, 3).map(artistRow).join('') : '<div class="empty">No creators match this location.</div>'}</div>
-      <button class="crew-discovery-link" data-page="crews"><span class="crew-discovery-icon">♟</span><span><strong>Find your crew</strong><small>Explore community circles and open roles.</small></span><b>→</b></button>
-      <button class="hidden-spot" data-action="hidden-spot"><span class="spot-icon">◎</span><span><strong>Found a hidden spot?</strong><small>Create a local spot preview.</small></span><b>+</b></button>`;
+    const suggestedKeywords = ['Stage Design', 'Wedding Planner', 'Lighting Rig', 'FOH Audio', 'Corporate MICE', 'Live DJ', 'Drone Shoot', 'Festival Crew'];
+    const creatorPhotos = ['assets/avatar-rohan.jpg', 'assets/avatar-pooja.jpg', '', ''];
+    const creatorCards = landingArtists.slice(0, 4).map((artist, idx) => {
+      const followed = state.following.includes(artist.id);
+      const photo = creatorPhotos[idx] || '';
+      const keywords = String(artist.role || 'Live Production').split(/[·,/]/).map(s => s.trim()).filter(Boolean).slice(0, 2);
+      return `<article class="discover-person-card" role="listitem">
+        <button class="discover-person-link" type="button" data-open="artist" data-id="${esc(artist.id)}" aria-label="View ${esc(artist.name)}'s profile">
+          <span class="discover-avatar-wrap">
+            ${photo ? `<img src="${esc(photo)}" alt="${esc(artist.name)}">` : `<span class="discover-avatar-fallback">${esc(initials(artist.name))}</span>`}
+            <span class="discover-verified" aria-label="Verified"><svg viewBox="0 0 12 10" aria-hidden="true"><path d="M1.5 5.2 4.5 8.2 10.5 2"/></svg></span>
+          </span>
+          <h3>${esc(artist.name.replace(/\b\w/g, c => c.toUpperCase()))}</h3>
+          <div class="discover-kw-row">${keywords.map(k => `<span class="discover-kw-pill">${esc(k)}</span>`).join('')}</div>
+        </button>
+        <button class="discover-follow-btn ${followed ? 'following' : ''}" type="button" data-action="follow" data-id="${esc(artist.id)}" aria-pressed="${followed}">${followed ? 'Following' : 'Follow'}</button>
+      </article>`;
+    }).join('');
+    return `<section class="recent-searches">
+        <div class="section-heading"><div><h2>Recent searches</h2></div><button class="text-action" type="button" data-action="clear-recent-searches">Clear all</button></div>
+        <div class="recent-chip-list">${recents || '<p class="muted-copy">Your recent searches will appear here.</p>'}</div>
+      </section>
+      <section class="suggested-searches">
+        <div class="section-heading"><div><h2>Suggested searches</h2><p>Popular event roles, gear, and production keywords</p></div></div>
+        <div class="suggested-kw-list">${suggestedKeywords.map(kw => `<button class="suggested-kw-chip" type="button" data-action="use-recent" data-value="${esc(kw)}">${esc(kw)}</button>`).join('')}</div>
+      </section>
+      ${sectionHeading('Recommended Creators', 'Verified event producers, designers, and crew', 'View all', 'artists')}
+      <div class="discover-people-carousel" role="list" aria-label="Recommended Creators">${creatorCards || '<div class="empty">No creators match this location.</div>'}</div>
+      <button class="crew-discovery-link" data-page="crews"><span class="crew-discovery-icon">♟</span><span><strong>Find your crew</strong><small>Explore open community circles and open roles</small></span><b>→</b></button>`;
   }
 
   return `${resultHeading}
@@ -1516,6 +1604,7 @@ function discoverPeopleSection() {
       ${people.map(person => {
         const id = crewPersonId(person);
         const following = state.following.includes(`crew-${id}`);
+        const kwList = Array.from(new Set([person.role || 'Creator', ...(Array.isArray(person.interests) ? person.interests : [])].filter(Boolean))).slice(0, 2);
         return `<article class="discover-person-card" role="listitem">
           <button class="discover-person-link" type="button" data-page="crew-person" data-id="${esc(id)}" aria-label="View ${esc(person.name)}'s profile">
             <span class="discover-avatar-wrap">
@@ -1523,8 +1612,7 @@ function discoverPeopleSection() {
               ${person.verified ? `<span class="discover-verified" aria-label="Verified">${checkSvg}</span>` : ''}
             </span>
             <h3>${esc(person.name)}</h3>
-            <p>${esc(person.role || 'Creator')}</p>
-            <span class="discover-location-pill">${pinSvg}<span>${esc(person.city || 'India')}</span></span>
+            <div class="discover-kw-row">${kwList.map(k => `<span class="discover-kw-pill">${esc(k)}</span>`).join('')}</div>
           </button>
           <button class="discover-follow-btn ${following ? 'following' : ''}" type="button" data-action="follow-crew-person" data-id="${esc(id)}" aria-pressed="${following}">${following ? 'Following' : 'Follow'}</button>
         </article>`;
@@ -2771,6 +2859,12 @@ function createChooserPage() {
           <p>Smaller, quick update (up to 160 chars) for an idea, moodboard, or concept you’re exploring.</p>
           <span class="ch-card-cta">Write a quick post</span>
         </button>
+        <button class="ch-card" type="button" data-action="open-create-crew">
+          <div class="ch-card-badge muted">Crew roster</div>
+          <h3>Create a new crew</h3>
+          <p>Build a crew with a photo, roles, and direct contact links for your production team — no group chat clutter.</p>
+          <span class="ch-card-cta">Set up a new crew</span>
+        </button>
       </div>
     </div>
   </div>`;
@@ -2960,11 +3054,25 @@ function createLightPostPage() {
           </div>
         </div>
         <div class="cp-field">
-          <label>Visual reference (optional)</label>
-          <label class="lp-upload-box" for="lp-image-input">
-            <input id="lp-image-input" type="file" accept="image/*" hidden>
-            ${lp.image ? `<img src="${esc(lp.image)}" alt="Post reference">` : '<span>+ Attach reference photo</span>'}
-          </label>
+          <label>Visual references (up to 4 photos)</label>
+          ${(() => {
+            const imgs = Array.isArray(lp.images) && lp.images.length ? lp.images : (lp.image ? [lp.image] : []);
+            const samplePlaceholders = ['assets/post-design-studio.jpg', 'assets/post-sound-stage.jpg', 'assets/post-gallery-night.jpg'];
+            return `<div class="lp-multi-media-grid">
+              ${imgs.map((src, i) => `<div class="lp-media-thumb">
+                <img src="${esc(src)}" alt="Post reference ${i + 1}">
+                <button class="lp-media-remove" type="button" data-action="lp-remove-image" data-index="${i}" aria-label="Remove photo ${i + 1}">×</button>
+              </div>`).join('')}
+              ${imgs.length < 4 ? `<label class="lp-upload-tile" for="lp-image-input">
+                <input id="lp-image-input" type="file" accept="image/*" multiple hidden>
+                <span>+ Add photo</span>
+              </label>` : ''}
+              ${imgs.length === 0 ? samplePlaceholders.map((src, i) => `<button class="lp-sample-tile" type="button" data-action="lp-add-sample-image" data-src="${esc(src)}" aria-label="Use sample visual ${i + 1}">
+                <img src="${esc(src)}" alt="">
+                <span>+ Sample ${i + 1}</span>
+              </button>`).join('') : ''}
+            </div>`;
+          })()}
         </div>
       </div>
     </div>
@@ -4176,6 +4284,11 @@ function circlePage() {
   const memberIds = Array.from(new Set(crew.memberIds || ['rahul', 'anika-rao']));
   const members = memberIds.map(resolveCrewMemberObj);
   const memberCount = Math.max(members.length, Number(crew.memberCount) || members.length);
+  const superAdminId = crew.adminId || 'ansh-kapadia';
+  const coAdmins = Array.isArray(crew.coAdminIds) ? crew.coAdminIds : (memberIds[1] && memberIds[1] !== superAdminId ? [memberIds[1]] : []);
+  const selfIsSuperAdmin = superAdminId === 'ansh-kapadia';
+  const selfIsAdmin = selfIsSuperAdmin || coAdmins.includes('ansh-kapadia');
+  const isPrivate = Boolean(crew.isPrivate);
 
   return `${backButton('Crew & Circles')}
     <article class="crew-info-page">
@@ -4184,26 +4297,43 @@ function circlePage() {
           <img src="${esc(crew.photo || crewPhotoPresets[0])}" alt="${esc(crew.name)}">
         </div>
         <h1>${esc(crew.name)}</h1>
-        <p class="crew-info-meta">${memberCount} ${memberCount === 1 ? 'member' : 'members'}${crew.location ? ` · ${esc(cleanLocation(crew.location))}` : ''}</p>
+        <p class="crew-info-meta">${memberCount} ${memberCount === 1 ? 'member' : 'members'}${crew.location ? ` · ${esc(cleanLocation(crew.location))}` : ''} · ${isPrivate ? 'Private crew' : 'Public crew'}</p>
         ${crew.description ? `<p class="crew-info-desc">${esc(crew.description)}</p>` : ''}
         <div class="crew-info-actions">
           <button class="primary-button ${joined ? 'in-crew' : ''}" type="button" data-action="circle-join" data-id="${esc(crew.id)}" aria-pressed="${joined}">
-            ${joined ? 'In Crew ✓' : 'Join Crew'}
+            ${joined ? 'In crew' : 'Join crew'}
           </button>
-          <button class="secondary-button" type="button" data-action="circle-share" data-id="${esc(crew.id)}">Share Info</button>
+          <button class="secondary-button" type="button" data-action="open-crew-add-people" data-id="${esc(crew.id)}">Add people</button>
+        </div>
+      </section>
+
+      <section class="crew-settings-card" aria-label="Crew settings">
+        <div class="crew-settings-row">
+          <div>
+            <strong>Crew visibility</strong>
+            <small>${isPrivate ? 'Private · Invite only for approved crew' : 'Public · Open for event professionals to discover'}</small>
+          </div>
+          ${selfIsAdmin
+            ? `<button class="pd-switch ${isPrivate ? '' : 'on'}" type="button" role="switch" aria-checked="${!isPrivate}" data-action="toggle-crew-visibility" data-id="${esc(crew.id)}" aria-label="Toggle public or private crew"><span></span></button>`
+            : `<span class="crew-vis-pill">${isPrivate ? 'Private' : 'Public'}</span>`}
+        </div>
+        <div class="crew-settings-meta-row">
+          <span class="crew-role-hint">${selfIsSuperAdmin ? 'You are Super Admin · Long-press any member to manage roles' : selfIsAdmin ? 'You are Admin · Long-press any member to manage roles' : 'Direct connect only · No group chat'}</span>
+          <button class="text-action" type="button" data-action="circle-share" data-id="${esc(crew.id)}">Copy invite</button>
         </div>
       </section>
 
       <section class="crew-info-members" aria-labelledby="crew-members-heading">
         <div class="crew-info-sec-head">
-          <h2 id="crew-members-heading">CREW MEMBERS</h2>
-          <span>${memberCount} ${memberCount === 1 ? 'Member' : 'Members'}</span>
+          <h2 id="crew-members-heading">Crew members</h2>
+          <span>${memberCount} ${memberCount === 1 ? 'member' : 'members'}</span>
         </div>
         <div class="crew-members-list">
           ${members.map(member => {
-            const isAdmin = member.id === crew.adminId;
+            const isSuperAdmin = member.id === superAdminId;
+            const isAdmin = !isSuperAdmin && coAdmins.includes(member.id);
             const isSelf = member.id === 'ansh-kapadia';
-            return `<div class="crew-member-row">
+            return `<div class="crew-member-row ${isSuperAdmin ? 'is-super-admin' : isAdmin ? 'is-admin' : ''}" data-crew-member-hold="1" data-crew-id="${esc(crew.id)}" data-member-id="${esc(member.id)}" data-member-name="${esc(member.name)}" data-member-role="${esc(member.role)}" data-member-handle="${esc(member.handle)}" data-member-avatar="${esc(member.avatar || '')}" data-is-super="${isSuperAdmin ? '1' : '0'}" data-is-admin="${isAdmin ? '1' : '0'}" data-can-manage="${selfIsAdmin ? '1' : '0'}">
               <button class="crew-member-main" type="button" data-page="${isSelf ? 'profile' : 'crew-person'}" ${isSelf ? '' : `data-id="${esc(member.id)}"`}>
                 <span class="crew-member-avatar">
                   ${member.avatar ? `<img src="${esc(member.avatar)}" alt="${esc(member.name)}">` : `<span>${esc(initials(member.name))}</span>`}
@@ -4211,12 +4341,15 @@ function circlePage() {
                 <span class="crew-member-copy">
                   <span class="crew-member-name-row">
                     <strong>${esc(member.name)}</strong>
-                    ${isAdmin ? '<em class="crew-admin-badge">Admin</em>' : ''}
+                    ${isSuperAdmin ? '<em class="crew-super-admin-badge">Super Admin</em>' : isAdmin ? '<em class="crew-admin-badge">Admin</em>' : ''}
                   </span>
                   <small>${esc(member.role)} · ${esc(member.handle)}</small>
                 </span>
               </button>
-              ${!isSelf ? `<button class="crew-member-connect-btn" type="button" data-action="open-connect-modal" data-id="${esc(member.id)}" data-name="${esc(member.name)}" data-handle="${esc(member.handle)}" data-avatar="${esc(member.avatar)}">Connect</button>` : '<span class="crew-self-tag">You</span>'}
+              <div class="crew-member-right">
+                ${!isSelf ? `<button class="crew-member-connect-btn" type="button" data-action="open-connect-modal" data-id="${esc(member.id)}" data-name="${esc(member.name)}" data-handle="${esc(member.handle)}" data-avatar="${esc(member.avatar || '')}">Connect</button>` : '<span class="crew-self-tag">You</span>'}
+                ${selfIsAdmin && !isSelf && !isSuperAdmin ? `<button class="crew-member-role-btn" type="button" data-action="open-crew-member-modal" data-crew-id="${esc(crew.id)}" data-id="${esc(member.id)}" data-name="${esc(member.name)}" data-role="${esc(member.role)}" data-handle="${esc(member.handle)}" data-avatar="${esc(member.avatar || '')}" data-is-super="0" data-is-admin="${isAdmin ? '1' : '0'}" aria-label="Manage ${esc(member.name)} role">•••</button>` : ''}
+              </div>
             </div>`;
           }).join('')}
         </div>
@@ -4256,7 +4389,7 @@ function createCrewPage() {
           </label>
           <input id="crew-photo-input" type="file" accept="image/*" hidden>
           <div class="cc-name-wrap">
-            <label for="crew-name-input">CREW NAME</label>
+            <label for="crew-name-input">Crew name</label>
             <input id="crew-name-input" type="text" maxlength="48" value="${esc(draft.name)}" placeholder="e.g. Main Stage Rigging" autocomplete="off">
           </div>
         </div>
@@ -4266,19 +4399,19 @@ function createCrewPage() {
         </div>
 
         <div class="cc-field">
-          <label for="crew-desc-input">CREW INFO</label>
-          <textarea id="crew-desc-input" rows="2" maxlength="160" placeholder="What this crew does (no group chat — info &amp; direct connect only)">${esc(draft.description)}</textarea>
+          <label for="crew-desc-input">Crew info</label>
+          <textarea id="crew-desc-input" rows="2" maxlength="160" placeholder="What this crew does (info &amp; direct connect only)">${esc(draft.description)}</textarea>
         </div>
 
         <div class="cc-field">
-          <label for="crew-loc-input">BASE LOCATION</label>
+          <label for="crew-loc-input">Base location</label>
           <input id="crew-loc-input" type="text" maxlength="60" value="${esc(draft.location)}" placeholder="City or venue hub">
         </div>
       </section>
 
       <section class="cc-selected-strip" aria-label="Selected crew members">
         <div class="cc-sec-head">
-          <h2>MEMBERS ADDED</h2>
+          <h2>Members added</h2>
           <span id="cc-selected-count">${selectedMembers.length} selected</span>
         </div>
         <div class="cc-selected-avatars" id="cc-selected-avatars">
@@ -4292,9 +4425,9 @@ function createCrewPage() {
       </section>
 
       <section class="cc-members-picker">
-        <div class="cc-search-wrap">
-          <span aria-hidden="true">⌕</span>
-          <input id="crew-member-search" type="search" value="${esc(draft.search)}" placeholder="Search people by name, @handle, or role..." autocomplete="off">
+        <div class="cc-search-box">
+          ${disciplineIcons.search}
+          <input id="crew-member-search" type="search" enterkeyhint="search" value="${esc(draft.search)}" placeholder="Search people by name, @handle, or role" autocomplete="off">
         </div>
         <div class="cc-people-list" id="cc-people-list">
           ${filteredPeople.map((p, idx) => {
@@ -4648,46 +4781,102 @@ function renderOtherProfilePage(profile) {
       </button>` : ''}
 
       <div class="op-actions">
-        <button class="op-follow-pill ${followed ? 'in-circle' : ''}" type="button" data-action="${esc(profile.followAction || 'follow-crew-person')}" data-id="${esc(profile.id)}" aria-pressed="${followed}">
-          ${followed
-            ? `<span class="op-circle-icon">${otherProfileIcons.checkCircle}</span><span>In Circle</span><span class="op-chevron-down">${otherProfileIcons.chevronDown}</span>`
-            : `<span class="op-follow-icon">${otherProfileIcons.userPlus}</span><span>Add to Circle</span>`}
-        </button>
+        <div class="op-circle-menu-wrap ${otherProfileCircleMenuOpen ? 'open' : ''}">
+          <button class="op-follow-pill ${followed ? 'in-circle' : ''}" type="button" data-action="toggle-other-circle-menu" aria-expanded="${Boolean(otherProfileCircleMenuOpen)}" aria-haspopup="menu">
+            <span>${followed ? 'In Circle' : 'Add to Circle'}</span>
+            <span class="op-chevron-down" aria-hidden="true">${otherProfileIcons.chevronDown}</span>
+          </button>
+          ${otherProfileCircleMenuOpen ? `<div class="op-circle-dropdown" role="menu">
+            <button class="op-circle-opt" type="button" role="menuitem" data-action="${esc(profile.followAction || 'follow-crew-person')}" data-id="${esc(profile.id)}">
+              <span>${followed ? 'Following' : 'Follow'}</span>
+              ${followed ? '<em>✓</em>' : ''}
+            </button>
+            <button class="op-circle-opt" type="button" role="menuitem" data-action="${esc(profile.followAction || 'follow-crew-person')}" data-id="${esc(profile.id)}">
+              <span>${followed ? 'In your circle' : 'Add to circle'}</span>
+              ${followed ? '<em>✓</em>' : ''}
+            </button>
+            ${followed ? `<button class="op-circle-opt accent" type="button" role="menuitem" data-action="add-person-to-new-crew" data-id="${esc(profile.id)}" data-name="${esc(profile.name)}">
+              <span>Add to crew</span>
+              <em>+</em>
+            </button>` : ''}
+          </div>` : ''}
+        </div>
         <button class="op-connect-pill" type="button" data-action="open-connect-modal" data-id="${esc(profile.id)}" data-name="${esc(profile.name)}" data-handle="${esc(normalizeHandle(profile.handle))}" data-avatar="${esc(profile.avatar || '')}">
           <span>Connect</span>
         </button>
       </div>
     </section>
 
-    <section class="op-portfolio-section" aria-label="Portfolio works">
-      <div class="op-portfolio-head">
-        <div>
-          <h2>Portfolio</h2>
-          <span>${displayItems.length} Works</span>
+    <section class="op-portfolio-section" aria-label="Portfolio and posts">
+      ${(() => {
+        const normHandle = normalizeHandle(profile.handle);
+        const firstName = String(profile.name || '').trim().toLowerCase().split(/\s+/)[0];
+        const matchedPosts = state.feedPosts.filter(p =>
+          normalizeHandle(p.handle) === normHandle
+          || String(p.author || '').trim().toLowerCase().startsWith(firstName)
+        );
+        const personPosts = matchedPosts.length ? matchedPosts : [
+          {
+            id: `sample-post-${profile.id}`,
+            title: `${profile.role || 'Stage'} Build Notes`,
+            body: `Sharing behind-the-scenes lighting tests and acoustic rig layout from our latest production in ${locationList[0] || 'Mumbai'}.`,
+            image: 'assets/post-sound-stage.jpg',
+            location: locationList[0] || 'Mumbai',
+            time: 'Oct 2026',
+            tag: 'Idea',
+            targetPage: 'post',
+            targetId: 'fp3'
+          }
+        ];
+        return `<div class="up-segmented op-work-tabs" role="tablist" aria-label="Creator works">
+          <button class="up-seg-btn ${otherProfileWorkTab === 'projects' ? 'active' : ''}" type="button" data-action="set-other-work-tab" data-value="projects" role="tab" aria-selected="${otherProfileWorkTab === 'projects'}">
+            <span>Projects</span><em>${displayItems.length}</em>
+          </button>
+          <button class="up-seg-btn ${otherProfileWorkTab === 'posts' ? 'active' : ''}" type="button" data-action="set-other-work-tab" data-value="posts" role="tab" aria-selected="${otherProfileWorkTab === 'posts'}">
+            <span>Posts</span><em>${personPosts.length}</em>
+          </button>
         </div>
-        <button class="profile-filter-trigger ${hasOtherFilter || otherProfileFilterOpen ? 'active' : ''}" type="button" data-action="toggle-other-profile-filter" aria-expanded="${otherProfileFilterOpen}">
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 4h12M4 8h8M6 12h4"/></svg>
-          <span>Filter${hasOtherFilter ? ' •' : ''}</span>
-        </button>
-      </div>
-      ${otherProfileFilterOpen ? `<div class="profile-filter-panel">
-        <div class="pfp-group">
-          <span class="pfp-label">CATEGORY</span>
-          <div class="pfp-pills">
-            ${catOptions.map(cat => `<button class="up-subcat-pill ${otherProfileCategoryFilter === cat ? 'active' : ''}" type="button" data-action="set-other-cat-filter" data-value="${esc(cat)}">${esc(cat)}</button>`).join('')}
+        <div class="op-portfolio-head">
+          <div>
+            <h2>${otherProfileWorkTab === 'posts' ? 'Posts' : 'Portfolio'}</h2>
+            <span>${otherProfileWorkTab === 'posts' ? `${personPosts.length} ${personPosts.length === 1 ? 'post' : 'posts'}` : `${displayItems.length} works`}</span>
           </div>
+          ${otherProfileWorkTab === 'projects' ? `<button class="profile-filter-trigger ${hasOtherFilter || otherProfileFilterOpen ? 'active' : ''}" type="button" data-action="toggle-other-profile-filter" aria-expanded="${otherProfileFilterOpen}">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 4h12M4 8h8M6 12h4"/></svg>
+            <span>Filter${hasOtherFilter ? ' •' : ''}</span>
+          </button>` : ''}
         </div>
-        <div class="pfp-group">
-          <span class="pfp-label">PLACE / LOCATION</span>
-          <div class="pfp-pills">
-            ${placeOptions.map(loc => `<button class="up-subcat-pill ${otherProfilePlaceFilter === loc ? 'active' : ''}" type="button" data-action="set-other-place-filter" data-value="${esc(loc)}">${esc(loc)}</button>`).join('')}
+        ${otherProfileWorkTab === 'posts' ? `<div class="up-cards-stack">
+          ${personPosts.map(p => ownSpotCard({
+            id: p.id,
+            badge: p.kind === 'post' ? (p.tag || 'Post') : 'Post',
+            image: p.image || (p.images && p.images[0]) || 'assets/post-design-studio.jpg',
+            title: p.title || 'Update',
+            excerpt: p.body || '',
+            location: p.location || locationList[0] || 'Mumbai',
+            time: p.time || 'Oct 2026',
+            targetPage: 'post',
+            targetId: p.targetId || p.id
+          })).join('')}
+        </div>` : `${otherProfileFilterOpen ? `<div class="profile-filter-panel">
+          <div class="pfp-group">
+            <span class="pfp-label">Category</span>
+            <div class="pfp-pills">
+              ${catOptions.map(cat => `<button class="up-subcat-pill ${otherProfileCategoryFilter === cat ? 'active' : ''}" type="button" data-action="set-other-cat-filter" data-value="${esc(cat)}">${esc(cat)}</button>`).join('')}
+            </div>
           </div>
-        </div>
-      </div>` : ''}
-      <div class="op-masonry-grid">
-        <div class="op-masonry-col">${col1.map(item => renderMasonryCard(item, followed)).join('')}</div>
-        <div class="op-masonry-col">${col2.map(item => renderMasonryCard(item, followed)).join('')}</div>
-      </div>
+          <div class="pfp-group">
+            <span class="pfp-label">Place / Location</span>
+            <div class="pfp-pills">
+              ${placeOptions.map(loc => `<button class="up-subcat-pill ${otherProfilePlaceFilter === loc ? 'active' : ''}" type="button" data-action="set-other-place-filter" data-value="${esc(loc)}">${esc(loc)}</button>`).join('')}
+            </div>
+          </div>
+        </div>` : ''}
+        <div class="op-masonry-grid">
+          <div class="op-masonry-col">${col1.map(item => renderMasonryCard(item, followed)).join('')}</div>
+          <div class="op-masonry-col">${col2.map(item => renderMasonryCard(item, followed)).join('')}</div>
+        </div>`}`;
+      })()}
     </section>
   </div>`;
 }
@@ -4771,7 +4960,7 @@ function splashPage() {
       <span class="auth-splash-rule" aria-hidden="true"></span>
       <h1 class="auth-splash-title">TRUSS</h1>
       <p class="auth-splash-sub">Verified portfolios, stage credits, and production crews in one place.</p>
-      <span class="auth-splash-enter">Enter Truss <span aria-hidden="true">→</span></span>
+      <span class="auth-splash-enter">Enter Truss</span>
     </div>
   </div>`;
 }
@@ -5451,6 +5640,123 @@ app.addEventListener('click', async event => {
         editEntryDraft.topic = editEntryDraft.topic === val ? '' : val;
         render();
       }
+    } else if (action === 'toggle-other-circle-menu') {
+      otherProfileCircleMenuOpen = !otherProfileCircleMenuOpen;
+      render();
+    } else if (action === 'set-other-work-tab') {
+      otherProfileWorkTab = actionButton.dataset.value || 'projects';
+      otherProfileCircleMenuOpen = false;
+      render();
+    } else if (action === 'add-person-to-new-crew') {
+      otherProfileCircleMenuOpen = false;
+      resetCrewDraft();
+      const draft = getCrewDraft();
+      if (id && !draft.memberIds.includes(id)) draft.memberIds.push(id);
+      go('create-crew');
+      toast(`Added ${actionButton.dataset.name || 'member'} to new crew draft`);
+    } else if (action === 'open-crew-add-people') {
+      crewAddPeopleModalCrewId = id;
+      render();
+    } else if (action === 'close-crew-add-modal') {
+      if (event.target.closest('.connect-modal-sheet') && !event.target.closest('.sm-close-btn')) return;
+      crewAddPeopleModalCrewId = null;
+      render();
+    } else if (action === 'add-person-to-crew') {
+      const cId = actionButton.dataset.crewId || crewAddPeopleModalCrewId;
+      const allCrews = getAllCrewsList();
+      const crew = allCrews.find(c => c.id === cId);
+      if (crew && id) {
+        crew.memberIds = Array.from(new Set([...(crew.memberIds || []), id]));
+        if (!save()) return;
+        render();
+        toast('Added to crew');
+      }
+    } else if (action === 'toggle-crew-visibility') {
+      const allCrews = getAllCrewsList();
+      const crew = allCrews.find(c => c.id === id);
+      if (crew) {
+        crew.isPrivate = !crew.isPrivate;
+        if (!save()) return;
+        render();
+        toast(crew.isPrivate ? 'Crew set to Private' : 'Crew set to Public');
+      }
+    } else if (action === 'open-crew-member-modal') {
+      crewMemberActionTarget = {
+        crewId: actionButton.dataset.crewId || selectedId,
+        memberId: id,
+        memberName: actionButton.dataset.name || 'Crew Member',
+        memberRole: actionButton.dataset.role || 'Crew',
+        memberHandle: actionButton.dataset.handle || '',
+        memberAvatar: actionButton.dataset.avatar || '',
+        isSuperAdmin: actionButton.dataset.isSuper === '1',
+        isAdmin: actionButton.dataset.isAdmin === '1',
+        canManage: true
+      };
+      render();
+    } else if (action === 'close-crew-member-modal') {
+      if (event.target.closest('.connect-modal-sheet') && !event.target.closest('.sm-close-btn')) return;
+      crewMemberActionTarget = null;
+      render();
+    } else if (action === 'toggle-crew-member-admin') {
+      const cId = actionButton.dataset.crewId;
+      const crew = getAllCrewsList().find(c => c.id === cId);
+      if (crew && id) {
+        const list = Array.isArray(crew.coAdminIds) ? [...crew.coAdminIds] : [];
+        const idx = list.indexOf(id);
+        if (idx >= 0) {
+          list.splice(idx, 1);
+          toast('Dismissed as Admin');
+        } else {
+          list.push(id);
+          toast('Promoted to Crew Admin');
+        }
+        crew.coAdminIds = list;
+        crewMemberActionTarget = null;
+        if (!save()) return;
+        render();
+      }
+    } else if (action === 'remove-crew-member-from-crew') {
+      const cId = actionButton.dataset.crewId;
+      const crew = getAllCrewsList().find(c => c.id === cId);
+      if (crew && id) {
+        crew.memberIds = (crew.memberIds || []).filter(m => m !== id);
+        if (Array.isArray(crew.coAdminIds)) crew.coAdminIds = crew.coAdminIds.filter(m => m !== id);
+        crewMemberActionTarget = null;
+        if (!save()) return;
+        render();
+        toast('Removed from crew');
+      }
+    } else if (action === 'crew-member-connect-from-sheet') {
+      crewMemberActionTarget = null;
+      const personName = actionButton.dataset.name || 'Crew Member';
+      const personHandle = actionButton.dataset.handle || '';
+      const personAvatar = actionButton.dataset.avatar || '';
+      connectModalProfile = {
+        id: id || personName,
+        name: personName,
+        handle: personHandle,
+        avatar: personAvatar,
+        contacts: getPersonContacts(id || personName, personName, personHandle)
+      };
+      render();
+    } else if (action === 'lp-add-sample-image') {
+      const lp = getLightPostDraft();
+      const src = actionButton.dataset.src || '';
+      if (src) {
+        if (!Array.isArray(lp.images)) lp.images = lp.image ? [lp.image] : [];
+        if (lp.images.length < 4 && !lp.images.includes(src)) {
+          lp.images.push(src);
+          lp.image = lp.images[0];
+          render();
+        }
+      }
+    } else if (action === 'lp-remove-image') {
+      const lp = getLightPostDraft();
+      const idx = Number(actionButton.dataset.index);
+      if (!Array.isArray(lp.images)) lp.images = lp.image ? [lp.image] : [];
+      if (!Number.isNaN(idx)) lp.images.splice(idx, 1);
+      lp.image = lp.images[0] || '';
+      render();
     }
     else if (action === 'feed-comments') go('post', id);
     else if (action === 'feed-share') {
@@ -5786,8 +6092,8 @@ app.addEventListener('click', async event => {
         tag: lp.keyword || 'Idea',
         tags: [lp.keyword ? `#${lp.keyword.toLowerCase()}` : '#idea', ...(lp.topic ? [`#${lp.topic.toLowerCase().replace(/[^a-z0-9]+/g, '')}`] : [])],
         avatar: state.profile.avatar || defaultUserAvatar,
-        image: lp.image || 'assets/post-design-studio.jpg',
-        images: [lp.image || 'assets/post-design-studio.jpg'],
+        image: (Array.isArray(lp.images) && lp.images[0]) || lp.image || 'assets/post-design-studio.jpg',
+        images: (Array.isArray(lp.images) && lp.images.length) ? [...lp.images] : [lp.image || 'assets/post-design-studio.jpg'],
         body,
         projectMeta: {
           postType: lp.keyword || 'Idea',
@@ -6739,12 +7045,22 @@ app.addEventListener('input', event => {
 app.addEventListener('change', async event => {
   if (event.target.id === 'lp-image-input' && page === 'create-post-light') {
     try {
-      const img = await readImage(event.target);
-      if (img) {
-        getLightPostDraft().image = img;
-        render();
-        toast('Reference photo attached.');
+      const lp = getLightPostDraft();
+      if (!Array.isArray(lp.images)) lp.images = lp.image ? [lp.image] : [];
+      const files = Array.from(event.target.files || []).slice(0, Math.max(0, 4 - lp.images.length));
+      for (const file of files) {
+        if (!file.type.startsWith('image/') || file.size > 1500000) continue;
+        const dataUrl = await new Promise((res, rej) => {
+          const r = new FileReader();
+          r.onload = () => res(String(r.result));
+          r.onerror = () => rej(new Error('Could not read image'));
+          r.readAsDataURL(file);
+        });
+        if (dataUrl) lp.images.push(dataUrl);
       }
+      lp.image = lp.images[0] || '';
+      render();
+      if (files.length) toast(`${files.length} ${files.length === 1 ? 'photo' : 'photos'} attached`);
     } catch (error) {
       toast(error.message);
     }
@@ -6909,6 +7225,45 @@ document.addEventListener('keydown', event => {
     postFlow.albumMenuOpen = false;
     render();
   }
+  if (event.key === 'Escape' && (otherProfileCircleMenuOpen || crewMemberActionTarget || crewAddPeopleModalCrewId)) {
+    otherProfileCircleMenuOpen = false;
+    crewMemberActionTarget = null;
+    crewAddPeopleModalCrewId = null;
+    render();
+  }
+});
+
+// Long-press (500ms) or right-click on any crew member row opens the Admin / Member action modal (WhatsApp Group Info pattern)
+let crewHoldTimer = null;
+function openCrewHoldFromRow(row) {
+  if (!row || row.dataset.memberId === 'ansh-kapadia') return;
+  crewMemberActionTarget = {
+    crewId: row.dataset.crewId || selectedId,
+    memberId: row.dataset.memberId || '',
+    memberName: row.dataset.memberName || 'Crew Member',
+    memberRole: row.dataset.memberRole || 'Crew',
+    memberHandle: row.dataset.memberHandle || '',
+    memberAvatar: row.dataset.memberAvatar || '',
+    isSuperAdmin: row.dataset.isSuper === '1',
+    isAdmin: row.dataset.isAdmin === '1',
+    canManage: row.dataset.canManage === '1'
+  };
+  render();
+}
+app.addEventListener('pointerdown', event => {
+  const row = event.target.closest('[data-crew-member-hold]');
+  if (!row || event.target.closest('button[data-action]')) return;
+  window.clearTimeout(crewHoldTimer);
+  crewHoldTimer = window.setTimeout(() => openCrewHoldFromRow(row), 500);
+});
+['pointerup', 'pointerleave', 'pointercancel'].forEach(evt => {
+  app.addEventListener(evt, () => { window.clearTimeout(crewHoldTimer); crewHoldTimer = null; });
+});
+app.addEventListener('contextmenu', event => {
+  const row = event.target.closest('[data-crew-member-hold]');
+  if (!row) return;
+  event.preventDefault();
+  openCrewHoldFromRow(row);
 });
 
 updateAndroidClock();
