@@ -11257,3 +11257,553 @@ button:not(:disabled):active, [role="button"]:active, .ch-card:active, .pd-cat-c
   .circle-directory-title { font-size: var(--primitive-typography-size-caption); }
   .circle-directory-meta { font-size: var(--primitive-typography-size-caption); }
 }
+
+
+/* === TRUSS v2.7 OVERRIDES: Flat Crew Lists, Icons, Dark Gray In-Crew, Full-Page Add People, Plain Creator Spec, Gray Pin === */
+body, button, input, textarea, select {
+  font-family: var(--font-sans) !important;
+}
+
+/* Fix pin icon color: simple gray on transparent background matching adjacent text */
+.ep-input-icon.pin,
+.pin-icon,
+.card-location svg,
+.meta-location svg,
+.discover-pin svg,
+.op-meta-pin svg {
+  color: var(--text-muted) !important;
+  background: transparent !important;
+}
+.card-location svg path,
+.card-location svg circle,
+.meta-location svg path,
+.meta-location svg circle {
+  fill: none !important;
+  stroke: currentColor !important;
+}
+
+/* Recommended Creators card: primary specialization as plain gray text (no pill) */
+.discover-primary-spec {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  line-height: 1.35;
+  margin-top: 2px;
+  text-align: center;
+  display: block;
+}
+
+/* Crew Info Top Bar: back arrow only + top-right search & 3-dot menu */
+.crew-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px 6px;
+  position: relative;
+  z-index: 25;
+}
+.crew-top-icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 9999px;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.crew-top-icon-btn:hover { background: var(--bg-chip); }
+.crew-top-right { display: flex; align-items: center; gap: 4px; position: relative; }
+.crew-more-popover {
+  position: absolute;
+  top: 44px;
+  right: 0;
+  min-width: 188px;
+  background: #FFFFFF;
+  border: 1px solid var(--border-hairline);
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(11, 11, 12, 0.14);
+  padding: 6px;
+  z-index: 60;
+}
+.crew-more-item {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 500;
+  padding: 10px 12px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+}
+.crew-more-item:hover { background: var(--bg-canvas-form); }
+.crew-more-item.danger { color: var(--status-critical); }
+.crew-more-item svg { width: 17px; height: 17px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.8; }
+
+.crew-inline-search {
+  margin: 0 12px 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-canvas-form);
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+  padding: 8px 12px;
+}
+.crew-inline-search input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-size: 14px;
+  color: var(--text-primary);
+  outline: none;
+}
+
+/* Clickable Crew Avatar with subtle edit camera badge */
+.crew-info-avatar-btn {
+  position: relative;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  display: inline-block;
+}
+.crew-avatar-edit-badge {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  background: #141417;
+  color: #FFFFFF;
+  border: 2px solid #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.crew-avatar-edit-badge svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; }
+
+/* Dark gray "Already in crew" button + icon-equipped Add people button */
+.primary-button.in-crew {
+  background: #3A3A42 !important;
+  color: #FFFFFF !important;
+  border-color: #3A3A42 !important;
+}
+.crew-action-with-icon {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.crew-action-with-icon svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+}
+
+/* Remove individual containers from Crew Members list */
+.crew-members-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0 !important;
+}
+.crew-member-row,
+.crew-member-row.is-super-admin,
+.crew-member-row.is-admin {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid var(--border-hairline) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 12px 2px !important;
+}
+.crew-member-row:last-child { border-bottom: none !important; }
+
+/* Remove individual containers from Member Options sheet + add leading icons */
+.mm-list.mm-flat {
+  display: flex;
+  flex-direction: column;
+  gap: 0 !important;
+}
+.mm-list.mm-flat .mm-row {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid var(--border-hairline) !important;
+  border-radius: 0 !important;
+  padding: 14px 4px !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 12px !important;
+  text-align: left !important;
+}
+.mm-list.mm-flat .mm-row:last-child { border-bottom: none !important; }
+.mm-row-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.mm-row.danger .mm-row-icon { color: var(--status-critical); }
+.mm-row-icon svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.mm-row-copy { display: flex; flex-direction: column; gap: 2px; }
+
+/* Visible brand icons inside Connect Directly modal */
+.cm-channel-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+}
+.cm-channel-icon svg {
+  width: 22px !important;
+  height: 22px !important;
+  display: block;
+}
+.cm-channel-icon.whatsapp { background: #E7F9EE; color: #16A34A; }
+.cm-channel-icon.instagram { background: #FCE7F3; color: #DB2777; }
+.cm-channel-icon.email { background: #F1F5F9; color: #0F172A; }
+
+/* Full-Page Add People Screen (flat rows, no individual containers, icon action) */
+.crew-add-page {
+  min-height: 100%;
+  background: var(--bg-canvas-pure);
+  display: flex;
+  flex-direction: column;
+}
+.crew-add-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 12px 8px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+.crew-add-header h1 { font-size: 18px; font-weight: 700; margin: 0; }
+.crew-add-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.crew-add-flat-list {
+  display: flex;
+  flex-direction: column;
+  padding: 0 12px 24px;
+}
+.crew-add-flat-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 2px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+.crew-add-flat-row:last-child { border-bottom: none; }
+.crew-add-icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.crew-add-icon-btn:hover { background: var(--bg-chip); }
+.crew-add-icon-btn.pending { color: var(--status-warning); border-color: #FDE68A; background: #FFFBEB; }
+.crew-add-icon-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; }
+
+/* Pending Super Admin Join Request row */
+.crew-req-bar {
+  margin: 0 12px 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--bg-canvas-form);
+  border: 1px solid var(--border-hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.crew-req-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+.crew-req-btns { display: flex; gap: 6px; }
+.crew-req-allow {
+  border: none; background: #0B0B0C; color: #fff; font-size: 12px; font-weight: 600;
+  padding: 6px 12px; border-radius: 9999px; cursor: pointer;
+}
+.crew-req-deny {
+  border: 1px solid var(--border-strong); background: #fff; color: var(--text-secondary);
+  font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 9999px; cursor: pointer;
+}
+
+
+/* === TRUSS v2.8 OVERRIDES: Portfolio Form (Organizer, Vendor Name+Cat, No Pills on Close/Hide/Add), Edit Project Photos & Vendors, Unified pf-header Top Bar === */
+
+/* Remove pill outline & background on Hide, Close, and Add (+ icon) buttons in Portfolio & Edit Project */
+.cp-disclosure-btn > span {
+  background: transparent !important;
+  border: none !important;
+  padding: 4px !important;
+  color: var(--text-secondary) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  white-space: nowrap !important;
+}
+.cp-disclosure-btn > span svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.cp-add-vendor-btn {
+  background: transparent !important;
+  border: none !important;
+  padding: 4px 2px !important;
+  color: var(--text-primary) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  cursor: pointer;
+}
+.cp-add-vendor-btn.is-close {
+  color: var(--text-muted) !important;
+}
+
+/* Edit Project Photo Strip */
+.ee-photos-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+}
+.ee-photo-thumb {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-canvas-form);
+}
+.ee-photo-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.ee-photo-remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  border: none;
+  background: rgba(11, 11, 12, 0.78);
+  color: #FFFFFF;
+  font-size: 14px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.ee-photo-add {
+  aspect-ratio: 4 / 3;
+  border-radius: 10px;
+  border: 1.5px dashed var(--border-strong);
+  background: var(--bg-canvas-form);
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ee-photo-add svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
+
+/* Unified pf-header style across Project & sub-pages */
+.unified-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  padding: 0 12px;
+  background: var(--bg-canvas-pure);
+  border-bottom: 1px solid var(--border-hairline);
+  position: sticky;
+  top: 0;
+  z-index: 25;
+}
+.unified-page-header .uph-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.unified-page-header h1 {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.unified-page-header .uph-right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+
+/* === TRUSS v2.9 OVERRIDES: Owner Project Credit Requests + Truss-System Flat Notifications (Zero › Arrows) === */
+.pbtp-pending-group {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-hairline);
+}
+.pbtp-pending-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--status-warning);
+  margin-bottom: 8px;
+  display: block;
+}
+.pbtp-req-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border-hairline);
+}
+.pbtp-req-card:last-child { border-bottom: none; }
+.pbtp-req-person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  width: 100%;
+}
+.pbtp-req-actions {
+  display: flex;
+  gap: 8px;
+  padding-left: 56px;
+}
+.pbtp-req-approve {
+  border: none;
+  background: #0B0B0C;
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 9999px;
+  cursor: pointer;
+}
+.pbtp-req-decline {
+  border: 1px solid var(--border-strong);
+  background: #FFFFFF;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 9999px;
+  cursor: pointer;
+}
+
+/* Redesigned Truss Notifications Page (Flat, clean, zero arrows) */
+.notif-page-wrap {
+  min-height: 100%;
+  background: var(--bg-canvas-pure);
+}
+.notif-flat-list {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 12px 24px;
+}
+.notif-flat-row {
+  width: 100%;
+  border: none;
+  background: transparent;
+  border-bottom: 1px solid var(--border-hairline);
+  padding: 14px 4px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.notif-flat-row:last-child { border-bottom: none; }
+.notif-flat-row:hover { background: var(--bg-canvas-form); }
+.notif-avatar-box {
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  overflow: hidden;
+  background: var(--bg-canvas-form);
+  border: 1px solid var(--border-hairline);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--text-primary);
+}
+.notif-avatar-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.notif-avatar-box svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.notif-copy { flex: 1; min-width: 0; }
+.notif-copy p { margin: 0; font-size: 14px; line-height: 1.4; color: var(--text-primary); font-weight: 500; }
+.notif-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.notif-tag-credit {
+  color: var(--accent-primary);
+  font-weight: 600;
+}
+.notif-unread-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--accent-primary);
+  margin-top: 6px;
+  flex-shrink: 0;
+}

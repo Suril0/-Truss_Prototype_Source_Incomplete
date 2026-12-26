@@ -193,9 +193,15 @@ const seed = {
     { id: 'a3', name: 'keshav', role: 'deep house · artist', city: 'Delhi', followers: '32.2K', shows: 'Playing Saturday' }
   ],
   notifications: [
-    { id: 'n1', text: 'Your profile is ready to share.', page: 'profile' },
-    { id: 'n2', text: 'New events were added near Delhi.', page: 'events' }
+    { id: 'n-credit-1', type: 'credit-request', actor: 'Rohan Varma', avatar: 'assets/avatar-rohan.jpg', text: 'Rohan Varma requested project credit on Designer Jamming', time: '4m ago', page: 'post', targetId: 'fp1', unread: true },
+    { id: 'n1', type: 'system', text: 'Your profile is ready to share.', time: '2h ago', page: 'profile' },
+    { id: 'n2', type: 'system', text: 'New events were added near Delhi.', time: 'Yesterday', page: 'events' }
   ],
+  incomingCreditRequests: {
+    fp1: [
+      { id: 'cr-rohan', personId: 'rohan-varma', name: 'Rohan Varma', handle: '@rohan.varma', role: 'Stage & Lighting Tech', avatar: 'assets/avatar-rohan.jpg', requestedAt: '4m ago' }
+    ]
+  },
   recentSearches: ['rahul singh', 'JNS Stadium', 'design'],
   commentsByPost: {
     fp1: [{ author: 'Mira Shah', text: 'This looks like a great night for the design community.', time: '12m ago' }],
@@ -396,6 +402,12 @@ try {
   state.circleMembers = Array.isArray(state.circleMembers) ? state.circleMembers : [];
   state.customCrews = Array.isArray(state.customCrews) && state.customCrews.length ? state.customCrews : structuredClone(defaultCrewsSeed);
   state.creditRequests = state.creditRequests && typeof state.creditRequests === 'object' ? state.creditRequests : {};
+  if (!state.incomingCreditRequests || typeof state.incomingCreditRequests !== 'object') {
+    state.incomingCreditRequests = structuredClone(seed.incomingCreditRequests);
+    if (!state.notifications.some(n => n.id === 'n-credit-1')) {
+      state.notifications.unshift(structuredClone(seed.notifications[0]));
+    }
+  }
   state.settings = { ...seed.settings, ...(state.settings || {}) };
   delete state.messages;
   state.following = Array.isArray(state.following)
@@ -617,12 +629,16 @@ function updateAndroidClock() {
   clockEl.textContent = `${hh}:${mm}`;
 }
 
+let isPopStateNav = false;
+
 function go(nextPage, id) {
   searchExpanded = false;
   activeSuggestionIndex = -1;
   shareModalProfile = null;
   shareCopied = false;
   connectModalProfile = null;
+  crewMoreMenuOpen = false;
+  crewSettingsModalCrewId = null;
   if (postFlow) postFlow.albumMenuOpen = false;
   navBarAnimate = true;
   nextPageTransition = resolvePageTransition(page, nextPage, 'forward');
@@ -634,12 +650,16 @@ function go(nextPage, id) {
   }
   if (nextPage === 'events') { activeFilter = 'All'; }
   if (nextPage === 'search') { query = ''; searchCategory = 'All'; searchType = 'All'; searchCity = 'All locations'; searchSort = 'Relevance'; }
-  if (nextPage === 'circle') circleTab = 'overview';
+  if (nextPage === 'circle') { circleTab = 'overview'; crewInlineSearchOpen = false; crewInlineSearchQuery = ''; }
+  if (nextPage === 'crew-add-people') { crewAddPeopleQuery = ''; }
   if (nextPage === 'crews') { crewCategory = 'All'; crewSearch = ''; crewVerifiedOnly = false; }
   if (nextPage === 'crew-person' || nextPage === 'artist') { crewProfileTab = 'catalog'; crewProfileFilter = 'All'; }
-  historyStack.push(page);
+  historyStack.push({ page, id: selectedId });
   page = nextPage;
   selectedId = id || '';
+  if (!isPopStateNav && window.history && typeof window.history.pushState === 'function') {
+    try { window.history.pushState({ truss: true, page, id: selectedId }, '', `#${page}${selectedId ? `=${encodeURIComponent(selectedId)}` : ''}`); } catch (_) {}
+  }
   render();
   scrollScreenTop();
 }
@@ -650,13 +670,18 @@ function back() {
   shareModalProfile = null;
   shareCopied = false;
   connectModalProfile = null;
+  crewMoreMenuOpen = false;
+  crewSettingsModalCrewId = null;
   if (postFlow) postFlow.albumMenuOpen = false;
   navBarAnimate = true;
-  const prevPage = historyStack.pop() || 'home';
+  const popped = historyStack.pop();
+  const prevPage = popped ? (typeof popped === 'string' ? popped : popped.page) : 'home';
+  const prevId = popped && typeof popped === 'object' ? (popped.id || '') : '';
   nextPageTransition = resolvePageTransition(page, prevPage, 'back');
   const editFlow = new Set(['edit-profile', 'primary-discipline']);
   if (editFlow.has(page) && !editFlow.has(prevPage) && !postFlowPages.has(prevPage)) resetEditProfileDrafts();
   page = prevPage;
+  if (prevId || prevPage === 'circle') selectedId = prevId || selectedId;
   render();
   scrollScreenTop();
 }
@@ -855,10 +880,23 @@ function shareProfileModal() {
 }
 
 const connectModalIcons = {
-  instagram: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>',
-  whatsapp: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.8a8.5 8.5 0 0 1-12.5 7.5L3.5 20.5l1.3-4.3A8.5 8.5 0 1 1 20.5 11.8Z"/><path d="M9.4 8.8c.2-.4.4-.4.6-.4h.5c.2 0 .4.1.5.4l.7 1.6c.1.2.1.4 0 .6l-.4.5c-.1.1-.2.3-.1.5.3.6 1 1.4 1.7 1.9.3.2.5.2.7 0l.5-.6c.2-.2.4-.2.6-.1l1.5.7c.2.1.4.3.4.5 0 .6-.4 1.2-1 1.4-.6.2-1.4.2-2.4-.2-1.6-.6-3.4-2.1-4.3-3.9-.5-.9-.6-1.8-.3-2.5.1-.3.3-.4.3-.4Z"/></svg>',
-  email: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>',
-  arrowOut: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6.5 5H11v4.5"/></svg>'
+  instagram: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.1" fill="currentColor" stroke="none"/></svg>',
+  whatsapp: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.8a8.5 8.5 0 0 1-12.5 7.5L3.5 20.5l1.3-4.3A8.5 8.5 0 1 1 20.5 11.8Z"/><path d="M9.4 8.8c.2-.4.4-.4.6-.4h.5c.2 0 .4.1.5.4l.7 1.6c.1.2.1.4 0 .6l-.4.5c-.1.1-.2.3-.1.5.3.6 1 1.4 1.7 1.9.3.2.5.2.7 0l.5-.6c.2-.2.4-.2.6-.1l1.5.7c.2.1.4.3.4.5 0 .6-.4 1.2-1 1.4-.6.2-1.4.2-2.4-.2-1.6-.6-3.4-2.1-4.3-3.9-.5-.9-.6-1.8-.3-2.5.1-.3.3-.4.3-.4Z"/></svg>',
+  email: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>',
+  arrowOut: '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 11 11 5M6.5 5H11v4.5"/></svg>'
+};
+
+const crewActionIcons = {
+  search: '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="9" cy="9" r="6"/><path d="m17 17-3.6-3.6"/></svg>',
+  moreVert: '<svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="10" cy="4.2" r="1.5"/><circle cx="10" cy="10" r="1.5"/><circle cx="10" cy="15.8" r="1.5"/></svg>',
+  copyLink: '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 11.5a3.5 3.5 0 0 0 5 0l2.2-2.2a3.5 3.5 0 0 0-5-5L9.5 5.5"/><path d="M11.5 8.5a3.5 3.5 0 0 0-5 0L4.3 10.7a3.5 3.5 0 0 0 5 5l1.2-1.2"/></svg>',
+  shield: '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5 16.5 5v4.8c0 3.7-2.6 6.5-6.5 7.7-3.9-1.2-6.5-4-6.5-7.7V5L10 2.5Z"/></svg>',
+  connect: '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 5.5 14.5M8.5 5.5h6v6"/></svg>',
+  userMinus: '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="6.5" r="3"/><path d="M2.5 16.5a5.5 5.5 0 0 1 11 0"/><path d="M13.5 9.5h4.5"/></svg>',
+  leave: '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.5H4.5a1.5 1.5 0 0 0-1.5 1.5v10a1.5 1.5 0 0 0 1.5 1.5H8"/><path d="M13 13.5 16.5 10 13 6.5"/><path d="M16.5 10H7.5"/></svg>',
+  trash: '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5.5h13M7.5 5.5V4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1.5M5.5 5.5l.8 10.5a1.5 1.5 0 0 0 1.5 1.4h4.4a1.5 1.5 0 0 0 1.5-1.4l.8-10.5"/></svg>',
+  settings: '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="2.8"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4"/></svg>',
+  clock: '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M10 6.5V10l2.5 1.5"/></svg>'
 };
 
 function getPersonContacts(personOrId) {
@@ -938,6 +976,11 @@ function connectPersonModal() {
 
 let crewMemberActionTarget = null;
 let crewAddPeopleModalCrewId = null;
+let crewSettingsModalCrewId = null;
+let crewMoreMenuOpen = false;
+let crewInlineSearchOpen = false;
+let crewInlineSearchQuery = '';
+let crewAddPeopleQuery = '';
 let otherProfileCircleMenuOpen = false;
 let otherProfileWorkTab = 'projects';
 
@@ -955,18 +998,27 @@ function crewMemberActionModal() {
           <p>${esc(memberRole)} · ${esc(memberHandle)}</p>
         </div>
       </div>
-      <div class="mm-list">
+      <div class="mm-list mm-flat">
         ${canManage && !isSuperAdmin ? `<button class="mm-row" type="button" data-action="toggle-crew-member-admin" data-crew-id="${esc(crewId)}" data-id="${esc(memberId)}">
-          <span>${isAdmin ? 'Dismiss as Admin' : 'Make Crew Admin'}</span>
-          <small>${isAdmin ? 'Revoke admin privileges for this member' : 'Allow this member to add people and edit crew visibility'}</small>
+          <span class="mm-row-icon" aria-hidden="true">${crewActionIcons.shield}</span>
+          <span class="mm-row-copy">
+            <span>${isAdmin ? 'Dismiss as Admin' : 'Make Crew Admin'}</span>
+            <small>${isAdmin ? 'Revoke admin privileges for this member' : 'Allow this member to add people and edit crew visibility'}</small>
+          </span>
         </button>` : ''}
         <button class="mm-row" type="button" data-action="crew-member-connect-from-sheet" data-id="${esc(memberId)}" data-name="${esc(memberName)}" data-handle="${esc(memberHandle)}" data-avatar="${esc(memberAvatar || '')}">
-          <span>Connect directly</span>
-          <small>Open Instagram, WhatsApp, or Mail outside Truss</small>
+          <span class="mm-row-icon" aria-hidden="true">${crewActionIcons.connect}</span>
+          <span class="mm-row-copy">
+            <span>Connect directly</span>
+            <small>Open Instagram, WhatsApp, or Mail outside Truss</small>
+          </span>
         </button>
         ${canManage && !isSuperAdmin ? `<button class="mm-row danger" type="button" data-action="remove-crew-member-from-crew" data-crew-id="${esc(crewId)}" data-id="${esc(memberId)}">
-          <span>Remove from crew</span>
-          <small>Remove ${esc(memberName.split(/\s+/)[0])} from this crew roster</small>
+          <span class="mm-row-icon" aria-hidden="true">${crewActionIcons.userMinus}</span>
+          <span class="mm-row-copy">
+            <span>Remove from crew</span>
+            <small>Remove ${esc(memberName.split(/\s+/)[0])} from this crew roster</small>
+          </span>
         </button>` : ''}
       </div>
     </section>
@@ -974,30 +1026,30 @@ function crewMemberActionModal() {
 }
 
 function crewAddPeopleModal() {
-  if (!crewAddPeopleModalCrewId) return '';
+  if (!crewSettingsModalCrewId) return '';
   const allCrews = getAllCrewsList();
-  const crew = allCrews.find(c => c.id === crewAddPeopleModalCrewId);
+  const crew = allCrews.find(c => c.id === crewSettingsModalCrewId);
   if (!crew) return '';
-  const currentSet = new Set(crew.memberIds || []);
-  const candidates = crewPeople.filter(p => !currentSet.has(crewPersonId(p)));
-  return `<div class="connect-modal-overlay cm-centered-overlay" data-action="close-crew-add-modal" role="presentation">
-    <section class="connect-modal-sheet cm-centered-card" role="dialog" aria-modal="true" aria-label="Add people to crew">
-      <button class="sm-close-btn" type="button" data-action="close-crew-add-modal" aria-label="Close">${shareModalIcons.close}</button>
-      <div class="cm-head-copy" style="margin-bottom:12px;">
-        <span class="cm-eyebrow">${esc(crew.name)}</span>
-        <h2>Add people to crew</h2>
+  const isPrivate = Boolean(crew.isPrivate);
+  return `<div class="connect-modal-overlay cm-centered-overlay" data-action="close-crew-settings-modal" role="presentation">
+    <section class="connect-modal-sheet cm-centered-card" role="dialog" aria-modal="true" aria-label="Crew settings">
+      <button class="sm-close-btn" type="button" data-action="close-crew-settings-modal" aria-label="Close">${shareModalIcons.close}</button>
+      <div class="cm-head-copy" style="margin-bottom:14px;">
+        <span class="cm-eyebrow">Admin only</span>
+        <h2>Crew settings</h2>
       </div>
-      <div class="cc-people-list cm-add-list">
-        ${candidates.length ? candidates.slice(0, 8).map((p, idx) => {
-          const slug = crewPersonId(p);
-          const sample = crewProfileSamples[idx % crewProfileSamples.length];
-          const role = p.role || sample.role;
-          return `<button class="cc-person-row" type="button" data-action="add-person-to-crew" data-crew-id="${esc(crew.id)}" data-id="${esc(slug)}">
-            <span class="cc-person-avatar">${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}">` : `<span>${esc(initials(p.name))}</span>`}</span>
-            <span class="cc-person-copy"><strong>${esc(p.name)}</strong><span>${esc(role)}</span></span>
-            <span class="cm-add-pill">Add</span>
-          </button>`;
-        }).join('') : '<p class="cc-sel-empty">Everyone in your directory is already in this crew.</p>'}
+      <div class="crew-settings-row" style="padding:10px 0;border-bottom:1px solid var(--border-hairline);">
+        <div>
+          <strong>Crew visibility</strong>
+          <small>${isPrivate ? 'Private · Invite only for approved crew' : 'Public · Open for event professionals to discover'}</small>
+        </div>
+        <button class="pd-switch ${isPrivate ? '' : 'on'}" type="button" role="switch" aria-checked="${!isPrivate}" data-action="toggle-crew-visibility" data-id="${esc(crew.id)}" aria-label="Toggle public or private crew"><span></span></button>
+      </div>
+      <div style="margin-top:14px;">
+        <strong style="font-size:13px;display:block;margin-bottom:8px;">Change crew photo</strong>
+        <div class="cc-preset-strip">
+          ${crewPhotoPresets.map((src, i) => `<button class="cc-preset-thumb ${crew.photo === src ? 'active' : ''}" type="button" data-action="update-crew-photo-preset" data-id="${esc(crew.id)}" data-src="${esc(src)}" aria-label="Crew photo ${i + 1}"><img src="${esc(src)}" alt=""></button>`).join('')}
+        </div>
       </div>
     </section>
   </div>`;
@@ -1059,7 +1111,14 @@ const sectionHeading = (title, subtitle = '', actionLabel = '', action = '') => 
     <div><h2>${title}</h2>${subtitle ? `<p>${subtitle}</p>` : ''}</div>
     ${actionLabel ? `<button class="text-action" data-page="${action}">${actionLabel}</button>` : ''}
   </div>`;
-const backButton = label => `<button class="back" data-action="back">‹ <span>${label}</span></button>`;
+const backButton = label => `<header class="unified-page-header">
+  <div class="uph-left">
+    <button class="pf-icon-btn" type="button" data-action="back" aria-label="Go back">
+      <img src="${postFlowIcons.s2Back}" alt="" width="15" height="15">
+    </button>
+    <h1>${esc(label)}</h1>
+  </div>
+</header>`;
 
 const suggestionIcons = {
   recent: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
@@ -1448,7 +1507,7 @@ function discoveryBody() {
     const creatorCards = landingArtists.slice(0, 4).map((artist, idx) => {
       const followed = state.following.includes(artist.id);
       const photo = creatorPhotos[idx] || '';
-      const keywords = String(artist.role || 'Live Production').split(/[·,/]/).map(s => s.trim()).filter(Boolean).slice(0, 2);
+      const primarySpec = String(artist.role || 'Live Production').split(/[·,/]/).map(s => s.trim()).filter(Boolean)[0] || 'Live Production';
       return `<article class="discover-person-card" role="listitem">
         <button class="discover-person-link" type="button" data-open="artist" data-id="${esc(artist.id)}" aria-label="View ${esc(artist.name)}'s profile">
           <span class="discover-avatar-wrap">
@@ -1456,7 +1515,7 @@ function discoveryBody() {
             <span class="discover-verified" aria-label="Verified"><svg viewBox="0 0 12 10" aria-hidden="true"><path d="M1.5 5.2 4.5 8.2 10.5 2"/></svg></span>
           </span>
           <h3>${esc(artist.name.replace(/\b\w/g, c => c.toUpperCase()))}</h3>
-          <div class="discover-kw-row">${keywords.map(k => `<span class="discover-kw-pill">${esc(k)}</span>`).join('')}</div>
+          <span class="discover-primary-spec">${esc(primarySpec)}</span>
         </button>
         <button class="discover-follow-btn ${followed ? 'following' : ''}" type="button" data-action="follow" data-id="${esc(artist.id)}" aria-pressed="${followed}">${followed ? 'Following' : 'Follow'}</button>
       </article>`;
@@ -1493,7 +1552,7 @@ function discovery() {
 const cardIcons = {
   check: '<svg viewBox="0 0 12 10" aria-hidden="true"><path d="M1.5 5.2 4.5 8.2 10.5 2"/></svg>',
   more: '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="4" cy="10" r="1.6"/><circle cx="10" cy="10" r="1.6"/><circle cx="16" cy="10" r="1.6"/></svg>',
-  pin: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14.2s4.8-4 4.8-7.8a4.8 4.8 0 1 0-9.6 0c0 3.8 4.8 7.8 4.8 7.8Z"/><circle cx="8" cy="6.4" r="1.8" fill="#0B0B0C"/></svg>',
+  pin: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 14.2s4.8-4 4.8-7.8a4.8 4.8 0 1 0-9.6 0c0 3.8 4.8 7.8 4.8 7.8Z"/><circle cx="8" cy="6.4" r="1.8" fill="none" stroke="currentColor"/></svg>',
   bookmark: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5A1.2 1.2 0 0 1 5.2 1.3h5.6A1.2 1.2 0 0 1 12 2.5v12.2l-4-2.8-4 2.8Z"/></svg>',
   heart: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.7 2.5 8.6a3.5 3.5 0 0 1 5-4.9L8 4.3l.5-.6a3.5 3.5 0 0 1 5 4.9Z"/></svg>',
   comment: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.8a1.5 1.5 0 0 1-1.5 1.5H5.2L2.5 13.8V3.8a1.5 1.5 0 0 1 1.5-1.5h8a1.5 1.5 0 0 1 1.5 1.5Z"/></svg>',
@@ -2926,10 +2985,10 @@ function createProjectDetailsPage() {
       <div class="cp-card cp-disclosure">
         <button class="cp-disclosure-btn" type="button" data-action="cp-toggle-section" data-id="scope" aria-expanded="${Boolean(projectDetailsExpanded.scope)}">
           <div>
-            <strong>Client, organizing team &amp; scope</strong>
-            <small>${scopeCount ? `${scopeCount} added` : 'Optional · Client (e.g. Toyota), team, guests, theme'}</small>
+            <strong>Client, organizer &amp; scope</strong>
+            <small>${scopeCount ? `${scopeCount} added` : 'Optional · Client (e.g. Toyota), organizer, guests, theme'}</small>
           </div>
-          <span>${projectDetailsExpanded.scope ? 'Hide' : '+ Add'}</span>
+          <span>${projectDetailsExpanded.scope ? 'Hide' : editProfileIcons.plusSmall}</span>
         </button>
         ${projectDetailsExpanded.scope ? `<div class="cp-disclosure-body">
           <div class="cp-grid-2">
@@ -2938,7 +2997,7 @@ function createProjectDetailsPage() {
               <input id="cp-client" type="text" maxlength="60" value="${esc(pd.clientName || '')}" placeholder="e.g. Toyota">
             </div>
             <div class="cp-field">
-              <label for="cp-org-team">Organizing team</label>
+              <label for="cp-org-team">Organizer</label>
               <input id="cp-org-team" type="text" maxlength="60" value="${esc(pd.organizingTeam || '')}" placeholder="e.g. Auto Expo Ops">
             </div>
           </div>
@@ -2958,24 +3017,24 @@ function createProjectDetailsPage() {
       <div class="cp-card cp-disclosure">
         <button class="cp-disclosure-btn" type="button" data-action="cp-toggle-section" data-id="credits" aria-expanded="${Boolean(projectDetailsExpanded.credits)}">
           <div>
-            <strong>Vendors, skills &amp; credits</strong>
-            <small>${creditsCount ? `${creditsCount} added` : 'Optional · Manpower/production vendors, skills, sponsors, link'}</small>
+            <strong>Vendor details</strong>
+            <small>${pd.vendors && pd.vendors.length ? `${pd.vendors.length} vendor${pd.vendors.length === 1 ? '' : 's'} added` : 'Optional · Vendor name and category they worked on'}</small>
           </div>
-          <span>${projectDetailsExpanded.credits ? 'Hide' : '+ Add'}</span>
+          <span>${projectDetailsExpanded.credits ? 'Hide' : editProfileIcons.plusSmall}</span>
         </button>
         ${projectDetailsExpanded.credits ? `<div class="cp-disclosure-body">
           <div class="cp-vendors-head">
             <div>
               <strong>Vendors involved</strong>
-              <small>Credit manpower, production, audio, or decor vendors</small>
+              <small>Add vendor name and category they worked on</small>
             </div>
-            <button class="cp-add-vendor-btn" type="button" data-action="cp-toggle-vendor-form">${pd.vendorOpen ? 'Close' : '+ Add vendor'}</button>
+            <button class="cp-add-vendor-btn ${pd.vendorOpen ? 'is-close' : ''}" type="button" data-action="cp-toggle-vendor-form">${pd.vendorOpen ? 'Close' : '+ Add vendor'}</button>
           </div>
           ${pd.vendors.length ? `<div class="cp-vendor-list">
             ${pd.vendors.map(v => `<div class="cp-vendor-item">
               <div>
                 <strong>${esc(v.name)}</strong>
-                <span>${esc(v.category)}${v.service ? ` · ${esc(v.service)}` : ''}</span>
+                <span>${esc(v.category)}</span>
               </div>
               <button type="button" data-action="cp-remove-vendor" data-id="${esc(v.id)}" aria-label="Remove ${esc(v.name)}">×</button>
             </div>`).join('')}
@@ -2985,22 +3044,11 @@ function createProjectDetailsPage() {
             <select id="cp-vendor-cat">
               ${vendorCategories.map(vc => `<option value="${esc(vc)}" ${pd.vendorDraft.category === vc ? 'selected' : ''}>${esc(vc)}</option>`).join('')}
             </select>
-            <input id="cp-vendor-service" type="text" value="${esc(pd.vendorDraft.service)}" placeholder="Service provided (optional)">
-            <button class="cp-save-vendor-btn" type="button" data-action="cp-add-vendor">Add vendor to project</button>
+            <button class="cp-save-vendor-btn" type="button" data-action="cp-add-vendor">Add vendor</button>
           </div>` : ''}
           <div class="cp-field">
-            <label for="cp-skills">Skills used (comma separated)</label>
-            <input id="cp-skills" type="text" maxlength="120" value="${esc(pd.skills)}" placeholder="Stage Design, Lighting, Rigging">
-          </div>
-          <div class="cp-grid-2">
-            <div class="cp-field">
-              <label for="cp-sponsors">Sponsors</label>
-              <input id="cp-sponsors" type="text" maxlength="100" value="${esc(pd.sponsors)}" placeholder="Optional">
-            </div>
-            <div class="cp-field">
-              <label for="cp-link">External link</label>
-              <input id="cp-link" type="url" maxlength="140" value="${esc(pd.link)}" placeholder="https://">
-            </div>
+            <label for="cp-link">External link</label>
+            <input id="cp-link" type="url" maxlength="140" value="${esc(pd.link)}" placeholder="https://">
           </div>
         </div>` : ''}
       </div>
@@ -3124,6 +3172,20 @@ function editEntryPage() {
       ` : `
         <div class="cp-card">
           <div class="cp-field">
+            <label>Project photos</label>
+            <div class="ee-photos-grid">
+              ${(d.photos || []).map((src, idx) => `<div class="ee-photo-thumb">
+                <img src="${esc(src)}" alt="Project photo ${idx + 1}">
+                <button class="ee-photo-remove" type="button" data-action="ee-remove-photo" data-id="${idx}" aria-label="Remove photo">×</button>
+              </div>`).join('')}
+              <label class="ee-photo-add" for="ee-photo-input">
+                ${editProfileIcons.plusSmall}
+                <span>Add photo</span>
+              </label>
+              <input id="ee-photo-input" type="file" accept="image/*" multiple hidden>
+            </div>
+          </div>
+          <div class="cp-field">
             <label for="ee-title">Event / Project title *</label>
             <input id="ee-title" type="text" maxlength="80" value="${esc(d.title)}">
           </div>
@@ -3161,7 +3223,7 @@ function editEntryPage() {
               <input id="ee-client" type="text" maxlength="60" value="${esc(d.clientName)}">
             </div>
             <div class="cp-field">
-              <label for="ee-org-team">Organizing team</label>
+              <label for="ee-org-team">Organizer</label>
               <input id="ee-org-team" type="text" maxlength="60" value="${esc(d.organizingTeam)}">
             </div>
           </div>
@@ -3175,19 +3237,32 @@ function editEntryPage() {
               <input id="ee-theme" type="text" maxlength="60" value="${esc(d.theme)}">
             </div>
           </div>
-          <div class="cp-field">
-            <label for="ee-skills">Skills used</label>
-            <input id="ee-skills" type="text" maxlength="120" value="${esc(d.skills)}">
+          <div class="cp-vendors-head" style="margin-top:8px;">
+            <div>
+              <strong>Vendor details</strong>
+              <small>Name of vendor &amp; category worked on</small>
+            </div>
+            <button class="cp-add-vendor-btn ${d.vendorOpen ? 'is-close' : ''}" type="button" data-action="ee-toggle-vendor-form">${d.vendorOpen ? 'Close' : '+ Add vendor'}</button>
           </div>
-          <div class="cp-grid-2">
-            <div class="cp-field">
-              <label for="ee-sponsors">Sponsors</label>
-              <input id="ee-sponsors" type="text" maxlength="100" value="${esc(d.sponsors)}">
-            </div>
-            <div class="cp-field">
-              <label for="ee-link">External link</label>
-              <input id="ee-link" type="url" maxlength="140" value="${esc(d.link)}">
-            </div>
+          ${(d.vendors && d.vendors.length) ? `<div class="cp-vendor-list">
+            ${d.vendors.map(v => `<div class="cp-vendor-item">
+              <div>
+                <strong>${esc(v.name)}</strong>
+                <span>${esc(v.category)}</span>
+              </div>
+              <button type="button" data-action="ee-remove-vendor" data-id="${esc(v.id)}" aria-label="Remove ${esc(v.name)}">×</button>
+            </div>`).join('')}
+          </div>` : ''}
+          ${d.vendorOpen ? `<div class="cp-vendor-editor">
+            <input id="ee-vendor-name" type="text" value="${esc((d.vendorDraft && d.vendorDraft.name) || '')}" placeholder="Vendor name (e.g. Soundcraft Pro)">
+            <select id="ee-vendor-cat">
+              ${vendorCategories.map(vc => `<option value="${esc(vc)}" ${(d.vendorDraft && d.vendorDraft.category === vc) ? 'selected' : ''}>${esc(vc)}</option>`).join('')}
+            </select>
+            <button class="cp-save-vendor-btn" type="button" data-action="ee-add-vendor">Add vendor</button>
+          </div>` : ''}
+          <div class="cp-field" style="margin-top:8px;">
+            <label for="ee-link">External link</label>
+            <input id="ee-link" type="url" maxlength="140" value="${esc(d.link)}">
           </div>
         </div>
       `}
@@ -4084,13 +4159,19 @@ function postPage() {
       ])).slice(0, 3)
     : [];
 
-  return `<div class="proj-topbar-row">
-      ${backButton(post.kind === 'post' ? 'Post' : 'Project')}
-      <div class="proj-topbar-actions">
+  return `<header class="unified-page-header">
+      <div class="uph-left">
+        <button class="pf-icon-btn" type="button" data-action="back" aria-label="Go back">
+          <img src="${postFlowIcons.s2Back}" alt="" width="15" height="15">
+        </button>
+        <h1>${post.kind === 'post' ? 'Post' : 'Project'}</h1>
+      </div>
+      <div class="uph-right">
+        ${isOwnPost ? `<button class="proj-top-save-btn" type="button" data-action="more-edit-entry" data-id="${esc(post.id)}" aria-label="Edit project" title="Edit project"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3.5 16.5 6.5 7 16H4v-3l9.5-9.5Z"/></svg></button>` : ''}
         <button class="proj-top-save-btn ${post.saved ? 'active' : ''}" type="button" data-action="feed-save" data-id="${esc(post.id)}" aria-label="${post.saved ? 'Remove bookmark' : 'Save project'}" aria-pressed="${Boolean(post.saved)}">${cardIcons.bookmark}</button>
         <button class="proj-top-save-btn" type="button" data-action="feed-more" data-id="${esc(post.id)}" aria-label="More options">${cardIcons.more}</button>
       </div>
-    </div>
+    </header>
     <article class="project-page">
       <div class="project-hero-wrap">
         <img class="project-hero-image" src="${esc(heroImage)}" alt="${esc(post.title || 'Project image')}">
@@ -4115,7 +4196,7 @@ function postPage() {
       <div class="detail-panel project-meta-panel">
         <div class="detail-row"><span>Field</span><b>${esc(post.audience || 'Community')}</b></div>
         ${meta.clientName ? `<div class="detail-row"><span>Client</span><b>${esc(meta.clientName)}</b></div>` : ''}
-        ${meta.organizingTeam ? `<div class="detail-row"><span>Organizing team</span><b>${esc(meta.organizingTeam)}</b></div>` : ''}
+        ${meta.organizingTeam ? `<div class="detail-row"><span>Organizer</span><b>${esc(meta.organizingTeam)}</b></div>` : ''}
         ${meta.eventType ? `<div class="detail-row"><span>Event type</span><b>${esc(meta.eventType)}${meta.year ? ` · ${esc(meta.year)}` : ''}</b></div>` : ''}
         <div class="detail-row"><span>Location</span><b>${esc(displayLoc)}</b></div>
         ${meta.timeline ? `<div class="detail-row"><span>Timeline</span><b>${esc(meta.timeline)}</b></div>` : ''}
@@ -4183,6 +4264,29 @@ function postPage() {
             </div>`;
           }).join('')}
         </div>
+        ${isOwnPost ? (() => {
+          const incoming = (state.incomingCreditRequests && Array.isArray(state.incomingCreditRequests[post.id])) ? state.incomingCreditRequests[post.id] : [];
+          if (!incoming.length) return '';
+          return `<div class="pbtp-pending-group">
+            <span class="pbtp-pending-label">Pending credit requests (${incoming.length})</span>
+            ${incoming.map(req => `<div class="pbtp-req-card">
+              <button class="pbtp-req-person" type="button" data-page="crew-person" data-id="${esc(req.personId || 'rohan-varma')}" aria-label="View ${esc(req.name)}'s profile">
+                <span class="pbtp-avatar"><img src="${esc(req.avatar || 'assets/avatar-rohan.jpg')}" alt="${esc(req.name)}"></span>
+                <div class="pbtp-copy">
+                  <div class="pbtp-name-row">
+                    <strong>${esc(req.name)}</strong>
+                    <span>${esc(normalizeHandle(req.handle))}</span>
+                  </div>
+                  <p class="pbtp-role">${esc(req.role)} · Tap profile to verify</p>
+                </div>
+              </button>
+              <div class="pbtp-req-actions">
+                <button class="pbtp-req-approve" type="button" data-action="approve-project-credit" data-post-id="${esc(post.id)}" data-id="${esc(req.id)}">Approve credit</button>
+                <button class="pbtp-req-decline" type="button" data-action="decline-project-credit" data-post-id="${esc(post.id)}" data-id="${esc(req.id)}">Decline</button>
+              </div>
+            </div>`).join('')}
+          </div>`;
+        })() : ''}
         ${!isOwnPost ? `<div class="pbtp-callout">
           <div class="pbtp-callout-top">
             <span class="pbtp-callout-icon" aria-hidden="true">${projectSectionIcons.crewPlus}</span>
@@ -4198,7 +4302,6 @@ function postPage() {
         </div>` : ''}
       </section>
       ${post.circleId ? `<button class="primary-button wide project-link-btn" data-page="circle" data-id="${esc(post.circleId)}">Open Crew Circle →</button>` : ''}
-      ${post.eventId ? `<button class="primary-button wide project-link-btn" data-page="event" data-id="${esc(post.eventId)}">View Linked Event →</button>` : ''}
     </article>
     <section class="post-comments" id="post-comments-section"><div class="section-heading"><div><h2>Comments</h2><p>${post.comments} total · sample comments shown below</p></div></div>
     ${comments.length ? comments.map(comment => `<article class="comment-row"><span class="list-avatar">${esc(initials(comment.author))}</span><div><strong>${esc(comment.author)}</strong><small>${esc(comment.time)}</small><p>${esc(comment.text)}</p></div></article>`).join('') : '<div class="empty">No comments yet. Start the conversation.</div>'}
@@ -4289,47 +4392,78 @@ function circlePage() {
   const selfIsSuperAdmin = superAdminId === 'ansh-kapadia';
   const selfIsAdmin = selfIsSuperAdmin || coAdmins.includes('ansh-kapadia');
   const isPrivate = Boolean(crew.isPrivate);
+  const searchTerm = String(crewInlineSearchQuery || '').trim().toLowerCase();
+  const visibleMembers = searchTerm
+    ? members.filter(m => `${m.name} ${m.role} ${m.handle}`.toLowerCase().includes(searchTerm))
+    : members;
+  const pendingReqs = Array.isArray(crew.pendingJoinRequests) ? crew.pendingJoinRequests : [];
 
-  return `${backButton('Crew & Circles')}
+  return `<div class="crew-top-bar">
+      <button class="crew-top-icon-btn" type="button" data-action="back" aria-label="Back">${otherProfileIcons.back}</button>
+      <div class="crew-top-right">
+        <button class="crew-top-icon-btn" type="button" data-action="circle-share" data-id="${esc(crew.id)}" aria-label="Copy invite link" title="Copy invite">${crewActionIcons.copyLink}</button>
+        <button class="crew-top-icon-btn" type="button" data-action="toggle-crew-inline-search" aria-label="Search people in crew" title="Search crew">${crewActionIcons.search}</button>
+        <button class="crew-top-icon-btn" type="button" data-action="toggle-crew-more-menu" aria-label="More options" aria-expanded="${crewMoreMenuOpen}">${crewActionIcons.moreVert}</button>
+        ${crewMoreMenuOpen ? `
+          <div class="crew-more-popover" role="menu">
+            ${selfIsAdmin ? `<button class="crew-more-item" type="button" role="menuitem" data-action="open-crew-settings" data-id="${esc(crew.id)}">${crewActionIcons.settings}<span>Crew settings</span></button>` : ''}
+            ${joined ? `<button class="crew-more-item" type="button" role="menuitem" data-action="leave-crew" data-id="${esc(crew.id)}">${crewActionIcons.leave}<span>Leave group</span></button>` : ''}
+            ${selfIsAdmin ? `<button class="crew-more-item danger" type="button" role="menuitem" data-action="delete-crew" data-id="${esc(crew.id)}">${crewActionIcons.trash}<span>Delete crew</span></button>` : ''}
+          </div>
+        ` : ''}
+      </div>
+    </div>
+    ${crewInlineSearchOpen ? `
+      <div class="crew-inline-search">
+        ${crewActionIcons.search}
+        <input id="crew-inline-search-input" type="search" value="${esc(crewInlineSearchQuery)}" placeholder="Search members in ${esc(crew.name)}..." autocomplete="off">
+      </div>
+    ` : ''}
     <article class="crew-info-page">
       <section class="crew-info-hero">
-        <div class="crew-info-avatar">
-          <img src="${esc(crew.photo || crewPhotoPresets[0])}" alt="${esc(crew.name)}">
-        </div>
+        <label class="crew-info-avatar-btn" for="crew-photo-edit-input" title="Change crew photo">
+          <div class="crew-info-avatar">
+            <img src="${esc(crew.photo || crewPhotoPresets[0])}" alt="${esc(crew.name)}">
+          </div>
+          <span class="crew-avatar-edit-badge" aria-hidden="true">${editProfileIcons.camera}</span>
+        </label>
+        <input id="crew-photo-edit-input" data-crew-id="${esc(crew.id)}" type="file" accept="image/*" hidden>
         <h1>${esc(crew.name)}</h1>
         <p class="crew-info-meta">${memberCount} ${memberCount === 1 ? 'member' : 'members'}${crew.location ? ` · ${esc(cleanLocation(crew.location))}` : ''} · ${isPrivate ? 'Private crew' : 'Public crew'}</p>
         ${crew.description ? `<p class="crew-info-desc">${esc(crew.description)}</p>` : ''}
         <div class="crew-info-actions">
           <button class="primary-button ${joined ? 'in-crew' : ''}" type="button" data-action="circle-join" data-id="${esc(crew.id)}" aria-pressed="${joined}">
-            ${joined ? 'In crew' : 'Join crew'}
+            ${joined ? 'Already in crew' : 'Join crew'}
           </button>
-          <button class="secondary-button" type="button" data-action="open-crew-add-people" data-id="${esc(crew.id)}">Add people</button>
+          <button class="secondary-button crew-action-with-icon" type="button" data-action="open-crew-add-people" data-id="${esc(crew.id)}">
+            ${otherProfileIcons.userPlus}<span>Add people</span>
+          </button>
         </div>
       </section>
 
-      <section class="crew-settings-card" aria-label="Crew settings">
-        <div class="crew-settings-row">
-          <div>
-            <strong>Crew visibility</strong>
-            <small>${isPrivate ? 'Private · Invite only for approved crew' : 'Public · Open for event professionals to discover'}</small>
-          </div>
-          ${selfIsAdmin
-            ? `<button class="pd-switch ${isPrivate ? '' : 'on'}" type="button" role="switch" aria-checked="${!isPrivate}" data-action="toggle-crew-visibility" data-id="${esc(crew.id)}" aria-label="Toggle public or private crew"><span></span></button>`
-            : `<span class="crew-vis-pill">${isPrivate ? 'Private' : 'Public'}</span>`}
-        </div>
-        <div class="crew-settings-meta-row">
-          <span class="crew-role-hint">${selfIsSuperAdmin ? 'You are Super Admin · Long-press any member to manage roles' : selfIsAdmin ? 'You are Admin · Long-press any member to manage roles' : 'Direct connect only · No group chat'}</span>
-          <button class="text-action" type="button" data-action="circle-share" data-id="${esc(crew.id)}">Copy invite</button>
-        </div>
-      </section>
+      ${selfIsSuperAdmin && pendingReqs.length ? `
+        <section class="crew-req-bar" aria-label="Pending join requests">
+          <strong style="font-size:12px;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-muted);">Pending Super Admin Approval (${pendingReqs.length})</strong>
+          ${pendingReqs.map(req => {
+            const m = resolveCrewMemberObj(req.memberId);
+            return `<div class="crew-req-item">
+              <span><strong>${esc(m.name)}</strong> requested by ${esc(req.requestedBy || 'Crew member')}</span>
+              <div class="crew-req-btns">
+                <button class="crew-req-allow" type="button" data-action="approve-crew-join-req" data-crew-id="${esc(crew.id)}" data-id="${esc(req.memberId)}">Allow</button>
+                <button class="crew-req-deny" type="button" data-action="decline-crew-join-req" data-crew-id="${esc(crew.id)}" data-id="${esc(req.memberId)}">Decline</button>
+              </div>
+            </div>`;
+          }).join('')}
+        </section>
+      ` : ''}
 
       <section class="crew-info-members" aria-labelledby="crew-members-heading">
         <div class="crew-info-sec-head">
           <h2 id="crew-members-heading">Crew members</h2>
-          <span>${memberCount} ${memberCount === 1 ? 'member' : 'members'}</span>
+          <span>${visibleMembers.length} ${visibleMembers.length === 1 ? 'member' : 'members'}</span>
         </div>
         <div class="crew-members-list">
-          ${members.map(member => {
+          ${visibleMembers.map(member => {
             const isSuperAdmin = member.id === superAdminId;
             const isAdmin = !isSuperAdmin && coAdmins.includes(member.id);
             const isSelf = member.id === 'ansh-kapadia';
@@ -4355,6 +4489,73 @@ function circlePage() {
         </div>
       </section>
     </article>`;
+}
+
+function crewAddPeoplePage() {
+  const allCrews = getAllCrewsList();
+  const crew = allCrews.find(c => c.id === selectedId) || allCrews[0];
+  if (!crew) return '<div class="empty">Crew not found.</div>';
+  const currentSet = new Set(crew.memberIds || []);
+  const pendingSet = new Set((crew.pendingJoinRequests || []).map(r => r.memberId));
+  const superAdminId = crew.adminId || 'ansh-kapadia';
+  const coAdmins = Array.isArray(crew.coAdminIds) ? crew.coAdminIds : [];
+  const selfIsAdmin = superAdminId === 'ansh-kapadia' || coAdmins.includes('ansh-kapadia');
+
+  const q = String(crewAddPeopleQuery || '').trim().toLowerCase();
+  // Mutual circle = people I follow who also follow back (verified/in circle directory)
+  const followingSet = new Set((state.following || []).map(String));
+  const myCircle = crewPeople.filter((p, idx) => {
+    const slug = crewPersonId(p);
+    if (slug === 'ansh-kapadia' || currentSet.has(slug)) return false;
+    return followingSet.has(slug) || idx < 6;
+  });
+  const candidates = q
+    ? crewPeople.filter(p => {
+        const slug = crewPersonId(p);
+        if (slug === 'ansh-kapadia' || currentSet.has(slug)) return false;
+        return `${p.name} ${p.role || ''} ${p.handle || ''}`.toLowerCase().includes(q);
+      })
+    : myCircle;
+
+  return `<div class="crew-add-page">
+    <div class="crew-add-header">
+      <button class="crew-top-icon-btn" type="button" data-action="back" aria-label="Back">${otherProfileIcons.back}</button>
+      <div>
+        <h1>Add people</h1>
+        <div class="crew-add-sub">${selfIsAdmin ? `${esc(crew.name)} · People in your circle` : `${esc(crew.name)} · Requests require Super Admin approval`}</div>
+      </div>
+    </div>
+
+    <div class="crew-inline-search" style="margin:12px;">
+      ${crewActionIcons.search}
+      <input id="crew-add-people-search" type="search" value="${esc(crewAddPeopleQuery)}" placeholder="Search anyone by name..." autocomplete="off">
+    </div>
+
+    <div style="padding:0 14px 6px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);">
+      ${q ? 'Search results' : 'Your Circle (Mutual Follow)'}
+    </div>
+
+    <div class="crew-add-flat-list">
+      ${candidates.length ? candidates.map((p, idx) => {
+        const slug = crewPersonId(p);
+        const sample = crewProfileSamples[idx % crewProfileSamples.length];
+        const role = p.role || sample.role;
+        const isPending = pendingSet.has(slug);
+        return `<div class="crew-add-flat-row">
+          <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+            <span class="cc-person-avatar">${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}">` : `<span>${esc(initials(p.name))}</span>`}</span>
+            <span class="cc-person-copy" style="min-width:0;">
+              <strong>${esc(p.name)}</strong>
+              <span>${esc(role)}</span>
+            </span>
+          </div>
+          <button class="crew-add-icon-btn ${isPending ? 'pending' : ''}" type="button" data-action="add-person-to-crew" data-crew-id="${esc(crew.id)}" data-id="${esc(slug)}" aria-label="${isPending ? 'Pending Super Admin approval' : (selfIsAdmin ? `Add ${esc(p.name)}` : `Request to add ${esc(p.name)}`)}" title="${isPending ? 'Pending Super Admin approval' : (selfIsAdmin ? 'Add to crew' : 'Request Super Admin to add')}">
+            ${isPending ? crewActionIcons.clock : otherProfileIcons.userPlus}
+          </button>
+        </div>`;
+      }).join('') : '<div class="empty">No matching people to add.</div>'}
+    </div>
+  </div>`;
 }
 
 function createCrewPage() {
@@ -5103,9 +5304,36 @@ function resetPasswordPage() {
 }
 
 function notificationsPage() {
-  return `${backButton('Notifications')}<div class="page-heading"><h1>Notifications</h1><p>Updates from this local demo.</p></div>
-    ${state.notifications.length ? state.notifications.map(item => `<button class="notification-card" data-page="${esc(item.page || 'notifications')}" data-id="${esc(item.targetId || '')}"><span>✦</span><p>${esc(item.text)}</p><small>Sample update</small><b>›</b></button>`).join('') : '<div class="empty">You’re all caught up.</div>'}
-    ${state.notifications.length ? '<button class="secondary-button wide" data-action="clear-notifications">Clear notifications</button>' : ''}`;
+  return `<div class="notif-page-wrap">
+    <header class="unified-page-header">
+      <div class="uph-left">
+        <button class="pf-icon-btn" type="button" data-action="back" aria-label="Go back">
+          <img src="${postFlowIcons.s2Back}" alt="" width="15" height="15">
+        </button>
+        <h1>Notifications</h1>
+      </div>
+      <div class="uph-right">
+        ${state.notifications.length ? '<button class="text-action" type="button" data-action="clear-notifications" style="font-size:13px;font-weight:600;">Clear all</button>' : ''}
+      </div>
+    </header>
+    <div class="notif-flat-list">
+      ${state.notifications.length ? state.notifications.map(item => `
+        <button class="notif-flat-row" type="button" data-page="${esc(item.page || 'notifications')}" data-id="${esc(item.targetId || '')}">
+          <span class="notif-avatar-box" aria-hidden="true">
+            ${item.avatar ? `<img src="${esc(item.avatar)}" alt="">` : bellIconSvg}
+          </span>
+          <div class="notif-copy">
+            <p>${esc(item.text)}</p>
+            <div class="notif-meta-row">
+              ${item.type === 'credit-request' ? '<span class="notif-tag-credit">Credit request · Tap to review</span>' : ''}
+              <span>${esc(item.time || 'Just now')}</span>
+            </div>
+          </div>
+          ${item.unread ? '<span class="notif-unread-dot" aria-label="Unread"></span>' : ''}
+        </button>
+      `).join('') : '<div class="empty" style="margin-top:24px;">You’re all caught up.</div>'}
+    </div>
+  </div>`;
 }
 
 const settingsIcons = {
@@ -5324,7 +5552,7 @@ const views = {
   home, fields: fieldsPage, search: discovery, events: eventListing, event: eventDetail, map: mapPage,
   venues: venuesPage, venue: venueDetail, artists: artistsPage, artist: artistDetail,
   profile: profilePage, post: postPage,
-  crews: crewsPage, circle: circlePage, 'create-crew': createCrewPage, 'crew-person': crewPersonPage, 'ticket-preview': ticketPreviewPage,
+  crews: crewsPage, circle: circlePage, 'crew-add-people': crewAddPeoplePage, 'create-crew': createCrewPage, 'crew-person': crewPersonPage, 'ticket-preview': ticketPreviewPage,
   splash: splashPage, login: loginPage, signup: signupPage, 'verify-email': verifyEmailPage, 'forgot-password': forgotPasswordPage, 'reset-password': resetPasswordPage,
   'edit-profile': editProfilePage, 'primary-discipline': primaryDisciplinePage,
   create: createChooserPage, 'create-project': createProjectDetailsPage, 'create-media': createHubPage, 'create-post-light': createLightPostPage, 'edit-entry': editEntryPage, 'create-details': createDetailsPage,
@@ -5558,11 +5786,15 @@ app.addEventListener('click', async event => {
       const target = state.feedPosts.find(p => p.id === id);
       if (!target) return;
       const m = target.projectMeta || {};
+      const existingPhotos = Array.isArray(target.media) && target.media.length
+        ? target.media.map(item => typeof item === 'string' ? item : item.src).filter(Boolean)
+        : (target.image ? [target.image] : []);
       editEntryDraft = {
         id: target.id,
         kind: target.kind || 'project',
         title: target.title || '',
         body: target.body || '',
+        photos: existingPhotos,
         keyword: target.tag || m.postType || 'Idea',
         topic: m.topic || '',
         eventType: m.eventType || 'Wedding',
@@ -5573,12 +5805,41 @@ app.addEventListener('click', async event => {
         organizingTeam: m.organizingTeam || '',
         guests: m.guests || '',
         theme: m.theme || '',
-        skills: Array.isArray(m.skills) ? m.skills.join(', ') : '',
-        sponsors: Array.isArray(m.sponsors) ? m.sponsors.join(', ') : '',
+        vendors: Array.isArray(m.vendors) ? m.vendors.map(v => ({ ...v })) : [],
+        vendorOpen: false,
+        vendorDraft: { name: '', category: vendorCategories[0] || 'Audio & Sound' },
         link: m.link || ''
       };
       moreMenuPostId = null;
       go('edit-entry', target.id);
+    } else if (action === 'ee-toggle-vendor-form') {
+      if (editEntryDraft) { editEntryDraft.vendorOpen = !editEntryDraft.vendorOpen; render(); }
+    } else if (action === 'ee-add-vendor') {
+      if (editEntryDraft && editEntryDraft.vendorDraft) {
+        const vName = String(editEntryDraft.vendorDraft.name || '').trim();
+        if (!vName) { toast('Enter vendor name'); return; }
+        editEntryDraft.vendors = Array.isArray(editEntryDraft.vendors) ? editEntryDraft.vendors : [];
+        editEntryDraft.vendors.push({
+          id: `v${Date.now()}`,
+          name: vName,
+          category: editEntryDraft.vendorDraft.category || vendorCategories[0] || 'Production'
+        });
+        editEntryDraft.vendorDraft = { name: '', category: vendorCategories[0] || 'Production' };
+        editEntryDraft.vendorOpen = false;
+        render();
+        toast('Vendor added');
+      }
+    } else if (action === 'ee-remove-vendor') {
+      if (editEntryDraft && Array.isArray(editEntryDraft.vendors)) {
+        editEntryDraft.vendors = editEntryDraft.vendors.filter(v => v.id !== id);
+        render();
+      }
+    } else if (action === 'ee-remove-photo') {
+      if (editEntryDraft && Array.isArray(editEntryDraft.photos)) {
+        const idx = Number(id);
+        if (!Number.isNaN(idx)) editEntryDraft.photos.splice(idx, 1);
+        render();
+      }
     } else if (action === 'more-delete-entry') {
       const target = state.feedPosts.find(p => p.id === id);
       if (!target) return;
@@ -5605,6 +5866,10 @@ app.addEventListener('click', async event => {
       } else {
         target.location = String(editEntryDraft.location || '').trim() || target.location;
         target.category = String(editEntryDraft.eventType || 'Project').toUpperCase();
+        if (Array.isArray(editEntryDraft.photos) && editEntryDraft.photos.length) {
+          target.image = editEntryDraft.photos[0];
+          target.media = [...editEntryDraft.photos];
+        }
         target.projectMeta = {
           ...(target.projectMeta || {}),
           eventType: editEntryDraft.eventType || 'Other',
@@ -5614,8 +5879,7 @@ app.addEventListener('click', async event => {
           organizingTeam: String(editEntryDraft.organizingTeam || '').trim(),
           guests: String(editEntryDraft.guests || '').trim(),
           theme: String(editEntryDraft.theme || '').trim(),
-          skills: String(editEntryDraft.skills || '').split(',').map(s => s.trim()).filter(Boolean),
-          sponsors: String(editEntryDraft.sponsors || '').split(',').map(s => s.trim()).filter(Boolean),
+          vendors: Array.isArray(editEntryDraft.vendors) ? editEntryDraft.vendors : [],
           link: String(editEntryDraft.link || '').trim()
         };
       }
@@ -5655,21 +5919,95 @@ app.addEventListener('click', async event => {
       go('create-crew');
       toast(`Added ${actionButton.dataset.name || 'member'} to new crew draft`);
     } else if (action === 'open-crew-add-people') {
-      crewAddPeopleModalCrewId = id;
+      crewMoreMenuOpen = false;
+      go('crew-add-people', id || selectedId);
+    } else if (action === 'toggle-crew-inline-search') {
+      crewInlineSearchOpen = !crewInlineSearchOpen;
+      crewMoreMenuOpen = false;
       render();
-    } else if (action === 'close-crew-add-modal') {
+      if (crewInlineSearchOpen) {
+        window.setTimeout(() => document.getElementById('crew-inline-search-input')?.focus(), 30);
+      }
+    } else if (action === 'toggle-crew-more-menu') {
+      crewMoreMenuOpen = !crewMoreMenuOpen;
+      render();
+    } else if (action === 'open-crew-settings') {
+      crewMoreMenuOpen = false;
+      crewSettingsModalCrewId = id || selectedId;
+      render();
+    } else if (action === 'close-crew-settings-modal') {
       if (event.target.closest('.connect-modal-sheet') && !event.target.closest('.sm-close-btn')) return;
-      crewAddPeopleModalCrewId = null;
+      crewSettingsModalCrewId = null;
       render();
-    } else if (action === 'add-person-to-crew') {
-      const cId = actionButton.dataset.crewId || crewAddPeopleModalCrewId;
-      const allCrews = getAllCrewsList();
-      const crew = allCrews.find(c => c.id === cId);
+    } else if (action === 'update-crew-photo-preset') {
+      const crew = getAllCrewsList().find(c => c.id === id);
+      if (crew && actionButton.dataset.src) {
+        crew.photo = actionButton.dataset.src;
+        if (!save()) return;
+        render();
+        toast('Crew photo updated');
+      }
+    } else if (action === 'leave-crew') {
+      const crew = getAllCrewsList().find(c => c.id === id);
+      if (crew) {
+        crew.memberIds = (crew.memberIds || []).filter(m => m !== 'ansh-kapadia');
+        state.circleMembers = (state.circleMembers || []).filter(cid => cid !== crew.id);
+        crewMoreMenuOpen = false;
+        if (!save()) return;
+        toast(`You left ${crew.name}`);
+        go('crews');
+      }
+    } else if (action === 'delete-crew') {
+      const cId = id || selectedId;
+      if (Array.isArray(state.customCrews)) state.customCrews = state.customCrews.filter(c => c.id !== cId);
+      if (Array.isArray(state.circleMembers)) state.circleMembers = state.circleMembers.filter(cid => cid !== cId);
+      crewMoreMenuOpen = false;
+      if (!save()) return;
+      toast('Crew deleted');
+      go('crews');
+    } else if (action === 'approve-crew-join-req') {
+      const cId = actionButton.dataset.crewId || selectedId;
+      const crew = getAllCrewsList().find(c => c.id === cId);
       if (crew && id) {
+        crew.pendingJoinRequests = (crew.pendingJoinRequests || []).filter(r => r.memberId !== id);
         crew.memberIds = Array.from(new Set([...(crew.memberIds || []), id]));
         if (!save()) return;
         render();
-        toast('Added to crew');
+        toast('Approved join request');
+      }
+    } else if (action === 'decline-crew-join-req') {
+      const cId = actionButton.dataset.crewId || selectedId;
+      const crew = getAllCrewsList().find(c => c.id === cId);
+      if (crew && id) {
+        crew.pendingJoinRequests = (crew.pendingJoinRequests || []).filter(r => r.memberId !== id);
+        if (!save()) return;
+        render();
+        toast('Declined join request');
+      }
+    } else if (action === 'add-person-to-crew') {
+      const cId = actionButton.dataset.crewId || selectedId;
+      const allCrews = getAllCrewsList();
+      const crew = allCrews.find(c => c.id === cId);
+      if (crew && id) {
+        const superAdminId = crew.adminId || 'ansh-kapadia';
+        const coAdmins = Array.isArray(crew.coAdminIds) ? crew.coAdminIds : [];
+        const selfIsAdmin = superAdminId === 'ansh-kapadia' || coAdmins.includes('ansh-kapadia');
+        const personObj = resolveCrewMemberObj(id);
+        if (selfIsAdmin) {
+          crew.memberIds = Array.from(new Set([...(crew.memberIds || []), id]));
+          if (!save()) return;
+          render();
+          toast(`${personObj.name} added to ${crew.name}`);
+        } else {
+          crew.pendingJoinRequests = Array.isArray(crew.pendingJoinRequests) ? crew.pendingJoinRequests : [];
+          if (!crew.pendingJoinRequests.some(r => r.memberId === id)) {
+            crew.pendingJoinRequests.push({ memberId: id, requestedBy: state.profile.name || 'Crew member', at: Date.now() });
+            notify(`Join request: add ${personObj.name} to ${crew.name} (Super Admin approval needed)`, 'circle', crew.id);
+          }
+          if (!save()) return;
+          render();
+          toast(`Request sent to Super Admin for ${personObj.name}`);
+        }
       }
     } else if (action === 'toggle-crew-visibility') {
       const allCrews = getAllCrewsList();
@@ -6796,6 +7134,45 @@ app.addEventListener('click', async event => {
         };
         render();
       }
+    } else if (action === 'approve-project-credit') {
+      const postId = actionButton.dataset.postId || selectedId;
+      const targetPost = state.feedPosts.find(p => p.id === postId);
+      const list = (state.incomingCreditRequests && state.incomingCreditRequests[postId]) || [];
+      const req = list.find(r => r.id === id);
+      if (targetPost && req) {
+        targetPost.contributors = Array.isArray(targetPost.contributors) && targetPost.contributors.length
+          ? [...targetPost.contributors]
+          : [...projectContributorsDefault];
+        if (!targetPost.contributors.some(c => c.name === req.name)) {
+          targetPost.contributors.push({
+            id: req.personId || req.id,
+            name: req.name,
+            handle: req.handle,
+            role: req.role,
+            avatar: req.avatar || 'assets/avatar-rohan.jpg',
+            status: 'verified',
+            statusLabel: 'VERIFIED CONTRIBUTOR'
+          });
+        }
+        state.incomingCreditRequests[postId] = list.filter(r => r.id !== id);
+        state.notifications = (state.notifications || []).filter(n => !(n.type === 'credit-request' && n.targetId === postId && n.actor === req.name));
+        if (!save()) return;
+        render();
+        toast(`${req.name} added to project credits`);
+      }
+    } else if (action === 'decline-project-credit') {
+      const postId = actionButton.dataset.postId || selectedId;
+      const list = (state.incomingCreditRequests && state.incomingCreditRequests[postId]) || [];
+      const req = list.find(r => r.id === id);
+      if (state.incomingCreditRequests && state.incomingCreditRequests[postId]) {
+        state.incomingCreditRequests[postId] = list.filter(r => r.id !== id);
+      }
+      if (req) {
+        state.notifications = (state.notifications || []).filter(n => !(n.type === 'credit-request' && n.targetId === postId && n.actor === req.name));
+      }
+      if (!save()) return;
+      render();
+      toast('Credit request declined');
     } else if (action === 'clear-notifications') { state.notifications = []; if (!save()) return; render(); }
     else if (action === 'reset') {
       if (window.confirm('Reset all Truss demo data in this browser?')) {
@@ -7006,8 +7383,8 @@ app.addEventListener('input', event => {
     else if (eid === 'ee-org-team') editEntryDraft.organizingTeam = event.target.value;
     else if (eid === 'ee-guests') editEntryDraft.guests = event.target.value;
     else if (eid === 'ee-theme') editEntryDraft.theme = event.target.value;
-    else if (eid === 'ee-skills') editEntryDraft.skills = event.target.value;
-    else if (eid === 'ee-sponsors') editEntryDraft.sponsors = event.target.value;
+    else if (eid === 'ee-vendor-name') { if (editEntryDraft.vendorDraft) editEntryDraft.vendorDraft.name = event.target.value; }
+    else if (eid === 'ee-vendor-cat') { if (editEntryDraft.vendorDraft) editEntryDraft.vendorDraft.category = event.target.value; }
     else if (eid === 'ee-link') editEntryDraft.link = event.target.value;
   } else if (event.target.id.startsWith('cp-')) {
     const pd = getPostFlow().projectDetails;
@@ -7264,6 +7641,90 @@ app.addEventListener('contextmenu', event => {
   if (!row) return;
   event.preventDefault();
   openCrewHoldFromRow(row);
+});
+
+// Wire hardware/browser back button so phone back steps inside prototype instead of closing it
+if (window.history && typeof window.history.replaceState === 'function') {
+  try {
+    window.history.replaceState({ truss: true, root: true, page, id: selectedId }, '', window.location.hash || '#home');
+    window.history.pushState({ truss: true, page, id: selectedId }, '', window.location.hash || '#home');
+  } catch (_) {}
+}
+window.addEventListener('popstate', () => {
+  if (crewMemberActionTarget || crewSettingsModalCrewId || connectModalProfile || shareModalProfile || crewMoreMenuOpen) {
+    crewMemberActionTarget = null;
+    crewSettingsModalCrewId = null;
+    connectModalProfile = null;
+    shareModalProfile = null;
+    crewMoreMenuOpen = false;
+    try { window.history.pushState({ truss: true, page, id: selectedId }, '', `#${page}`); } catch (_) {}
+    render();
+    return;
+  }
+  if (historyStack.length > 0) {
+    isPopStateNav = true;
+    back();
+    isPopStateNav = false;
+    try { window.history.pushState({ truss: true, page, id: selectedId }, '', `#${page}`); } catch (_) {}
+  } else if (page !== 'home') {
+    isPopStateNav = true;
+    go('home');
+    isPopStateNav = false;
+    try { window.history.pushState({ truss: true, page: 'home', id: '' }, '', '#home'); } catch (_) {}
+  } else {
+    try { window.history.pushState({ truss: true, page: 'home', id: '' }, '', '#home'); } catch (_) {}
+  }
+});
+
+app.addEventListener('input', event => {
+  if (event.target && event.target.id === 'crew-inline-search-input') {
+    crewInlineSearchQuery = event.target.value;
+    const pos = event.target.selectionStart;
+    render();
+    const inp = document.getElementById('crew-inline-search-input');
+    if (inp) { inp.focus(); try { inp.setSelectionRange(pos, pos); } catch (_) {} }
+  } else if (event.target && event.target.id === 'crew-add-people-search') {
+    crewAddPeopleQuery = event.target.value;
+    const pos = event.target.selectionStart;
+    render();
+    const inp = document.getElementById('crew-add-people-search');
+    if (inp) { inp.focus(); try { inp.setSelectionRange(pos, pos); } catch (_) {} }
+  }
+});
+
+app.addEventListener('change', event => {
+  if (event.target && event.target.id === 'ee-photo-input' && editEntryDraft) {
+    const files = Array.from(event.target.files || []);
+    if (!files.length) return;
+    editEntryDraft.photos = Array.isArray(editEntryDraft.photos) ? editEntryDraft.photos : [];
+    files.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === 'string') {
+          editEntryDraft.photos.push(reader.result);
+          render();
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+    return;
+  }
+  if (event.target && event.target.id === 'crew-photo-edit-input') {
+    const file = event.target.files && event.target.files[0];
+    const cId = event.target.dataset.crewId || selectedId;
+    if (!file || !cId) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const crew = getAllCrewsList().find(c => c.id === cId);
+      if (crew && typeof reader.result === 'string') {
+        crew.photo = reader.result;
+        if (!save()) return;
+        render();
+        toast('Crew photo updated');
+      }
+    };
+    reader.readAsDataURL(file);
+  }
 });
 
 updateAndroidClock();
