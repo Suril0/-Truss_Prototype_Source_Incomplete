@@ -12409,3 +12409,35 @@ input[type="search"]::-webkit-search-results-decoration {
 .op-circle-opt.danger .lucide {
   color: var(--status-critical, #DC2626) !important;
 }
+
+/* Prototype-only Reset Prototype control at bottom of Settings */
+.st-proto-reset-wrap {
+  margin-top: 8px;
+  padding-top: 14px;
+  border-top: 1px dashed rgba(24, 24, 27, 0.12);
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+.st-proto-reset-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(24, 24, 27, 0.14);
+  background: var(--bg-chip, #F4F4F5);
+  color: var(--text-secondary, #525252);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.st-proto-reset-btn:hover {
+  background: #EAEAEF;
+  color: var(--text-primary, #0F0F0F);
+}
+.st-proto-reset-wrap small {
+  font-size: 11px;
+  color: var(--text-muted, #8A8A8A);
+  text-align: center;
+}

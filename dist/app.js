@@ -90,6 +90,7 @@ const TRUSS_ICONS = {
   network: lucide('<rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/>', 'ic-md'),
   diamond: lucide('<path d="M2.7 10.3a2.41 2.41 0 0 0 0 3.41l7.59 7.59a2.41 2.41 0 0 0 3.41 0l7.59-7.59a2.41 2.41 0 0 0 0-3.41l-7.59-7.59a2.41 2.41 0 0 0-3.41 0Z"/>', 'ic-xs'),
   briefcase: lucide('<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/>', 'ic-md'),
+  rotateCcw: lucide('<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>', 'ic-sm'),
   star: lucide('<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>', 'ic-md')
 };
 const defaultCrewsSeed = [
@@ -5667,6 +5668,14 @@ function settingsPage() {
       </section>
 
       <button class="st-clean-minor-deactivate" type="button" data-action="archive-rigging-profile">${s.publicProfile !== false ? 'Deactivate Public Profile' : 'Reactivate Public Profile'}</button>
+
+      <div class="st-proto-reset-wrap">
+        <button class="st-proto-reset-btn" type="button" data-action="reset-prototype">
+          ${TRUSS_ICONS.rotateCcw}
+          <span>Reset Prototype</span>
+        </button>
+        <small>Prototype only · Restores profile bar, notifications &amp; default data</small>
+      </div>
     </div>
   </div>`;
 }
@@ -7198,7 +7207,15 @@ app.addEventListener('click', async event => {
       } catch (_) {}
       toast('Exported Work Record & Rigging Log (CSV)');
     } else if (action === 'logout-terminals') {
-      toast('Signed out of all active on-site terminals.');
+      toast('Signed out of your Truss account.');
+    } else if (action === 'reset-prototype') {
+      try { localStorage.removeItem(storageKey); } catch (_) {}
+      try { sessionStorage.clear(); } catch (_) {}
+      toast('Resetting prototype to defaults...');
+      window.setTimeout(() => {
+        window.location.hash = '#home';
+        window.location.reload();
+      }, 220);
     } else if (action === 'archive-rigging-profile') {
       state.settings.publicProfile = !state.settings.publicProfile;
       if (!save()) return;
