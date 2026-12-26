@@ -4413,29 +4413,32 @@ function circlePage() {
     : members;
   const pendingReqs = Array.isArray(crew.pendingJoinRequests) ? crew.pendingJoinRequests : [];
 
-  return `<div class="crew-top-bar">
-      <button class="crew-top-icon-btn" type="button" data-action="back" aria-label="Back">${otherProfileIcons.back}</button>
-      <div class="crew-top-right">
-        <button class="crew-top-icon-btn" type="button" data-action="circle-share" data-id="${esc(crew.id)}" aria-label="Copy invite link" title="Copy invite">${crewActionIcons.copyLink}</button>
-        <button class="crew-top-icon-btn" type="button" data-action="toggle-crew-inline-search" aria-label="Search people in crew" title="Search crew">${crewActionIcons.search}</button>
-        <button class="crew-top-icon-btn" type="button" data-action="toggle-crew-more-menu" aria-label="More options" aria-expanded="${crewMoreMenuOpen}">${crewActionIcons.moreVert}</button>
-        ${crewMoreMenuOpen ? `
-          <div class="crew-more-popover" role="menu">
-            ${selfIsAdmin ? `<button class="crew-more-item" type="button" role="menuitem" data-action="open-crew-settings" data-id="${esc(crew.id)}">${crewActionIcons.settings}<span>Crew settings</span></button>` : ''}
-            ${joined ? `<button class="crew-more-item" type="button" role="menuitem" data-action="leave-crew" data-id="${esc(crew.id)}">${crewActionIcons.leave}<span>Leave group</span></button>` : ''}
-            ${selfIsAdmin ? `<button class="crew-more-item danger" type="button" role="menuitem" data-action="delete-crew" data-id="${esc(crew.id)}">${crewActionIcons.trash}<span>Delete crew</span></button>` : ''}
+  return `<article class="crew-info-page">
+      <section class="crew-info-hero">
+        <div class="crew-card-topbar">
+          <button class="pf-icon-btn" type="button" data-action="back" aria-label="Go back">
+            <img src="${postFlowIcons.s2Back}" alt="" width="15" height="15">
+          </button>
+          <div class="crew-top-right">
+            <button class="proj-top-save-btn" type="button" data-action="circle-share" data-id="${esc(crew.id)}" aria-label="Copy invite link" title="Copy invite">${editProfileIcons.link}</button>
+            <button class="proj-top-save-btn" type="button" data-action="toggle-crew-inline-search" aria-label="Search people in crew" title="Search crew">${disciplineIcons.search}</button>
+            <button class="proj-top-save-btn" type="button" data-action="toggle-crew-more-menu" aria-label="More options" aria-expanded="${crewMoreMenuOpen}">${cardIcons.more}</button>
+            ${crewMoreMenuOpen ? `
+              <div class="crew-more-popover" role="menu">
+                ${selfIsAdmin ? `<button class="crew-more-item" type="button" role="menuitem" data-action="open-crew-settings" data-id="${esc(crew.id)}">${ownProfileIcons.settings}<span>Crew settings</span></button>` : ''}
+                <button class="crew-more-item" type="button" role="menuitem" data-action="circle-share" data-id="${esc(crew.id)}">${editProfileIcons.link}<span>Copy invite link</span></button>
+                ${joined ? `<button class="crew-more-item" type="button" role="menuitem" data-action="leave-crew" data-id="${esc(crew.id)}">${crewActionIcons.leave}<span>Leave group</span></button>` : ''}
+                ${selfIsAdmin ? `<button class="crew-more-item danger" type="button" role="menuitem" data-action="delete-crew" data-id="${esc(crew.id)}">${crewActionIcons.trash}<span>Delete crew</span></button>` : ''}
+              </div>
+            ` : ''}
+          </div>
+        </div>
+        ${crewInlineSearchOpen ? `
+          <div class="crew-card-search">
+            ${disciplineIcons.search}
+            <input id="crew-inline-search-input" type="search" value="${esc(crewInlineSearchQuery)}" placeholder="Search members in ${esc(crew.name)}..." autocomplete="off">
           </div>
         ` : ''}
-      </div>
-    </div>
-    ${crewInlineSearchOpen ? `
-      <div class="crew-inline-search">
-        ${crewActionIcons.search}
-        <input id="crew-inline-search-input" type="search" value="${esc(crewInlineSearchQuery)}" placeholder="Search members in ${esc(crew.name)}..." autocomplete="off">
-      </div>
-    ` : ''}
-    <article class="crew-info-page">
-      <section class="crew-info-hero">
         <label class="crew-info-avatar-btn" for="crew-photo-edit-input" title="Change crew photo">
           <div class="crew-info-avatar">
             <img src="${esc(crew.photo || crewPhotoPresets[0])}" alt="${esc(crew.name)}">
@@ -4533,16 +4536,20 @@ function crewAddPeoplePage() {
     : myCircle;
 
   return `<div class="crew-add-page">
-    <div class="crew-add-header">
-      <button class="crew-top-icon-btn" type="button" data-action="back" aria-label="Back">${otherProfileIcons.back}</button>
-      <div>
-        <h1>Add people</h1>
-        <div class="crew-add-sub">${selfIsAdmin ? `${esc(crew.name)} · People in your circle` : `${esc(crew.name)} · Requests require Super Admin approval`}</div>
+    <header class="unified-page-header">
+      <div class="uph-left">
+        <button class="pf-icon-btn" type="button" data-action="back" aria-label="Go back">
+          <img src="${postFlowIcons.s2Back}" alt="" width="15" height="15">
+        </button>
+        <div>
+          <h1>Add people</h1>
+        </div>
       </div>
-    </div>
+    </header>
+    <div style="padding:8px 14px 0;font-size:12px;color:var(--text-muted);">${selfIsAdmin ? `${esc(crew.name)} · People in your circle` : `${esc(crew.name)} · Requests require Super Admin approval`}</div>
 
-    <div class="crew-inline-search" style="margin:12px;">
-      ${crewActionIcons.search}
+    <div class="crew-inline-search" style="margin:10px 12px 12px;">
+      ${disciplineIcons.search}
       <input id="crew-add-people-search" type="search" value="${esc(crewAddPeopleQuery)}" placeholder="Search anyone by name..." autocomplete="off">
     </div>
 
@@ -4941,7 +4948,7 @@ function renderOtherProfilePage(profile) {
   return `<div class="other-profile-screen ${followed ? 'is-followed' : 'is-unfollowed'}">
     <header class="op-topbar">
       <div class="op-topbar-left">
-        <button class="op-icon-btn" type="button" data-action="back" aria-label="Go back">${otherProfileIcons.back}</button>
+        <button class="pf-icon-btn" type="button" data-action="back" aria-label="Go back"><img src="${postFlowIcons.s2Back}" alt="" width="15" height="15"></button>
         <h1>${esc(profile.name)}</h1>
       </div>
       <div class="op-topbar-actions">
