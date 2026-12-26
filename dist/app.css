@@ -6266,6 +6266,7 @@ body[data-screen="create-prod-shift"] .view {
   display: grid;
   place-items: center;
   background: transparent;
+  color: var(--icon-primary, var(--text-primary));
 }
 .pf-header-spacer { width: 36px; height: 36px; }
 
@@ -11987,3 +11988,23 @@ input[type="search"]::-webkit-search-results-decoration {
   color: var(--text-primary);
   outline: none;
 }
+
+
+/* === TRUSS v3.2 UNIFIED LUCIDE ICON SYSTEM === */
+.lucide {
+  width: var(--icon-size-md);
+  height: var(--icon-size-md);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--icon-stroke-regular);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: middle;
+}
+.lucide.ic-xs { width: var(--icon-size-xs); height: var(--icon-size-xs); }
+.lucide.ic-sm { width: var(--icon-size-sm); height: var(--icon-size-sm); }
+.lucide.ic-md { width: var(--icon-size-md); height: var(--icon-size-md); }
+.lucide.ic-lg { width: var(--icon-size-lg); height: var(--icon-size-lg); }
+.lucide.ic-xl { width: var(--icon-size-xl); height: var(--icon-size-xl); }

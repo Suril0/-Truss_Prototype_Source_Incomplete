@@ -47,8 +47,8 @@
       "pill": { "$value": "9999px", "$type": "dimension" }
     },
     "typography": {
-      "font-primary": { "$value": "'Space Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif", "$type": "fontFamily" },
-      "font-display": { "$value": "'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", "$type": "fontFamily" },
+      "font-primary": { "$value": "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif", "$type": "fontFamily" },
+      "font-display": { "$value": "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif", "$type": "fontFamily" },
       "size-caption": { "$value": "12px", "$type": "dimension" },
       "size-control": { "$value": "14px", "$type": "dimension" },
       "size-body": { "$value": "16px", "$type": "dimension" },
@@ -59,6 +59,18 @@
       "lh-body": { "$value": "24px", "$type": "dimension" },
       "lh-h2": { "$value": "24px", "$type": "dimension" },
       "lh-h1": { "$value": "32px", "$type": "dimension" }
+    },
+    "icon": {
+      "library": { "$value": "lucide", "$type": "other" },
+      "viewbox": { "$value": "0 0 24 24", "$type": "other" },
+      "size-xs": { "$value": "14px", "$type": "dimension" },
+      "size-sm": { "$value": "16px", "$type": "dimension" },
+      "size-md": { "$value": "18px", "$type": "dimension" },
+      "size-lg": { "$value": "20px", "$type": "dimension" },
+      "size-xl": { "$value": "24px", "$type": "dimension" },
+      "stroke-thin": { "$value": "1.5", "$type": "number" },
+      "stroke-regular": { "$value": "1.75", "$type": "number" },
+      "stroke-bold": { "$value": "2", "$type": "number" }
     },
     "motion": {
       "fast": { "$value": "150ms", "$type": "duration" },

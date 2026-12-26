@@ -3,6 +3,94 @@
 const app = document.getElementById('app');
 const storageKey = 'truss-wireframes-v2';
 const defaultUserAvatar = 'assets/avatar-ansh.svg';
+
+/* ============================================================================
+ * TRUSS UNIFIED ICON SYSTEM — Lucide 24x24 (Token-Scaled)
+ * All UI icons inherit stroke-width from --icon-stroke-regular (1.75),
+ * size from --icon-size-xs/sm/md/lg/xl (14/16/18/20/24px), and currentColor.
+ * Single canonical Back icon (TRUSS_ICONS.arrowLeft) used on EVERY screen.
+ * ========================================================================== */
+const lucide = (body, cls = 'ic-md') => `<svg class="lucide ${cls}" viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
+const TRUSS_ICONS = {
+  // Navigation (single unified Back arrow across the entire platform)
+  arrowLeft: lucide('<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>', 'ic-lg'),
+  arrowRight: lucide('<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>', 'ic-sm'),
+  arrowUpRight: lucide('<path d="M7 7h10v10"/><path d="M7 17 17 7"/>', 'ic-sm'),
+  chevronDown: lucide('<path d="m6 9 6 6 6-6"/>', 'ic-sm'),
+  chevronRight: lucide('<path d="m9 18 6-6-6-6"/>', 'ic-sm'),
+  x: lucide('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>', 'ic-md'),
+  xSmall: lucide('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>', 'ic-xs'),
+
+  // Core Actions
+  search: lucide('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>', 'ic-md'),
+  listFilter: lucide('<path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/>', 'ic-sm'),
+  plus: lucide('<path d="M5 12h14"/><path d="M12 5v14"/>', 'ic-md'),
+  plusSmall: lucide('<path d="M5 12h14"/><path d="M12 5v14"/>', 'ic-xs'),
+  plusCircle: lucide('<circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/>', 'ic-md'),
+  check: lucide('<path d="M20 6 9 17l-5-5"/>', 'ic-xs'),
+  checkCircle: lucide('<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>', 'ic-md'),
+  circle: lucide('<circle cx="12" cy="12" r="10"/>', 'ic-md'),
+  moreHorizontal: lucide('<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>', 'ic-md'),
+  moreVertical: lucide('<circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/>', 'ic-md'),
+  pencil: lucide('<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>', 'ic-md'),
+  squarePen: lucide('<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/>', 'ic-md'),
+  trash2: lucide('<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>', 'ic-md'),
+
+  // App Shell & People
+  home: lucide('<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>', 'ic-xl'),
+  searchNav: lucide('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>', 'ic-xl'),
+  plusNav: lucide('<path d="M5 12h14"/><path d="M12 5v14"/>', 'ic-xl'),
+  users: lucide('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>', 'ic-md'),
+  usersNav: lucide('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>', 'ic-xl'),
+  user: lucide('<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>', 'ic-md'),
+  userNav: lucide('<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>', 'ic-xl'),
+  userPlus: lucide('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/>', 'ic-md'),
+  userMinus: lucide('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="22" x2="16" y1="11" y2="11"/>', 'ic-md'),
+  bell: lucide('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>', 'ic-lg'),
+  bellRing: lucide('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="M4 2C2.8 3.7 2 5.7 2 8"/><path d="M22 8c0-2.3-.8-4.3-2-6"/>', 'ic-md'),
+
+  // Social & Engagement
+  heart: lucide('<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>', 'ic-sm'),
+  messageCircle: lucide('<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>', 'ic-sm'),
+  bookmark: lucide('<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>', 'ic-sm'),
+  share2: lucide('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>', 'ic-sm'),
+  share: lucide('<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" x2="12" y1="2" y2="15"/>', 'ic-md'),
+  externalLink: lucide('<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>', 'ic-sm'),
+  eye: lucide('<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>', 'ic-sm'),
+  sparkles: lucide('<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>', 'ic-xs'),
+
+  // Utility, Media, Settings & Disciplines
+  mapPin: lucide('<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>', 'ic-xs'),
+  calendar: lucide('<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>', 'ic-md'),
+  clock: lucide('<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>', 'ic-sm'),
+  camera: lucide('<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>', 'ic-sm'),
+  link: lucide('<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>', 'ic-md'),
+  copy: lucide('<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>', 'ic-sm'),
+  settings: lucide('<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>', 'ic-md'),
+  shield: lucide('<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>', 'ic-md'),
+  shieldCheck: lucide('<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>', 'ic-md'),
+  lock: lucide('<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>', 'ic-sm'),
+  logOut: lucide('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>', 'ic-md'),
+  qrCode: lucide('<rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/>', 'ic-md'),
+  download: lucide('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>', 'ic-sm'),
+  fileText: lucide('<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>', 'ic-sm'),
+  mail: lucide('<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>', 'ic-md'),
+  globe: lucide('<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>', 'ic-sm'),
+  helpCircle: lucide('<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>', 'ic-md'),
+  alertTriangle: lucide('<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>', 'ic-md'),
+  banknote: lucide('<rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>', 'ic-md'),
+  barChart2: lucide('<line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/>', 'ic-sm'),
+  trendingUp: lucide('<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>', 'ic-md'),
+  sun: lucide('<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>', 'ic-md'),
+  wrench: lucide('<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>', 'ic-md'),
+  box: lucide('<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>', 'ic-md'),
+  compass: lucide('<path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/><circle cx="12" cy="12" r="10"/>', 'ic-md'),
+  audioLines: lucide('<path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/>', 'ic-md'),
+  idCard: lucide('<path d="M16 10h2"/><path d="M16 14h2"/><path d="M6.17 15a3 3 0 0 1 5.66 0"/><circle cx="9" cy="11" r="2"/><rect x="2" y="5" width="20" height="14" rx="2"/>', 'ic-md'),
+  network: lucide('<rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/>', 'ic-md'),
+  diamond: lucide('<path d="M2.7 10.3a2.41 2.41 0 0 0 0 3.41l7.59 7.59a2.41 2.41 0 0 0 3.41 0l7.59-7.59a2.41 2.41 0 0 0 0-3.41l-7.59-7.59a2.41 2.41 0 0 0-3.41 0Z"/>', 'ic-xs'),
+  star: lucide('<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>', 'ic-md')
+};
 const defaultCrewsSeed = [
   {
     id: 'crew-stage-rigging',
@@ -686,8 +774,8 @@ function back() {
   scrollScreenTop();
 }
 
-const activeFilterSparkleSvg = '<svg class="home-filter-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2 9.45 6.55 13.8 8 9.45 9.45 8 13.8 6.55 9.45 2.2 8 6.55 6.55Z"/></svg>';
-const bellIconSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8.5a6 6 0 0 0-12 0c0 7-3 7-3 9.5h18c0-2.5-3-2.5-3-9.5"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
+const activeFilterSparkleSvg = TRUSS_ICONS.sparkles;
+const bellIconSvg = TRUSS_ICONS.bell;
 
 const homeSliderHeader = () => `
   <header class="home-slider-header" aria-label="Browse creative fields">
@@ -711,11 +799,11 @@ const header = () => {
 };
 
 const navIcons = {
-  home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10.5 9-7.5 9 7.5"/><path d="M5.5 9.5V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.5"/><path d="M9.5 21v-6.5h5V21"/></svg>',
-  search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.8"/><path d="m16.2 16.2 4.3 4.3"/></svg>',
-  create: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
-  crews: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5a6 6 0 0 1 12 0"/><circle cx="16.8" cy="9.2" r="2.4"/><path d="M16.5 14.3a4.5 4.5 0 0 1 4.5 5.2"/></svg>',
-  profile: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>'
+  home: TRUSS_ICONS.home,
+  search: TRUSS_ICONS.searchNav,
+  create: TRUSS_ICONS.plusNav,
+  crews: TRUSS_ICONS.usersNav,
+  profile: TRUSS_ICONS.userNav
 };
 const navItems = [
   ['home', navIcons.home, 'Home'],
@@ -741,16 +829,16 @@ function nav() {
 }
 
 const shareModalIcons = {
-  link: '<svg viewBox="0 0 24 20" aria-hidden="true"><path d="M9.5 13.5a4 4 0 0 0 5.66 0l3.2-3.2a4 4 0 0 0-5.66-5.66l-1.6 1.6"/><path d="M14.5 6.5a4 4 0 0 0-5.66 0l-3.2 3.2a4 4 0 0 0 5.66 5.66l1.6-1.6"/></svg>',
-  close: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5 9.5 9.5M9.5 2.5 2.5 9.5"/></svg>',
-  globe: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M2 8h12M8 2a9 9 0 0 1 0 12M8 2a9 9 0 0 0 0 12"/></svg>',
-  copy: '<svg viewBox="0 0 14 14" aria-hidden="true"><rect x="4.5" y="4.5" width="7.5" height="7.5" rx="1.5"/><path d="M9.5 4.5V3A1.5 1.5 0 0 0 8 1.5H3A1.5 1.5 0 0 0 1.5 3v5A1.5 1.5 0 0 0 3 9.5h1.5"/></svg>',
-  shareBox: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5 7.5 8.5"/><path d="M12 9v3.5a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 2 12.5v-7A1.5 1.5 0 0 1 3.5 4H7"/></svg>',
-  whatsapp: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5a7.5 7.5 0 0 0-6.48 11.27L2.5 17.5l3.84-1A7.5 7.5 0 1 0 10 2.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.7 7.3c.2-.4.4-.4.6-.4h.5c.2 0 .4.1.5.4l.7 1.6c.1.2 0 .4-.1.6l-.4.5c.4.8 1.1 1.5 2 1.9l.5-.4c.2-.1.4-.2.6-.1l1.5.7c.3.1.4.3.4.5v.5c0 .3-.2.6-.5.8-.5.3-1.4.4-2.8-.2-1.4-.6-2.7-1.9-3.4-3.2-.6-1.2-.6-2.2-.2-2.8Z" fill="currentColor"/></svg>',
+  link: TRUSS_ICONS.link,
+  close: TRUSS_ICONS.x,
+  globe: TRUSS_ICONS.globe,
+  copy: TRUSS_ICONS.copy,
+  shareBox: TRUSS_ICONS.externalLink,
+  whatsapp: '<svg class="lucide ic-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.8a8.5 8.5 0 0 1-12.5 7.5L3.5 20.5l1.3-4.3A8.5 8.5 0 1 1 20.5 11.8Z"/><path d="M9.4 8.8c.2-.4.4-.4.6-.4h.5c.2 0 .4.1.5.4l.7 1.6c.1.2.1.4 0 .6l-.4.5c-.1.1-.2.3-.1.5.3.6 1 1.4 1.7 1.9.3.2.5.2.7 0l.5-.6c.2-.2.4-.2.6-.1l1.5.7c.2.1.4.3.4.5 0 .6-.4 1.2-1 1.4-.6.2-1.4.2-2.4-.2-1.6-.6-3.4-2.1-4.3-3.9-.5-.9-.6-1.8-.3-2.5.1-.3.3-.4.3-.4Z"/></svg>',
   x: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M12.6 2h2.2l-4.8 5.5L15.6 14h-4.4L7.8 9.9 4.2 14H2l5.1-5.9L1.7 2h4.5l3.1 3.8L12.6 2Zm-.8 10.8h1.2L5.6 3.1H4.3l7.5 9.7Z" fill="currentColor"/></svg>',
   telegram: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M17.4 3.6 2.8 9.3c-.9.4-.9 1-.1 1.2l3.7 1.2 8.6-5.4c.4-.3.8-.1.5.2l-7 6.3-.3 3.8c.4 0 .6-.2.8-.4l1.9-1.8 3.9 2.9c.7.4 1.2.2 1.4-.7l2.5-11.8c.2-1-.4-1.5-1.3-1.2Z" fill="currentColor"/></svg>',
   linkedin: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.2 5.9H2.1v7.6h2.1V5.9Zm-1.05-3.4a1.22 1.22 0 1 0 0 2.44 1.22 1.22 0 0 0 0-2.44ZM13.9 13.5V9.3c0-2.25-1.2-3.3-2.8-3.3-1.3 0-1.88.72-2.2 1.22V5.9H6.8c.03.65 0 7.6 0 7.6h2.1V9.25c0-.23.02-.45.09-.61.18-.45.6-.92 1.31-.92.92 0 1.29.7 1.29 1.72v4.06h2.31Z" fill="currentColor"/></svg>',
-  more: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.2" cy="8" r="1.4" fill="currentColor"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/><circle cx="12.8" cy="8" r="1.4" fill="currentColor"/></svg>'
+  more: TRUSS_ICONS.moreHorizontal
 };
 
 function generateUserQrSvg(seedText) {
@@ -880,23 +968,23 @@ function shareProfileModal() {
 }
 
 const connectModalIcons = {
-  instagram: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.1" fill="currentColor" stroke="none"/></svg>',
-  whatsapp: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.8a8.5 8.5 0 0 1-12.5 7.5L3.5 20.5l1.3-4.3A8.5 8.5 0 1 1 20.5 11.8Z"/><path d="M9.4 8.8c.2-.4.4-.4.6-.4h.5c.2 0 .4.1.5.4l.7 1.6c.1.2.1.4 0 .6l-.4.5c-.1.1-.2.3-.1.5.3.6 1 1.4 1.7 1.9.3.2.5.2.7 0l.5-.6c.2-.2.4-.2.6-.1l1.5.7c.2.1.4.3.4.5 0 .6-.4 1.2-1 1.4-.6.2-1.4.2-2.4-.2-1.6-.6-3.4-2.1-4.3-3.9-.5-.9-.6-1.8-.3-2.5.1-.3.3-.4.3-.4Z"/></svg>',
-  email: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>',
-  arrowOut: '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 11 11 5M6.5 5H11v4.5"/></svg>'
+  instagram: '<svg class="lucide ic-lg" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>',
+  whatsapp: '<svg class="lucide ic-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.8a8.5 8.5 0 0 1-12.5 7.5L3.5 20.5l1.3-4.3A8.5 8.5 0 1 1 20.5 11.8Z"/><path d="M9.4 8.8c.2-.4.4-.4.6-.4h.5c.2 0 .4.1.5.4l.7 1.6c.1.2.1.4 0 .6l-.4.5c-.1.1-.2.3-.1.5.3.6 1 1.4 1.7 1.9.3.2.5.2.7 0l.5-.6c.2-.2.4-.2.6-.1l1.5.7c.2.1.4.3.4.5 0 .6-.4 1.2-1 1.4-.6.2-1.4.2-2.4-.2-1.6-.6-3.4-2.1-4.3-3.9-.5-.9-.6-1.8-.3-2.5.1-.3.3-.4.3-.4Z"/></svg>',
+  email: TRUSS_ICONS.mail,
+  arrowOut: TRUSS_ICONS.arrowUpRight
 };
 
 const crewActionIcons = {
-  search: '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="9" cy="9" r="6"/><path d="m17 17-3.6-3.6"/></svg>',
-  moreVert: '<svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="10" cy="4.2" r="1.5"/><circle cx="10" cy="10" r="1.5"/><circle cx="10" cy="15.8" r="1.5"/></svg>',
-  copyLink: '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 11.5a3.5 3.5 0 0 0 5 0l2.2-2.2a3.5 3.5 0 0 0-5-5L9.5 5.5"/><path d="M11.5 8.5a3.5 3.5 0 0 0-5 0L4.3 10.7a3.5 3.5 0 0 0 5 5l1.2-1.2"/></svg>',
-  shield: '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5 16.5 5v4.8c0 3.7-2.6 6.5-6.5 7.7-3.9-1.2-6.5-4-6.5-7.7V5L10 2.5Z"/></svg>',
-  connect: '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 5.5 14.5M8.5 5.5h6v6"/></svg>',
-  userMinus: '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="6.5" r="3"/><path d="M2.5 16.5a5.5 5.5 0 0 1 11 0"/><path d="M13.5 9.5h4.5"/></svg>',
-  leave: '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.5H4.5a1.5 1.5 0 0 0-1.5 1.5v10a1.5 1.5 0 0 0 1.5 1.5H8"/><path d="M13 13.5 16.5 10 13 6.5"/><path d="M16.5 10H7.5"/></svg>',
-  trash: '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5.5h13M7.5 5.5V4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1.5M5.5 5.5l.8 10.5a1.5 1.5 0 0 0 1.5 1.4h4.4a1.5 1.5 0 0 0 1.5-1.4l.8-10.5"/></svg>',
-  settings: '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="2.8"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4"/></svg>',
-  clock: '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M10 6.5V10l2.5 1.5"/></svg>'
+  search: TRUSS_ICONS.search,
+  moreVert: TRUSS_ICONS.moreVertical,
+  copyLink: TRUSS_ICONS.link,
+  shield: TRUSS_ICONS.shield,
+  connect: TRUSS_ICONS.arrowUpRight,
+  userMinus: TRUSS_ICONS.userMinus,
+  leave: TRUSS_ICONS.logOut,
+  trash: TRUSS_ICONS.trash2,
+  settings: TRUSS_ICONS.settings,
+  clock: TRUSS_ICONS.clock
 };
 
 function getPersonContacts(personOrId) {
@@ -1114,21 +1202,21 @@ const sectionHeading = (title, subtitle = '', actionLabel = '', action = '') => 
 const backButton = label => `<header class="unified-page-header">
   <div class="uph-left">
     <button class="pf-icon-btn" type="button" data-action="back" aria-label="Go back">
-      <img src="${postFlowIcons.s2Back}" alt="" width="15" height="15">
+      ${TRUSS_ICONS.arrowLeft}
     </button>
     <h1>${esc(label)}</h1>
   </div>
 </header>`;
 
 const suggestionIcons = {
-  recent: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
-  search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>',
-  event: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M8 3.5v4M16 3.5v4M4 10h16"/></svg>',
-  venue: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10z"/><circle cx="12" cy="10.5" r="2.2"/></svg>',
-  artist: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5.5 19.5a6.5 6.5 0 0 1 13 0"/></svg>',
-  crew: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9.5" cy="8.5" r="3"/><path d="M3.5 19.5a6 6 0 0 1 12 0M16 5.5a2.8 2.8 0 0 1 0 5.4M17 13.8a4.8 4.8 0 0 1 3.5 4.7"/></svg>',
-  post: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5 14 9l4.8.5-3.6 3.2 1.1 4.8L12 15l-4.3 2.5 1.1-4.8-3.6-3.2L10 9z"/></svg>',
-  trending: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 5.5-5.5 4 4L20 8M15 8h5v5"/></svg>'
+  recent: TRUSS_ICONS.clock,
+  search: TRUSS_ICONS.search,
+  event: TRUSS_ICONS.calendar,
+  venue: TRUSS_ICONS.mapPin,
+  artist: TRUSS_ICONS.user,
+  crew: TRUSS_ICONS.users,
+  post: TRUSS_ICONS.star,
+  trending: TRUSS_ICONS.trendingUp
 };
 
 function highlightSuggestion(label, rawTerm) {
@@ -1323,7 +1411,7 @@ function searchSuggestionsMarkup() {
   const filterPill = `<div class="suggestion-filter-bar">
     <span>${activeFilterSummary ? `Filters: <strong>${esc(activeFilterSummary)}</strong>` : 'Refine your search'}</span>
     <button class="suggestion-filter-trigger${activeFilterSummary ? ' has-active' : ''}" type="button" data-action="filters" aria-label="Open search filters">
-      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M4.5 8h7M6.5 12h3"/></svg>
+      ${TRUSS_ICONS.listFilter}
       <span>${activeFilterSummary ? 'Edit filters' : 'Filters'}</span>
     </button>
   </div>`;
@@ -1360,7 +1448,7 @@ function searchControls() {
     <div class="search-bar-shell">
       <form id="search-form" class="search-row" autocomplete="off">
         <div class="search-box" data-action="focus-search">
-          <button class="search-back-btn" type="button" data-action="close-search" aria-label="Close search suggestions" tabindex="${searchExpanded ? '0' : '-1'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>
+          <button class="search-back-btn" type="button" data-action="close-search" aria-label="Close search suggestions" tabindex="${searchExpanded ? '0' : '-1'}">${TRUSS_ICONS.arrowLeft}</button>
           <span class="search-leading-icon" aria-hidden="true">⌕</span>
           <input id="search" type="search" enterkeyhint="search" autocapitalize="none" autocorrect="off" value="${esc(query)}" placeholder="Search spots, artists, venues" aria-label="Search spots, artists, venues" aria-autocomplete="list" aria-controls="search-suggestions" aria-expanded="${searchExpanded}">
           <button class="search-clear" type="button" data-action="clear-search" aria-label="Clear search"${query ? '' : ' hidden'}>×</button>
@@ -1438,7 +1526,7 @@ function eventCard(event, compact = false) {
   return `<article class="event-card ${compact ? 'compact' : ''}" data-open="event" data-id="${esc(event.id)}" tabindex="0" role="group" aria-label="Event: ${esc(event.title)}">
     <div class="event-image-wrap">
       <img class="event-image" src="${esc(event.image)}" alt="${esc(event.title)}" loading="lazy">
-      <button class="image-bookmark ${event.saved ? 'saved' : ''}" data-action="save-event" data-id="${esc(event.id)}" aria-label="${event.saved ? 'Remove bookmark' : 'Bookmark event'}">${event.saved ? '★' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4z"/></svg>'}</button>
+      <button class="image-bookmark ${event.saved ? 'saved' : ''}" data-action="save-event" data-id="${esc(event.id)}" aria-label="${event.saved ? 'Remove bookmark' : 'Bookmark event'}">${TRUSS_ICONS.bookmark}</button>
     </div>
     <div class="event-info">
       <div class="event-title-row"><div><h3>${esc(event.title)}</h3><p class="location-line"><span>⌖</span> ${esc(event.venue)}</p></div><div class="price">${esc(event.price)}<small>${esc(event.detail)}</small></div></div>
@@ -1549,16 +1637,16 @@ function discovery() {
 }
 
 const cardIcons = {
-  check: '<svg viewBox="0 0 12 10" aria-hidden="true"><path d="M1.5 5.2 4.5 8.2 10.5 2"/></svg>',
-  more: '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="4" cy="10" r="1.6"/><circle cx="10" cy="10" r="1.6"/><circle cx="16" cy="10" r="1.6"/></svg>',
-  pin: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 14.2s4.8-4 4.8-7.8a4.8 4.8 0 1 0-9.6 0c0 3.8 4.8 7.8 4.8 7.8Z"/><circle cx="8" cy="6.4" r="1.8" fill="none" stroke="currentColor"/></svg>',
-  bookmark: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5A1.2 1.2 0 0 1 5.2 1.3h5.6A1.2 1.2 0 0 1 12 2.5v12.2l-4-2.8-4 2.8Z"/></svg>',
-  heart: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.7 2.5 8.6a3.5 3.5 0 0 1 5-4.9L8 4.3l.5-.6a3.5 3.5 0 0 1 5 4.9Z"/></svg>',
-  comment: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.8a1.5 1.5 0 0 1-1.5 1.5H5.2L2.5 13.8V3.8a1.5 1.5 0 0 1 1.5-1.5h8a1.5 1.5 0 0 1 1.5 1.5Z"/></svg>',
-  share: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="12" cy="3.5" r="1.8"/><circle cx="4" cy="8" r="1.8"/><circle cx="12" cy="12.5" r="1.8"/><path d="m5.6 7.1 4.8-2.7M5.6 8.9l4.8 2.7"/></svg>',
-  view: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8s2.4-4.2 6.5-4.2S14.5 8 14.5 8s-2.4 4.2-6.5 4.2S1.5 8 1.5 8Z"/><circle cx="8" cy="8" r="2"/></svg>',
-  arrowRight: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7h9M8 3.5 11.5 7 8 10.5"/></svg>',
-  close: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8"/></svg>'
+  check: TRUSS_ICONS.check,
+  more: TRUSS_ICONS.moreHorizontal,
+  pin: TRUSS_ICONS.mapPin,
+  bookmark: TRUSS_ICONS.bookmark,
+  heart: TRUSS_ICONS.heart,
+  comment: TRUSS_ICONS.messageCircle,
+  share: TRUSS_ICONS.share2,
+  view: TRUSS_ICONS.eye,
+  arrowRight: TRUSS_ICONS.arrowRight,
+  close: TRUSS_ICONS.xSmall
 };
 
 function profileCompletionCard() {
@@ -1651,8 +1739,8 @@ function feedPost(post) {
 
 function discoverPeopleSection() {
   const people = crewPeople.filter(person => person.featuredDiscover);
-  const pinSvg = '<svg viewBox="0 0 12 14" aria-hidden="true"><path d="M6 13s4.5-3.8 4.5-7.4a4.5 4.5 0 1 0-9 0C1.5 9.2 6 13 6 13z"/><circle cx="6" cy="5.6" r="1.6"/></svg>';
-  const checkSvg = '<svg viewBox="0 0 12 10" aria-hidden="true"><path d="M1.5 5.2 4.5 8.2 10.5 2"/></svg>';
+  const pinSvg = TRUSS_ICONS.mapPin;
+  const checkSvg = TRUSS_ICONS.check;
   return `<section class="discover-people-section" aria-labelledby="discover-people-heading">
     <div class="discover-people-header">
       <h2 id="discover-people-heading">People to discover</h2>
@@ -1818,14 +1906,14 @@ function artistDetail() {
 
 const ownProfileIcons = {
   avatarSilhouette: '<svg class="up-avatar-silhouette" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="18" r="8"/><path d="M10 40a14 14 0 0 1 28 0Z"/></svg>',
-  check: '<svg viewBox="0 0 12 10" aria-hidden="true"><path d="M1.8 5.2 4.6 8 10.2 2.2"/></svg>',
-  shareNodes: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="12" cy="3.2" r="1.8"/><circle cx="4" cy="8" r="1.8"/><circle cx="12" cy="12.8" r="1.8"/><path d="m5.6 7.1 4.8-2.9M5.6 8.9l4.8 2.9"/></svg>',
-  settings: '<svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="2.5"/><path d="M14.7 11.1a1.2 1.2 0 0 0 .24 1.32l.04.04a1.45 1.45 0 1 1-2.05 2.05l-.04-.04a1.2 1.2 0 0 0-1.32-.24 1.2 1.2 0 0 0-.73 1.1v.12a1.45 1.45 0 0 1-2.9 0v-.06a1.2 1.2 0 0 0-.79-1.1 1.2 1.2 0 0 0-1.32.24l-.04.04a1.45 1.45 0 1 1-2.05-2.05l.04-.04a1.2 1.2 0 0 0 .24-1.32 1.2 1.2 0 0 0-1.1-.73h-.12a1.45 1.45 0 0 1 0-2.9h.06a1.2 1.2 0 0 0 1.1-.79 1.2 1.2 0 0 0-.24-1.32l-.04-.04a1.45 1.45 0 1 1 2.05-2.05l.04.04a1.2 1.2 0 0 0 1.32.24h.06a1.2 1.2 0 0 0 .73-1.1v-.12a1.45 1.45 0 0 1 2.9 0v.06a1.2 1.2 0 0 0 .73 1.1 1.2 1.2 0 0 0 1.32-.24l.04-.04a1.45 1.45 0 1 1 2.05 2.05l-.04.04a1.2 1.2 0 0 0-.24 1.32v.06a1.2 1.2 0 0 0 1.1.73h.12a1.45 1.45 0 0 1 0 2.9h-.06a1.2 1.2 0 0 0-1.1.73Z"/></svg>',
-  editBox: '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M8.5 3.5H4a1.5 1.5 0 0 0-1.5 1.5v9A1.5 1.5 0 0 0 4 15.5h9a1.5 1.5 0 0 0 1.5-1.5V9.5"/><path d="M13.6 2.9a1.5 1.5 0 0 1 2.1 2.1L9.5 11.2 6.8 11.9l.7-2.7Z"/></svg>',
-  bookmarkFill: '<svg viewBox="0 0 14 16" aria-hidden="true"><path d="M2.8 2A1.2 1.2 0 0 1 4 .8h6A1.2 1.2 0 0 1 11.2 2v13.2L7 12.2l-4.2 3Z"/></svg>',
-  comment: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.8a1.5 1.5 0 0 1-1.5 1.5H5.2L2.5 13.8V3.8a1.5 1.5 0 0 1 1.5-1.5h8a1.5 1.5 0 0 1 1.5 1.5Z"/></svg>',
-  eye: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8s2.4-4.2 6.5-4.2S14.5 8 14.5 8s-2.4 4.2-6.5 4.2S1.5 8 1.5 8Z"/><circle cx="8" cy="8" r="2"/></svg>',
-  stats: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 11.5V7.5M7 11.5V3.5M11.5 11.5V5.5"/></svg>'
+  check: TRUSS_ICONS.check,
+  shareNodes: TRUSS_ICONS.share2,
+  settings: TRUSS_ICONS.settings,
+  editBox: TRUSS_ICONS.squarePen,
+  bookmarkFill: TRUSS_ICONS.bookmark,
+  comment: TRUSS_ICONS.messageCircle,
+  eye: TRUSS_ICONS.eye,
+  stats: TRUSS_ICONS.barChart2
 };
 
 const ownProfileSpots = [
@@ -2085,7 +2173,7 @@ function profilePage() {
       <div class="up-list-toolbar">
         <span class="up-list-label">${profileTab === 'posts' ? 'Creative Posts' : profileTab === 'saved' ? 'Saved Items' : 'Delivered Projects'} (${activeList.length})</span>
         <button class="profile-filter-trigger ${hasActiveFilter || profileFilterOpen ? 'active' : ''}" type="button" data-action="toggle-own-profile-filter" aria-expanded="${profileFilterOpen}">
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 4h12M4 8h8M6 12h4"/></svg>
+          ${TRUSS_ICONS.listFilter}
           <span>Filter${hasActiveFilter ? ' •' : ''}</span>
         </button>
       </div>
@@ -2115,15 +2203,15 @@ function profilePage() {
 }
 
 const editProfileIcons = {
-  chevronLeft: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg>',
-  camera: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5.2A1.4 1.4 0 0 1 3.4 3.8h1.5l1-1.3h4.2l1 1.3h1.5A1.4 1.4 0 0 1 14 5.2v6.6a1.4 1.4 0 0 1-1.4 1.4H3.4A1.4 1.4 0 0 1 2 11.8Z"/><circle cx="8" cy="8.4" r="2.3"/></svg>',
-  lock: '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="7" width="9" height="7" rx="1.8"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
-  chevronDown: '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.5 6.5 8 10l3.5-3.5" fill="none"/></svg>',
-  link: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.8 9.2a2.8 2.8 0 0 0 4 0l1.9-1.9a2.8 2.8 0 1 0-4-4l-1 1"/><path d="M9.2 6.8a2.8 2.8 0 0 0-4 0L3.3 8.7a2.8 2.8 0 1 0 4 4l1-1"/></svg>',
-  closeSmall: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3 3 9"/></svg>',
-  plusSmall: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2v8M2 6h8"/></svg>',
-  qrSmall: '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="4.5" height="4.5" rx=".8"/><rect x="9.5" y="2" width="4.5" height="4.5" rx=".8"/><rect x="2" y="9.5" width="4.5" height="4.5" rx=".8"/><path d="M9.5 9.5h2v2h-2Zm2.5 2.5h2v2h-2Zm0-2.5h2v1.5h-2Zm-2.5 2.5h1.5v2h-1.5Z" fill="currentColor" stroke="none"/></svg>',
-  check: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8.4 6.5 11.7 13 4.8"/></svg>'
+  chevronLeft: TRUSS_ICONS.arrowLeft,
+  camera: TRUSS_ICONS.camera,
+  lock: TRUSS_ICONS.lock,
+  chevronDown: TRUSS_ICONS.chevronDown,
+  link: TRUSS_ICONS.link,
+  closeSmall: TRUSS_ICONS.xSmall,
+  plusSmall: TRUSS_ICONS.plusSmall,
+  qrSmall: TRUSS_ICONS.qrCode,
+  check: TRUSS_ICONS.check
 };
 
 let editProfileDraftAffiliations = null;
@@ -2139,18 +2227,18 @@ let disciplineDraftShowBadge = true;
 const disciplineCustomEntries = [];
 
 const disciplineIcons = {
-  close: '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 3.5 12.5 12.5M12.5 3.5 3.5 12.5"/></svg>',
-  search: '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7.2" cy="7.2" r="4.8"/><path d="m11 11 3 3"/></svg>',
-  compass: '<svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="9" cy="4.2" r="1.5"/><path d="M9 5.7 5.3 14.5M9 5.7l3.7 8.8M6.6 11.4h4.8"/></svg>',
-  cube: '<svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M3 6V3.8A.8.8 0 0 1 3.8 3H6M12 3h2.2a.8.8 0 0 1 .8.8V6M15 12v2.2a.8.8 0 0 1-.8.8H12M6 15H3.8a.8.8 0 0 1-.8-.8V12"/><path d="M9 5.3 12.5 7.2v3.6L9 12.7l-3.5-1.9V7.2Z"/><path d="M9 9.1 12.5 7.2M9 9.1 5.5 7.2M9 9.1v3.6"/></svg>',
-  sun: '<svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="3"/><path d="M9 2.5v2M9 13.5v2M2.5 9h2M13.5 9h2M4.4 4.4l1.4 1.4M12.2 12.2l1.4 1.4M13.6 4.4l-1.4 1.4M5.8 12.2l-1.4 1.4"/></svg>',
-  tools: '<svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M12.8 4.2a2.5 2.5 0 0 0-3.3 3.3l-5 5a1.2 1.2 0 1 0 1.7 1.7l5-5a2.5 2.5 0 0 0 3.3-3.3l-1.4 1.4-1.7-1.7 1.4-1.4Z"/><path d="M4.2 4.2 7 7M11 11l2.8 2.8"/></svg>',
-  bars: '<svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="4" y="8.5" width="2.4" height="5.5" rx=".7" fill="currentColor" stroke="none"/><rect x="7.8" y="4.5" width="2.4" height="9.5" rx=".7" fill="currentColor" stroke="none"/><rect x="11.6" y="7" width="2.4" height="7" rx=".7" fill="currentColor" stroke="none"/></svg>',
-  wave: '<svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M3.5 8v2M6.2 5.5v7M9 3.5v11M11.8 5.5v7M14.5 8v2"/></svg>',
-  spark: '<svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 3 10.6 7.4 15 9l-4.4 1.6L9 15l-1.6-4.4L3 9l4.4-1.6Z"/></svg>',
-  checkCircle: '<svg viewBox="0 0 22 22" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="8.8"/><path d="M7.4 11.2 9.9 13.7 14.8 8.5"/></svg>',
-  radioCircle: '<svg viewBox="0 0 22 22" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="8.8"/></svg>',
-  plusCircle: '<svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="7"/><path d="M9 6v6M6 9h6"/></svg>'
+  close: TRUSS_ICONS.x,
+  search: TRUSS_ICONS.search,
+  compass: TRUSS_ICONS.compass,
+  cube: TRUSS_ICONS.box,
+  sun: TRUSS_ICONS.sun,
+  tools: TRUSS_ICONS.wrench,
+  bars: TRUSS_ICONS.barChart2,
+  wave: TRUSS_ICONS.audioLines,
+  spark: TRUSS_ICONS.sparkles,
+  checkCircle: TRUSS_ICONS.checkCircle,
+  radioCircle: TRUSS_ICONS.circle,
+  plusCircle: TRUSS_ICONS.plusCircle
 };
 
 const primaryDisciplineRegistry = [
@@ -2900,7 +2988,7 @@ function createChooserPage() {
   return `<div class="pf-screen pf-chooser">
     <header class="pf-header pf-header-56">
       <button class="pf-icon-btn" type="button" data-action="back" aria-label="Go back">
-        <img src="${postFlowIcons.s2Back}" alt="" width="15" height="15">
+        ${TRUSS_ICONS.arrowLeft}
       </button>
       <h1>Create</h1>
       <span class="pf-header-spacer" aria-hidden="true"></span>
@@ -2944,7 +3032,7 @@ function createProjectDetailsPage() {
   return `<div class="pf-screen pf-project-details">
     <header class="pf-header pf-header-56">
       <button class="pf-icon-btn" type="button" data-action="back" aria-label="Go back">
-        <img src="${postFlowIcons.s2Back}" alt="" width="15" height="15">
+        ${TRUSS_ICONS.arrowLeft}
       </button>
       <h1>Project Details</h1>
       <span class="pf-step-pill">1 / 3</span>
@@ -3077,7 +3165,7 @@ function createLightPostPage() {
   return `<div class="pf-screen pf-light-post">
     <header class="pf-header pf-header-56">
       <button class="pf-icon-btn" type="button" data-action="back" aria-label="Go back">
-        <img src="${postFlowIcons.s2Back}" alt="" width="15" height="15">
+        ${TRUSS_ICONS.arrowLeft}
       </button>
       <h1>New Post</h1>
       <span class="pf-header-spacer" aria-hidden="true"></span>
@@ -3148,7 +3236,7 @@ function editEntryPage() {
   return `<div class="pf-screen pf-edit-entry">
     <header class="pf-header pf-header-56">
       <button class="pf-icon-btn" type="button" data-action="back" aria-label="Cancel editing">
-        <img src="${postFlowIcons.s2Back}" alt="" width="15" height="15">
+        ${TRUSS_ICONS.arrowLeft}
       </button>
       <h1>${isPost ? 'Edit Post' : 'Edit Project'}</h1>
       <button class="ee-del-head-btn" type="button" data-action="more-delete-entry" data-id="${esc(d.id)}">Delete</button>
@@ -3302,7 +3390,7 @@ function createHubPage() {
   return `<div class="pf-screen pf-step1">
     <header class="pf-header pf-header-56">
       <button class="pf-icon-btn" type="button" data-action="back" aria-label="Go back">
-        <img src="${postFlowIcons.s1Back}" alt="" width="24" height="24">
+        ${TRUSS_ICONS.arrowLeft}
       </button>
       <h1>Media Pick</h1>
       <span class="pf-step-pill">2 / 3</span>
@@ -3325,7 +3413,7 @@ function createHubPage() {
               <span class="pf-s1-album-opt-label">${esc(opt)}</span>
               <span class="pf-s1-album-opt-meta">
                 <span class="pf-s1-album-opt-count">${count}</span>
-                ${active ? '<svg class="pf-s1-album-opt-check" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 5"/></svg>' : ''}
+                ${active ? TRUSS_ICONS.check : ''}
               </span>
             </button>`;
           }).join('')}
@@ -3411,7 +3499,7 @@ function createDetailsPage() {
   return `<div class="pf-screen pf-step2">
     <header class="pf-header pf-header-56">
       <button class="pf-icon-btn" type="button" data-action="back" aria-label="Go back">
-        <img src="${postFlowIcons.s2Back}" alt="" width="15" height="15">
+        ${TRUSS_ICONS.arrowLeft}
       </button>
       <h1>New Entry</h1>
       <span class="pf-step-pill">3 / 3</span>
@@ -4117,10 +4205,10 @@ const projectContributorsDefault = [
 ];
 
 const projectSectionIcons = {
-  arrowUpRight: '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"/></svg>',
-  clock: '<svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="5.5"/><path d="M7 4v3.2l2.1 1.3"/></svg>',
-  crewPlus: '<svg viewBox="0 0 24 20" fill="none" aria-hidden="true"><circle cx="8.5" cy="6.5" r="3.2"/><path d="M2.5 17a6 6 0 0 1 12 0"/><path d="M18.5 6.5v5M16 9h5"/></svg>',
-  badgeCheck: '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1.6 2.6 3.8v4.3c0 3.5 2.3 6.2 5.4 7.1 3.1-.9 5.4-3.6 5.4-7.1V3.8L8 1.6Z"/><path d="m5.5 8.1 1.7 1.7 3.3-3.5"/></svg>'
+  arrowUpRight: TRUSS_ICONS.arrowUpRight,
+  clock: TRUSS_ICONS.clock,
+  crewPlus: TRUSS_ICONS.userPlus,
+  badgeCheck: TRUSS_ICONS.shieldCheck
 };
 
 function postPage() {
@@ -4177,12 +4265,12 @@ function postPage() {
   return `<header class="unified-page-header">
       <div class="uph-left">
         <button class="pf-icon-btn" type="button" data-action="back" aria-label="Go back">
-          <img src="${postFlowIcons.s2Back}" alt="" width="15" height="15">
+          ${TRUSS_ICONS.arrowLeft}
         </button>
         <h1>${post.kind === 'post' ? 'Post' : 'Project'}</h1>
       </div>
       <div class="uph-right">
-        ${isOwnPost ? `<button class="proj-top-save-btn" type="button" data-action="more-edit-entry" data-id="${esc(post.id)}" aria-label="Edit project" title="Edit project"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3.5 16.5 6.5 7 16H4v-3l9.5-9.5Z"/></svg></button>` : ''}
+        ${isOwnPost ? `<button class="proj-top-save-btn" type="button" data-action="more-edit-entry" data-id="${esc(post.id)}" aria-label="Edit project" title="Edit project">${TRUSS_ICONS.pencil}</button>` : ''}
         <button class="proj-top-save-btn ${post.saved ? 'active' : ''}" type="button" data-action="feed-save" data-id="${esc(post.id)}" aria-label="${post.saved ? 'Remove bookmark' : 'Save project'}" aria-pressed="${Boolean(post.saved)}">${cardIcons.bookmark}</button>
         <button class="proj-top-save-btn" type="button" data-action="feed-more" data-id="${esc(post.id)}" aria-label="More options">${cardIcons.more}</button>
       </div>
@@ -4417,7 +4505,7 @@ function circlePage() {
       <section class="crew-info-hero">
         <div class="crew-card-topbar">
           <button class="pf-icon-btn" type="button" data-action="back" aria-label="Go back">
-            <img src="${postFlowIcons.s2Back}" alt="" width="15" height="15">
+            ${TRUSS_ICONS.arrowLeft}
           </button>
           <div class="crew-top-right">
             <button class="proj-top-save-btn" type="button" data-action="circle-share" data-id="${esc(crew.id)}" aria-label="Copy invite link" title="Copy invite">${editProfileIcons.link}</button>
@@ -4539,7 +4627,7 @@ function crewAddPeoplePage() {
     <header class="unified-page-header">
       <div class="uph-left">
         <button class="pf-icon-btn" type="button" data-action="back" aria-label="Go back">
-          <img src="${postFlowIcons.s2Back}" alt="" width="15" height="15">
+          ${TRUSS_ICONS.arrowLeft}
         </button>
         <div>
           <h1>Add people</h1>
@@ -4596,7 +4684,7 @@ function createCrewPage() {
   return `<div class="create-crew-screen">
     <header class="pf-header pf-header-56">
       <button class="pf-icon-btn" type="button" data-action="back" aria-label="Cancel new crew">
-        <img src="${postFlowIcons.s2Back}" alt="" width="15" height="15">
+        ${TRUSS_ICONS.arrowLeft}
       </button>
       <h1>New Crew</h1>
       <button class="cc-create-btn" type="button" data-action="submit-create-crew" ${canCreate ? '' : 'disabled'}>Create</button>
@@ -4727,22 +4815,22 @@ function crewsPage() {
 }
 
 const otherProfileIcons = {
-  back: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m5.5-5.5L4 10l5.5 5.5"/></svg>',
-  share: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9.5M6.5 6.5 10 3l3.5 3.5"/><path d="M4.5 11.5v4a1.5 1.5 0 0 0 1.5 1.5h8a1.5 1.5 0 0 0 1.5-1.5v-4"/></svg>',
-  check: '<svg viewBox="0 0 12 10" aria-hidden="true"><path d="M1.5 5.2 4.5 8.2 10.5 2"/></svg>',
-  userPlus: '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="6.5" r="3"/><path d="M2.5 16.5a5.5 5.5 0 0 1 11 0"/><path d="M15.5 6.5v5M13 9h5"/></svg>',
-  checkCircle: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="m5.2 8.2 1.9 1.9 3.7-3.9"/></svg>',
-  chevronDown: '<svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 1.8 6 6.2 10.5 1.8"/></svg>',
-  chevronRight: '<svg viewBox="0 0 10 14" aria-hidden="true"><path d="M2.5 2.5 7.5 7l-5 4.5"/></svg>',
-  message: '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M15.5 11.5a1.5 1.5 0 0 1-1.5 1.5H5.5L2.5 15.5V4A1.5 1.5 0 0 1 4 2.5h10A1.5 1.5 0 0 1 15.5 4Z"/><path d="M6 6.8h6M6 9.5h4"/></svg>',
-  bookmark: '<svg viewBox="0 0 14 16" aria-hidden="true"><path d="M3 2.2A1.2 1.2 0 0 1 4.2 1h5.6A1.2 1.2 0 0 1 11 2.2V14.5l-4-2.8-4 2.8Z"/></svg>',
-  heart: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.7 2.5 8.6a3.5 3.5 0 0 1 5-4.9L8 4.3l.5-.6a3.5 3.5 0 0 1 5 4.9Z"/></svg>',
-  pin: '<svg viewBox="0 0 14 16" aria-hidden="true"><path d="M7 14.5s5-4.1 5-8a5 5 0 1 0-10 0c0 3.9 5 8 5 8Z"/><circle cx="7" cy="6.5" r="1.8"/></svg>',
-  doc: '<svg viewBox="0 0 14 16" aria-hidden="true"><path d="M3 1.5h5.5L12 5v9.5a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-12a1 1 0 0 1 1-1Z"/><path d="M8.5 1.5V5H12M4.5 8.5h5M4.5 11.5h3.5"/></svg>',
-  crew: '<svg viewBox="0 0 16 12" aria-hidden="true"><circle cx="5.5" cy="4" r="2.2"/><path d="M1.5 11a4 4 0 0 1 8 0"/><circle cx="11.2" cy="4.5" r="1.8"/><path d="M10.8 11a3.4 3.4 0 0 1 3.7-3"/></svg>',
-  seal: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5 9.8 3l2.3-.2.8 2.2 2 1.2-.6 2.2.6 2.2-2 1.2-.8 2.2-2.3-.2L8 14.5 6.2 13l-2.3.2-.8-2.2-2-1.2.6-2.2-.6-2.2 2-1.2.8-2.2 2.3.2Z"/><path d="m5.5 8.2 1.7 1.7 3.3-3.5"/></svg>',
-  download: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v7M4.2 6.5 7 9.3l2.8-2.8M2.5 11.5h9"/></svg>',
-  diamond: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.5 12.5 7 7 12.5 1.5 7Z"/></svg>'
+  back: TRUSS_ICONS.arrowLeft,
+  share: TRUSS_ICONS.share,
+  check: TRUSS_ICONS.check,
+  userPlus: TRUSS_ICONS.userPlus,
+  checkCircle: TRUSS_ICONS.checkCircle,
+  chevronDown: TRUSS_ICONS.chevronDown,
+  chevronRight: TRUSS_ICONS.chevronRight,
+  message: TRUSS_ICONS.messageCircle,
+  bookmark: TRUSS_ICONS.bookmark,
+  heart: TRUSS_ICONS.heart,
+  pin: TRUSS_ICONS.mapPin,
+  doc: TRUSS_ICONS.fileText,
+  crew: TRUSS_ICONS.users,
+  seal: TRUSS_ICONS.shieldCheck,
+  download: TRUSS_ICONS.download,
+  diamond: TRUSS_ICONS.diamond
 };
 
 const unfollowedCatalogItems = [
@@ -4948,7 +5036,7 @@ function renderOtherProfilePage(profile) {
   return `<div class="other-profile-screen ${followed ? 'is-followed' : 'is-unfollowed'}">
     <header class="op-topbar">
       <div class="op-topbar-left">
-        <button class="pf-icon-btn" type="button" data-action="back" aria-label="Go back"><img src="${postFlowIcons.s2Back}" alt="" width="15" height="15"></button>
+        <button class="pf-icon-btn" type="button" data-action="back" aria-label="Go back">${TRUSS_ICONS.arrowLeft}</button>
         <h1>${esc(profile.name)}</h1>
       </div>
       <div class="op-topbar-actions">
@@ -5083,7 +5171,7 @@ function renderOtherProfilePage(profile) {
             <span>${otherProfileWorkTab === 'posts' ? `${personPosts.length} ${personPosts.length === 1 ? 'post' : 'posts'}` : `${displayItems.length} works`}</span>
           </div>
           ${otherProfileWorkTab === 'projects' ? `<button class="profile-filter-trigger ${hasOtherFilter || otherProfileFilterOpen ? 'active' : ''}" type="button" data-action="toggle-other-profile-filter" aria-expanded="${otherProfileFilterOpen}">
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 4h12M4 8h8M6 12h4"/></svg>
+            ${TRUSS_ICONS.listFilter}
             <span>Filter${hasOtherFilter ? ' •' : ''}</span>
           </button>` : ''}
         </div>
@@ -5184,7 +5272,7 @@ function filterSheet() {
 }
 
 const authIcons = {
-  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
+  back: TRUSS_ICONS.arrowLeft,
   google: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8Z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1C3.3 21.3 7.3 24 12 24Z"/><path fill="#FBBC05" d="M5.3 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3V6.6H1.3C.5 8.2 0 10 0 12s.5 3.8 1.3 5.4l4-3.1Z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.3 0 3.3 2.7 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9Z"/></svg>',
   apple: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.7c0-2.1 1.7-3.1 1.8-3.2-1-1.4-2.5-1.6-3-1.7-1.3-.1-2.5.8-3.2.8-.7 0-1.7-.7-2.8-.7-1.4 0-2.7.8-3.5 2.1-1.5 2.6-.4 6.4 1.1 8.5.7 1 1.6 2.2 2.7 2.1 1.1 0 1.5-.7 2.8-.7 1.3 0 1.7.7 2.8.7 1.2 0 1.9-1 2.6-2.1.8-1.2 1.2-2.4 1.2-2.4-.1 0-2.5-.9-2.5-3.6ZM14.3 6.3c.6-.7 1-1.7.9-2.7-.9 0-1.9.6-2.5 1.3-.5.6-1 1.6-.9 2.6 1 .1 1.9-.5 2.5-1.2Z"/></svg>'
 };
@@ -5348,7 +5436,7 @@ function notificationsPage() {
     <header class="unified-page-header">
       <div class="uph-left">
         <button class="pf-icon-btn" type="button" data-action="back" aria-label="Go back">
-          <img src="${postFlowIcons.s2Back}" alt="" width="15" height="15">
+          ${TRUSS_ICONS.arrowLeft}
         </button>
         <h1>Notifications</h1>
       </div>
@@ -5377,21 +5465,21 @@ function notificationsPage() {
 }
 
 const settingsIcons = {
-  backArrow: '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 8H3.5M7.5 4 3.5 8l4 4"/></svg>',
-  helpCircle: '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M7.9 7.8a2.2 2.2 0 0 1 4.2.7c0 1.4-2.1 1.7-2.1 3"/><circle cx="10" cy="14.4" r=".8" fill="currentColor" stroke="none"/></svg>',
-  shieldCheckFill: '<svg viewBox="0 0 18 20" fill="none" aria-hidden="true"><path d="M9 1.5 2.2 4.3v5.2c0 4.4 2.9 7.9 6.8 9 3.9-1.1 6.8-4.6 6.8-9V4.3L9 1.5Z" fill="currentColor"/><path d="M6.2 10.1 8.1 12l3.8-4" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  idBadge: '<svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="2.2" y="3.5" width="13.6" height="11" rx="2"/><circle cx="6.5" cy="8.4" r="1.5"/><path d="M4.3 12.2c.4-1.2 1.3-1.7 2.2-1.7s1.8.5 2.2 1.7M10.5 7.5h3.2M10.5 10.5h2.5"/></svg>',
-  checkCircle: '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.4"/><path d="M5.4 8.2 7.2 10l3.5-3.7"/></svg>',
-  qrHeading: '<svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="5" height="5" rx="1"/><rect x="10.5" y="2.5" width="5" height="5" rx="1"/><rect x="2.5" y="10.5" width="5" height="5" rx="1"/><path d="M10.5 10.5h2v2h-2Zm3 0h2v2h-2Zm-3 3h2v2h-2Zm3 0h2v2h-2Z" fill="currentColor" stroke="none"/></svg>',
-  lockSmall: '<svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><rect x="3" y="6.2" width="8" height="5.8" rx="1.4"/><path d="M4.8 6.2V4.6a2.2 2.2 0 0 1 4.4 0v1.6"/></svg>',
-  hub: '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="2.2" fill="currentColor" stroke="none"/><circle cx="10" cy="3.4" r="1.6" fill="currentColor" stroke="none"/><circle cx="15.8" cy="7.2" r="1.6" fill="currentColor" stroke="none"/><circle cx="14.2" cy="15.4" r="1.6" fill="currentColor" stroke="none"/><circle cx="5.8" cy="15.4" r="1.6" fill="currentColor" stroke="none"/><circle cx="4.2" cy="7.2" r="1.6" fill="currentColor" stroke="none"/><path d="M10 5v3M14.3 8l-2.6 1.2M13.2 14l-2-2.5M6.8 14l2-2.5M5.7 8l2.6 1.2"/></svg>',
-  bellActive: '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M14.8 8.5a4.8 4.8 0 0 0-9.6 0c0 4.6-2 5.3-2 6.5h13.6c0-1.2-2-1.9-2-6.5Z"/><path d="M8.5 16.8a1.6 1.6 0 0 0 3 0M3.2 5.8A7.5 7.5 0 0 1 5 3.6M16.8 5.8A7.5 7.5 0 0 0 15 3.6"/></svg>',
-  warningTriangle: '<svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M8.1 3.3 2.1 13.8a1 1 0 0 0 .9 1.5h12a1 1 0 0 0 .9-1.5L9.9 3.3a1 1 0 0 0-1.8 0Z"/><path d="M9 7.2v3.3"/><circle cx="9" cy="12.7" r=".7" fill="currentColor" stroke="none"/></svg>',
-  banknote: '<svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="2" y="4.5" width="14" height="9" rx="1.6"/><circle cx="9" cy="9" r="2"/><path d="M4.6 9h.01M13.4 9h.01"/></svg>',
-  shieldLockFill: '<svg viewBox="0 0 18 20" fill="none" aria-hidden="true"><path d="M9 1.5 2.2 4.3v5.2c0 4.4 2.9 7.9 6.8 9 3.9-1.1 6.8-4.6 6.8-9V4.3L9 1.5Z" fill="currentColor"/><rect x="6.5" y="9.4" width="5" height="4.2" rx="1" fill="#FFFFFF"/><path d="M7.5 9.4V8.1a1.5 1.5 0 0 1 3 0v1.3" stroke="#FFFFFF" stroke-width="1.3"/></svg>',
-  lockOutline: '<svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="4" y="8" width="10" height="7.2" rx="1.8"/><path d="M6.2 8V6.1a2.8 2.8 0 0 1 5.6 0V8"/><circle cx="9" cy="11.5" r=".9" fill="currentColor" stroke="none"/></svg>',
-  download: '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.5M5 7.2 8 10.2l3-3M2.5 12.8h11"/></svg>',
-  shieldFooter: '<svg viewBox="0 0 14 16" fill="none" aria-hidden="true"><path d="M7 1.3 2 3.4v4.1c0 3.3 2.1 6 5 6.9 2.9-.9 5-3.6 5-6.9V3.4L7 1.3Z"/></svg>'
+  backArrow: TRUSS_ICONS.arrowLeft,
+  helpCircle: TRUSS_ICONS.helpCircle,
+  shieldCheckFill: TRUSS_ICONS.shieldCheck,
+  idBadge: TRUSS_ICONS.idCard,
+  checkCircle: TRUSS_ICONS.checkCircle,
+  qrHeading: TRUSS_ICONS.qrCode,
+  lockSmall: TRUSS_ICONS.lock,
+  hub: TRUSS_ICONS.network,
+  bellActive: TRUSS_ICONS.bellRing,
+  warningTriangle: TRUSS_ICONS.alertTriangle,
+  banknote: TRUSS_ICONS.banknote,
+  shieldLockFill: TRUSS_ICONS.shield,
+  lockOutline: TRUSS_ICONS.lock,
+  download: TRUSS_ICONS.download,
+  shieldFooter: TRUSS_ICONS.shield
 };
 
 function settingsPage() {

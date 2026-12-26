@@ -117,3 +117,21 @@
   --input-radius: 12px;
   --input-font-size: 16px;
 }
+
+
+/* === ICON TOKENS (Unified Lucide Icon System · 24x24 grid · 4px scale) === */
+:root {
+  --icon-size-xs: 14px;
+  --icon-size-sm: 16px;
+  --icon-size-md: 18px;
+  --icon-size-lg: 20px;
+  --icon-size-xl: 24px;
+  --icon-stroke-thin: 1.5;
+  --icon-stroke-regular: 1.75;
+  --icon-stroke-bold: 2;
+  --icon-primary: var(--text-primary);
+  --icon-secondary: var(--text-secondary);
+  --icon-muted: var(--text-muted);
+  --icon-accent: var(--accent-primary);
+  --icon-danger: var(--status-critical);
+}
