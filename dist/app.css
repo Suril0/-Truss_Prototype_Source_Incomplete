@@ -12107,3 +12107,198 @@ input[type="search"]::-webkit-search-results-decoration {
 .up-avatar-verified {
   display: none !important;
 }
+
+/* ============================================================================
+ * TRUSS v3.4 OVERRIDES:
+ * 1. Split Project Showcase cards (Event Information + My Role)
+ * 2. Single-Day vs Date-Range Timeline Toggle
+ * 3. Clean, Simplified Truss Settings Page
+ * ========================================================================== */
+.proj-split-sections {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+.proj-info-card {
+  background: var(--bg-card, #FFFFFF);
+  border: 1px solid var(--border-hairline, rgba(24, 24, 27, 0.08));
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+.proj-info-card-title {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted, #8A8A8A);
+}
+.proj-info-card .detail-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+/* Timeline Single-Day vs Date-Range Toggle */
+.tl-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.tl-head-row label {
+  margin: 0 !important;
+}
+.tl-mode-toggle {
+  display: inline-flex;
+  background: var(--bg-chip, #F4F4F5);
+  border-radius: 999px;
+  padding: 2px;
+  gap: 2px;
+}
+.tl-mode-btn {
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary, #525252);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color .16s ease, color .16s ease;
+}
+.tl-mode-btn.active {
+  background: #FFFFFF;
+  color: var(--text-primary, #0F0F0F);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+/* Simplified Truss Settings Page */
+.st-clean-body {
+  padding: 14px 16px 36px;
+  display: grid;
+  gap: 16px;
+}
+.st-clean-group {
+  display: grid;
+  gap: 8px;
+}
+.st-clean-label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted, #8A8A8A);
+  padding: 0 2px;
+}
+.st-clean-card {
+  background: var(--bg-card, #FFFFFF);
+  border: 1px solid var(--border-hairline, rgba(24, 24, 27, 0.08));
+  border-radius: 14px;
+  padding: 14px;
+  display: grid;
+  gap: 14px;
+}
+.st-clean-profile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.st-clean-profile-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.st-clean-profile-left img {
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  object-fit: cover;
+  object-position: center top;
+  flex: 0 0 48px;
+}
+.st-clean-profile-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.st-clean-profile-copy strong {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.st-clean-profile-copy span {
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.st-clean-edit-btn {
+  border: 1px solid var(--border-hairline, rgba(24, 24, 27, 0.14));
+  background: var(--bg-canvas-pure, #FFFFFF);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.st-clean-row-btn {
+  width: 100%;
+  border: 0;
+  border-top: 1px solid var(--border-hairline, rgba(24, 24, 27, 0.07));
+  background: transparent;
+  padding: 12px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+  color: var(--text-primary);
+}
+.st-clean-row-btn.first {
+  border-top: 0;
+  padding-top: 0;
+}
+.st-clean-row-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.st-clean-row-left .lucide {
+  color: var(--text-secondary);
+}
+.st-clean-row-copy {
+  display: grid;
+  gap: 2px;
+}
+.st-clean-row-copy strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.st-clean-row-copy small {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.st-clean-row-btn.danger strong,
+.st-clean-row-btn.danger .lucide {
+  color: var(--status-critical, #DC2626);
+}
+.st-clean-minor-deactivate {
+  justify-self: center;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted, #8A8A8A);
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: underline;
+  padding: 4px 8px;
+  cursor: pointer;
+}

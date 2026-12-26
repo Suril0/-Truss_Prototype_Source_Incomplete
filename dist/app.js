@@ -2912,6 +2912,20 @@ function getLightPostDraft() {
   return lightPostDraft;
 }
 
+function formatProjectTimeline(mode, startIso, endIso, fallback = '') {
+  const fmt = iso => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || '').trim());
+    if (!m) return String(iso || '').trim();
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return `${Number(m[3])} ${months[Math.max(0, Math.min(11, Number(m[2]) - 1))]} ${m[1]}`;
+  };
+  const s = fmt(startIso);
+  const e = fmt(endIso);
+  if (mode === 'range' && s && e) return `${s} – ${e}`;
+  if (s) return s;
+  return String(fallback || '').trim();
+}
+
 function createDefaultPostFlow() {
   return {
     selectedMediaIds: ['m1', 'm2', 'm3'],
@@ -2942,9 +2956,12 @@ function createDefaultPostFlow() {
     projectDetails: {
       title: '',
       eventType: 'Wedding',
+      timelineMode: 'single',
+      timelineStart: '2026-03-14',
+      timelineEnd: '2026-03-16',
       year: '2026',
       location: state.profile.city || 'Mumbai, India',
-      role: state.profile.role || 'Designer',
+      role: state.profile.role || 'Event Designer',
       guests: '',
       clientName: '',
       organizingTeam: '',
@@ -3056,17 +3073,30 @@ function createProjectDetailsPage() {
           <label for="cp-title">Event / Project title *</label>
           <input id="cp-title" type="text" maxlength="80" value="${esc(pd.title)}" placeholder="e.g. Auto Expo Pavilion — Greater Noida">
         </div>
-        <div class="cp-grid-2">
-          <div class="cp-field">
-            <label for="cp-event-type">Event category</label>
-            <select id="cp-event-type">
-              ${projectEventTypes.map(et => `<option value="${esc(et)}" ${pd.eventType === et ? 'selected' : ''}>${esc(et)}</option>`).join('')}
-            </select>
+        <div class="cp-field">
+          <label for="cp-event-type">Event type</label>
+          <select id="cp-event-type">
+            ${projectEventTypes.map(et => `<option value="${esc(et)}" ${pd.eventType === et ? 'selected' : ''}>${esc(et)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="cp-field">
+          <div class="tl-head-row">
+            <label for="cp-timeline-start">Timeline</label>
+            <div class="tl-mode-toggle" role="group" aria-label="Timeline format">
+              <button class="tl-mode-btn ${(pd.timelineMode || 'single') === 'single' ? 'active' : ''}" type="button" data-action="cp-set-timeline-mode" data-value="single">Single day</button>
+              <button class="tl-mode-btn ${pd.timelineMode === 'range' ? 'active' : ''}" type="button" data-action="cp-set-timeline-mode" data-value="range">Date range</button>
+            </div>
           </div>
-          <div class="cp-field">
-            <label for="cp-year">Month &amp; year</label>
-            <input id="cp-year" type="text" maxlength="16" value="${esc(pd.year)}" placeholder="e.g. Mar 2026">
-          </div>
+          ${pd.timelineMode === 'range' ? `<div class="cp-grid-2">
+            <div class="cp-field">
+              <label for="cp-timeline-start">Start date</label>
+              <input id="cp-timeline-start" type="date" value="${esc(pd.timelineStart || '')}">
+            </div>
+            <div class="cp-field">
+              <label for="cp-timeline-end">End date</label>
+              <input id="cp-timeline-end" type="date" value="${esc(pd.timelineEnd || '')}">
+            </div>
+          </div>` : `<input id="cp-timeline-start" type="date" value="${esc(pd.timelineStart || '')}">`}
         </div>
         <div class="cp-grid-2">
           <div class="cp-field">
@@ -3075,16 +3105,16 @@ function createProjectDetailsPage() {
           </div>
           <div class="cp-field">
             <label for="cp-role">Your role</label>
-            <input id="cp-role" type="text" maxlength="50" value="${esc(pd.role)}" placeholder="Stage Designer">
+            <input id="cp-role" type="text" maxlength="50" value="${esc(pd.role)}" placeholder="Event Designer">
           </div>
         </div>
         <div class="cp-field">
           <label for="cp-description">Project description *</label>
-          <textarea id="cp-description" rows="3" maxlength="500" placeholder="What you designed, produced, rigged, or delivered on site">${esc(pd.description)}</textarea>
+          <textarea id="cp-description" rows="3" maxlength="500" placeholder="What you planned, designed, or delivered for this event">${esc(pd.description)}</textarea>
         </div>
         <div class="cp-field">
           <label for="cp-skills">Skills used</label>
-          <input id="cp-skills" type="text" maxlength="120" value="${esc(pd.skills || '')}" placeholder="Stage Design, Lighting, Rigging">
+          <input id="cp-skills" type="text" maxlength="120" value="${esc(pd.skills || '')}" placeholder="Event Design, Lighting, Decor">
         </div>
       </div>
 
@@ -3295,17 +3325,30 @@ function editEntryPage() {
             <label for="ee-title">Event / Project title *</label>
             <input id="ee-title" type="text" maxlength="80" value="${esc(d.title)}">
           </div>
-          <div class="cp-grid-2">
-            <div class="cp-field">
-              <label for="ee-event-type">Event category</label>
-              <select id="ee-event-type">
-                ${projectEventTypes.map(et => `<option value="${esc(et)}" ${d.eventType === et ? 'selected' : ''}>${esc(et)}</option>`).join('')}
-              </select>
+          <div class="cp-field">
+            <label for="ee-event-type">Event type</label>
+            <select id="ee-event-type">
+              ${projectEventTypes.map(et => `<option value="${esc(et)}" ${d.eventType === et ? 'selected' : ''}>${esc(et)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="cp-field">
+            <div class="tl-head-row">
+              <label for="ee-timeline-start">Timeline</label>
+              <div class="tl-mode-toggle" role="group" aria-label="Timeline format">
+                <button class="tl-mode-btn ${(d.timelineMode || 'single') === 'single' ? 'active' : ''}" type="button" data-action="ee-set-timeline-mode" data-value="single">Single day</button>
+                <button class="tl-mode-btn ${d.timelineMode === 'range' ? 'active' : ''}" type="button" data-action="ee-set-timeline-mode" data-value="range">Date range</button>
+              </div>
             </div>
-            <div class="cp-field">
-              <label for="ee-year">Month &amp; year</label>
-              <input id="ee-year" type="text" maxlength="16" value="${esc(d.year)}">
-            </div>
+            ${d.timelineMode === 'range' ? `<div class="cp-grid-2">
+              <div class="cp-field">
+                <label for="ee-timeline-start">Start date</label>
+                <input id="ee-timeline-start" type="date" value="${esc(d.timelineStart || '')}">
+              </div>
+              <div class="cp-field">
+                <label for="ee-timeline-end">End date</label>
+                <input id="ee-timeline-end" type="date" value="${esc(d.timelineEnd || '')}">
+              </div>
+            </div>` : `<input id="ee-timeline-start" type="date" value="${esc(d.timelineStart || '')}">`}
           </div>
           <div class="cp-grid-2">
             <div class="cp-field">
@@ -3323,7 +3366,7 @@ function editEntryPage() {
           </div>
           <div class="cp-field">
             <label for="ee-skills">Skills used</label>
-            <input id="ee-skills" type="text" maxlength="120" value="${esc(d.skills || '')}" placeholder="Stage Design, Lighting, Rigging">
+            <input id="ee-skills" type="text" maxlength="120" value="${esc(d.skills || '')}" placeholder="Event Design, Lighting, Decor">
           </div>
         </div>
         <div class="cp-card">
@@ -4301,32 +4344,41 @@ function postPage() {
         <button class="secondary-button ${post.saved ? 'active-save' : ''}" type="button" data-action="feed-save" data-id="${esc(post.id)}" aria-pressed="${Boolean(post.saved)}">${cardIcons.bookmark}<span>${post.saved ? 'Saved' : 'Save'}</span></button>
         <button class="secondary-button" type="button" data-action="feed-share" data-id="${esc(post.id)}">${cardIcons.share}<span>Share</span></button>
       </div>
-      <div class="detail-panel project-meta-panel">
-        <div class="detail-row"><span>Field</span><b>${esc(post.audience || 'Community')}</b></div>
-        ${meta.clientName ? `<div class="detail-row"><span>Client</span><b>${esc(meta.clientName)}</b></div>` : ''}
-        ${meta.organizingTeam ? `<div class="detail-row"><span>Organizer</span><b>${esc(meta.organizingTeam)}</b></div>` : ''}
-        ${meta.eventType ? `<div class="detail-row"><span>Event type</span><b>${esc(meta.eventType)}${meta.year ? ` · ${esc(meta.year)}` : ''}</b></div>` : ''}
-        <div class="detail-row"><span>Location</span><b>${esc(displayLoc)}</b></div>
-        ${meta.timeline ? `<div class="detail-row"><span>Timeline</span><b>${esc(meta.timeline)}</b></div>` : ''}
-        ${teamLabel ? `<div class="detail-row"><span>Team</span><b class="project-team-value">${teamFaces.length ? `<span class="team-faces-stack" aria-hidden="true">${teamFaces.map(src => `<img src="${esc(src)}" alt="">`).join('')}</span>` : ''}<span>${esc(teamLabel)}</span></b></div>` : ''}
-        ${meta.deliverables ? `<div class="detail-row"><span>Role / Deliverables</span><b>${esc(meta.deliverables)}</b></div>` : ''}
-        ${(meta.guests || meta.theme || (Array.isArray(meta.skills) && meta.skills.length) || (Array.isArray(meta.sponsors) && meta.sponsors.length) || meta.link || (Array.isArray(meta.vendors) && meta.vendors.length)) ? `
-          <button class="proj-more-meta-btn" type="button" data-action="toggle-showcase-extra" aria-expanded="${Boolean(showcaseExtraOpen)}">
-            <span>${showcaseExtraOpen ? 'Hide extra details' : 'More project details'}</span>
-          </button>
-          ${showcaseExtraOpen ? `
-            ${meta.guests ? `<div class="detail-row"><span>Guests</span><b>${esc(meta.guests)}</b></div>` : ''}
-            ${meta.theme ? `<div class="detail-row"><span>Theme</span><b>${esc(meta.theme)}</b></div>` : ''}
-            ${Array.isArray(meta.skills) && meta.skills.length ? `<div class="detail-row"><span>Skills</span><b>${esc(meta.skills.join(', '))}</b></div>` : ''}
-            ${Array.isArray(meta.sponsors) && meta.sponsors.length ? `<div class="detail-row"><span>Sponsors</span><b>${esc(meta.sponsors.join(', '))}</b></div>` : ''}
-            ${meta.link ? `<div class="detail-row"><span>External link</span><b><a href="${esc(meta.link)}" target="_blank" rel="noreferrer">${esc(meta.link)}</a></b></div>` : ''}
-            ${Array.isArray(meta.vendors) && meta.vendors.length ? `<div class="project-vendors-section">
-              <h2>Vendors involved</h2>
-              <div class="project-vendors-list">
-                ${meta.vendors.map(v => `<div class="project-vendor-chip"><strong>${esc(v.name)}</strong><span>${esc(v.category)}${v.service ? ` · ${esc(v.service)}` : ''}</span></div>`).join('')}
-              </div>
-            </div>` : ''}
-          ` : ''}
+      <div class="proj-split-sections">
+        <section class="proj-info-card" aria-label="Event information">
+          <h3 class="proj-info-card-title">Event information</h3>
+          ${meta.eventType ? `<div class="detail-row"><span>Event type</span><b>${esc(meta.eventType)}</b></div>` : ''}
+          ${(meta.timeline || meta.year) ? `<div class="detail-row"><span>Timeline</span><b>${esc(meta.timeline || meta.year)}</b></div>` : ''}
+          <div class="detail-row"><span>Location</span><b>${esc(displayLoc)}</b></div>
+          ${meta.clientName ? `<div class="detail-row"><span>Client</span><b>${esc(meta.clientName)}</b></div>` : ''}
+          ${meta.organizingTeam ? `<div class="detail-row"><span>Organizer</span><b>${esc(meta.organizingTeam)}</b></div>` : ''}
+        </section>
+
+        <section class="proj-info-card" aria-label="My role">
+          <h3 class="proj-info-card-title">My role</h3>
+          <div class="detail-row"><span>Category</span><b>${esc(post.audience || 'Event Design')}</b></div>
+          ${meta.deliverables ? `<div class="detail-row"><span>Role</span><b>${esc(meta.deliverables)}</b></div>` : ''}
+          ${teamLabel ? `<div class="detail-row"><span>Team</span><b class="project-team-value">${teamFaces.length ? `<span class="team-faces-stack" aria-hidden="true">${teamFaces.map(src => `<img src="${esc(src)}" alt="">`).join('')}</span>` : ''}<span>${esc(teamLabel)}</span></b></div>` : ''}
+          ${Array.isArray(meta.skills) && meta.skills.length ? `<div class="detail-row"><span>Skills used</span><b>${esc(meta.skills.join(', '))}</b></div>` : ''}
+        </section>
+
+        ${(meta.guests || meta.theme || (Array.isArray(meta.sponsors) && meta.sponsors.length) || meta.link || (Array.isArray(meta.vendors) && meta.vendors.length)) ? `
+          <div class="proj-info-card">
+            <button class="proj-more-meta-btn" type="button" data-action="toggle-showcase-extra" aria-expanded="${Boolean(showcaseExtraOpen)}">
+              <span>${showcaseExtraOpen ? 'Hide extra details' : 'More project details'}</span>
+            </button>
+            ${showcaseExtraOpen ? `
+              ${meta.guests ? `<div class="detail-row"><span>Guests</span><b>${esc(meta.guests)}</b></div>` : ''}
+              ${meta.theme ? `<div class="detail-row"><span>Theme</span><b>${esc(meta.theme)}</b></div>` : ''}
+              ${meta.link ? `<div class="detail-row"><span>External link</span><b><a href="${esc(meta.link)}" target="_blank" rel="noreferrer">${esc(meta.link)}</a></b></div>` : ''}
+              ${Array.isArray(meta.vendors) && meta.vendors.length ? `<div class="project-vendors-section">
+                <h2>Vendors involved</h2>
+                <div class="project-vendors-list">
+                  ${meta.vendors.map(v => `<div class="project-vendor-chip"><strong>${esc(v.name)}</strong><span>${esc(v.category)}</span></div>`).join('')}
+                </div>
+              </div>` : ''}
+            ` : ''}
+          </div>
         ` : ''}
       </div>
       <section class="project-author-card" aria-label="Project creator">
@@ -5489,17 +5541,17 @@ const settingsIcons = {
 
 function settingsPage() {
   const s = state.settings;
-  const trussVisibility = s.trussVisibility || 'Circle Only';
-  const trussStatusText = trussVisibility === 'Public'
-    ? 'Current: Public & Open Discovery'
+  const trussVisibility = s.trussVisibility || 'Public';
+  const visibilityNote = trussVisibility === 'Public'
+    ? 'Anyone on Truss can discover your profile and portfolio.'
     : trussVisibility === 'Crew Only'
-      ? 'Current: Active Crew & Production Leads'
-      : 'Current: Circle & Verified Vendors';
-  const callSheetAccess = s.callSheetAccess || 'Any Verified Lead';
-  const twoFactorOn = s.twoFactorActive !== false;
+      ? 'Only members of your crews can view your profile.'
+      : 'Only people in your circle can view your full profile.';
+  const crewInviteAccess = s.callSheetAccess === 'Circle Only' ? 'My Circle Only' : 'Anyone';
   const userAvatar = state.profile.avatar || defaultUserAvatar;
   const userName = state.profile.name || 'Ansh Kapadia';
-  const userRole = state.profile.role || 'Designer';
+  const userRole = state.profile.primaryCategory || state.profile.role || 'Event Design & Experience';
+  const userHandle = normalizeHandle(state.profile.handle || '@ansh.intent');
 
   const switchBtn = (id, label) => {
     const on = Boolean(s[id]);
@@ -5507,176 +5559,107 @@ function settingsPage() {
   };
 
   return `<div class="settings-screen">
-    <header class="st-topbar">
-      <button class="st-back-btn" type="button" data-action="back">${settingsIcons.backArrow}<span>Back to Profile</span></button>
-      <button class="st-help-btn" type="button" data-action="settings-help" aria-label="Support and Help Desk">${settingsIcons.helpCircle}</button>
-      ${screenLoadingBar('nav')}
+    <header class="unified-page-header">
+      <div class="uph-left">
+        <button class="pf-icon-btn" type="button" data-action="back" aria-label="Go back">
+          ${TRUSS_ICONS.arrowLeft}
+        </button>
+        <h1>Settings</h1>
+      </div>
+      <div class="uph-right"></div>
     </header>
 
-    <div class="st-heading">
-      <h1>Settings</h1>
-      <p>Control your verified production record, venue dock visibility, and telemetry.</p>
-    </div>
-
-    <div class="st-sections">
-      <section class="st-section">
-        <div class="st-sec-head">
-          <span class="st-sec-icon orange" aria-hidden="true">${settingsIcons.shieldCheckFill}</span>
-          <h2>Verified Identity</h2>
-        </div>
-
-        <div class="st-card">
-          <div class="st-identity-top">
-            <div class="st-identity-left">
-              <div class="st-avatar-wrap">
-                <img src="${esc(userAvatar)}" alt="${esc(userName)}">
-                <span class="st-avatar-check" aria-label="Verified">${ownProfileIcons.check}</span>
-              </div>
-              <div class="st-identity-meta">
+    <div class="st-clean-body">
+      <section class="st-clean-group">
+        <span class="st-clean-label">Account</span>
+        <div class="st-clean-card">
+          <div class="st-clean-profile">
+            <div class="st-clean-profile-left">
+              <img src="${esc(userAvatar)}" alt="${esc(userName)}">
+              <div class="st-clean-profile-copy">
                 <strong>${esc(userName)}</strong>
-                <span>${esc(userRole)}</span>
-                <small>TRUSS-IN-8842</small>
+                <span>${esc(userHandle)} · ${esc(userRole)}</span>
               </div>
             </div>
-            <span class="st-phone-pill">+91 98201 XXXXX</span>
+            <button class="st-clean-edit-btn" type="button" data-page="edit-profile">Edit</button>
           </div>
-
-          <div class="st-digilocker-box">
-            <div class="st-digilocker-left">
-              <span class="st-digilocker-icon" aria-hidden="true">${settingsIcons.idBadge}</span>
-              <div class="st-digilocker-copy">
-                <strong>Govt ID &amp; Aadhaar Vault</strong>
-                <small>Encrypted on India DigiLocker Bridge</small>
-              </div>
-            </div>
-            <span class="st-approved-badge">${settingsIcons.checkCircle}<span>Approved</span></span>
-          </div>
+          <button class="st-clean-row-btn" type="button" data-page="primary-discipline">
+            <span class="st-clean-row-left">
+              ${TRUSS_ICONS.briefcase}
+              <span class="st-clean-row-copy">
+                <strong>Category &amp; Skills</strong>
+                <small>${esc(userRole)}</small>
+              </span>
+            </span>
+          </button>
         </div>
       </section>
 
-      <section class="st-section">
-        <div class="st-sec-head">
-          <span class="st-sec-icon" aria-hidden="true">${settingsIcons.qrHeading}</span>
-          <h2>Truss Card &amp; Public ID</h2>
-        </div>
-
-        <div class="st-card">
+      <section class="st-clean-group">
+        <span class="st-clean-label">Privacy &amp; Visibility</span>
+        <div class="st-clean-card">
           <div class="st-truss-block">
-            <strong class="st-field-label">QR Code &amp; Truss Link Visibility</strong>
-            <p class="st-field-desc">Determines who can scan your badge or review live logs during load-in</p>
-            <div class="st-seg-row three-col" role="radiogroup" aria-label="QR Code and Truss Link Visibility">
+            <strong class="st-field-label">Profile Visibility</strong>
+            <p class="st-field-desc">${esc(visibilityNote)}</p>
+            <div class="st-seg-row three-col" role="radiogroup" aria-label="Profile Visibility">
               ${['Public', 'Circle Only', 'Crew Only'].map(opt => `<button class="st-seg-btn ${trussVisibility === opt ? 'active' : ''}" type="button" role="radio" aria-checked="${trussVisibility === opt}" data-action="set-truss-visibility" data-value="${esc(opt)}">${esc(opt)}</button>`).join('')}
             </div>
-            <div class="st-status-note">${settingsIcons.lockSmall}<span>${esc(trussStatusText)}</span></div>
-          </div>
-
-          <div class="st-toggle-row">
-            <div class="st-toggle-copy">
-              <strong>Direct Venue Dock Scanner Check-in</strong>
-              <small>Enable high-speed gate tablet scans at loading bays without manual log approval</small>
-            </div>
-            ${switchBtn('dockCheckin', 'Direct Venue Dock Scanner Check-in')}
-          </div>
-
-          <div class="st-toggle-row">
-            <div class="st-toggle-copy">
-              <strong>Display Event &amp; Production Experience</strong>
-              <small>Show audited metric tonnage totals and stage hours on your digital card</small>
-            </div>
-            ${switchBtn('loadCellXp', 'Display Rigging and Load Cell XP')}
-          </div>
-        </div>
-      </section>
-
-      <section class="st-section">
-        <div class="st-sec-head">
-          <span class="st-sec-icon" aria-hidden="true">${settingsIcons.hub}</span>
-          <h2>Connection Tiers &amp; Access</h2>
-        </div>
-
-        <div class="st-card">
-          <div class="st-toggle-row first">
-            <div class="st-toggle-copy">
-              <strong>Strict Tour Verification for Circle</strong>
-              <small>Require mutual tour credit or Production Head sign-off before joining your primary network</small>
-            </div>
-            ${switchBtn('strictTourVerification', 'Strict Tour Verification for Circle')}
           </div>
 
           <div class="st-callsheet-block">
-            <span class="st-callsheet-label">Who can add you to active Call Sheets</span>
-            <div class="st-seg-row two-col" role="radiogroup" aria-label="Who can add you to active Call Sheets">
-              ${['Circle Only', 'Any Verified Lead'].map(opt => `<button class="st-seg-btn large ${callSheetAccess === opt ? 'active' : ''}" type="button" role="radio" aria-checked="${callSheetAccess === opt}" data-action="set-call-sheet-access" data-value="${esc(opt)}">${esc(opt)}</button>`).join('')}
+            <span class="st-callsheet-label">Who can add me to a crew</span>
+            <div class="st-seg-row two-col" role="radiogroup" aria-label="Who can add me to a crew">
+              ${[['Anyone', 'Any Verified Lead'], ['My Circle Only', 'Circle Only']].map(([label, val]) => `<button class="st-seg-btn large ${crewInviteAccess === label ? 'active' : ''}" type="button" role="radio" aria-checked="${crewInviteAccess === label}" data-action="set-call-sheet-access" data-value="${esc(val)}">${esc(label)}</button>`).join('')}
             </div>
           </div>
         </div>
       </section>
 
-      <section class="st-section">
-        <div class="st-sec-head">
-          <span class="st-sec-icon" aria-hidden="true">${settingsIcons.bellActive}</span>
-          <h2>Dispatch &amp; Alerts</h2>
-        </div>
-
-        <div class="st-card compact">
-          <div class="st-dispatch-row">
-            <div class="st-dispatch-left">
-              <span class="st-dispatch-icon orange" aria-hidden="true">${settingsIcons.warningTriangle}</span>
-              <div class="st-dispatch-copy">
-                <strong>Decibel Spike &amp; Safety Trip Warning</strong>
-                <small>Instant haptic feedback above 105 dB</small>
-              </div>
+      <section class="st-clean-group">
+        <span class="st-clean-label">Notifications</span>
+        <div class="st-clean-card">
+          <div class="st-toggle-row first">
+            <div class="st-toggle-copy">
+              <strong>Project Credits &amp; Activity</strong>
+              <small>Credit requests, comments, and saves on your work</small>
             </div>
-            ${switchBtn('decibelWarning', 'Decibel Spike and Safety Trip Warning')}
+            ${switchBtn('notifications', 'Project Credits and Activity Notifications')}
           </div>
-
-          <div class="st-dispatch-row">
-            <div class="st-dispatch-left">
-              <span class="st-dispatch-icon dark" aria-hidden="true">${settingsIcons.banknote}</span>
-              <div class="st-dispatch-copy">
-                <strong>Vendor Escrow &amp; Payout Release</strong>
-                <small>SMS &amp; push ping for verified settlement</small>
-              </div>
+          <div class="st-toggle-row">
+            <div class="st-toggle-copy">
+              <strong>Crew Invites &amp; Join Requests</strong>
+              <small>When someone asks to join your crew or adds you</small>
             </div>
-            ${switchBtn('vendorEscrowPing', 'Vendor Escrow and Payout Release')}
+            ${switchBtn('crewAlerts', 'Crew Invites and Join Requests')}
           </div>
         </div>
       </section>
 
-      <section class="st-section">
-        <div class="st-sec-head">
-          <span class="st-sec-icon" aria-hidden="true">${settingsIcons.shieldLockFill}</span>
-          <h2>Security &amp; Records Archive</h2>
-        </div>
-
-        <div class="st-card">
-          <div class="st-security-row">
-            <div class="st-security-left">
-              <span class="st-security-icon" aria-hidden="true">${settingsIcons.lockOutline}</span>
-              <div class="st-security-copy">
-                <strong>Two-Factor Authentication</strong>
-                <small>SMS + Authenticator (${twoFactorOn ? 'Active' : 'Paused'})</small>
-              </div>
-            </div>
-            <button class="st-active-btn ${twoFactorOn ? '' : 'paused'}" type="button" data-action="toggle-2fa">${twoFactorOn ? 'Active' : 'Enable'}</button>
-          </div>
-
-          <button class="st-export-btn" type="button" data-action="export-rigging-log">
-            ${settingsIcons.download}
-            <span>Export Portfolio &amp; Work Record (CSV)</span>
+      <section class="st-clean-group">
+        <span class="st-clean-label">Support &amp; Session</span>
+        <div class="st-clean-card">
+          <button class="st-clean-row-btn first" type="button" data-action="settings-help">
+            <span class="st-clean-row-left">
+              ${TRUSS_ICONS.helpCircle}
+              <span class="st-clean-row-copy">
+                <strong>Help &amp; Feedback</strong>
+                <small>Report an issue or share suggestions</small>
+              </span>
+            </span>
           </button>
-
-          <div class="st-danger-actions">
-            <button class="st-logout-btn" type="button" data-action="logout-terminals">Log Out of All Active On-Site Terminals</button>
-            <button class="st-archive-btn" type="button" data-action="archive-rigging-profile">${s.publicProfile ? 'Deactivate Public Profile' : 'Reactivate Public Profile'}</button>
-          </div>
+          <button class="st-clean-row-btn danger" type="button" data-action="logout-terminals">
+            <span class="st-clean-row-left">
+              ${TRUSS_ICONS.logOut}
+              <span class="st-clean-row-copy">
+                <strong>Sign Out</strong>
+                <small>Log out of your Truss account on this device</small>
+              </span>
+            </span>
+          </button>
         </div>
       </section>
 
-      <footer class="st-footer">
-        <div class="st-footer-line">${settingsIcons.shieldFooter}<span>Truss India Ops v1.4.2 (Enterprise Build)</span></div>
-        <small>Server Node: Mumbai Central (BOM-01)</small>
-      </footer>
+      <button class="st-clean-minor-deactivate" type="button" data-action="archive-rigging-profile">${s.publicProfile !== false ? 'Deactivate Public Profile' : 'Reactivate Public Profile'}</button>
     </div>
   </div>`;
 }
@@ -5931,7 +5914,11 @@ app.addEventListener('click', async event => {
         keyword: target.tag || m.postType || 'Idea',
         topic: m.topic || '',
         eventType: m.eventType || 'Wedding',
-        year: m.year || 'Mar 2026',
+        timelineMode: m.timelineMode || (String(m.timeline || '').includes('–') || String(m.timeline || '').includes('-') ? 'range' : 'single'),
+        timelineStart: m.timelineStart || '2026-03-14',
+        timelineEnd: m.timelineEnd || '2026-03-16',
+        timeline: m.timeline || m.year || '',
+        year: m.year || '',
         location: target.location || '',
         role: m.deliverables || state.profile.role || 'Designer',
         clientName: m.clientName || '',
@@ -6004,10 +5991,20 @@ app.addEventListener('click', async event => {
           target.image = editEntryDraft.photos[0];
           target.media = [...editEntryDraft.photos];
         }
+        const computedTimeline = formatProjectTimeline(
+          editEntryDraft.timelineMode || 'single',
+          editEntryDraft.timelineStart,
+          editEntryDraft.timelineEnd,
+          editEntryDraft.timeline || editEntryDraft.year || ''
+        );
         target.projectMeta = {
           ...(target.projectMeta || {}),
           eventType: editEntryDraft.eventType || 'Other',
-          year: String(editEntryDraft.year || '').trim(),
+          timelineMode: editEntryDraft.timelineMode || 'single',
+          timelineStart: editEntryDraft.timelineStart || '',
+          timelineEnd: editEntryDraft.timelineMode === 'range' ? (editEntryDraft.timelineEnd || '') : '',
+          timeline: computedTimeline,
+          year: '',
           deliverables: String(editEntryDraft.role || '').trim(),
           clientName: String(editEntryDraft.clientName || '').trim(),
           organizingTeam: String(editEntryDraft.organizingTeam || '').trim(),
@@ -6023,6 +6020,15 @@ app.addEventListener('click', async event => {
       if (!save()) return;
       go('post', editedId);
       toast('Changes saved');
+    } else if (action === 'cp-set-timeline-mode') {
+      const pd = getPostFlow().projectDetails;
+      pd.timelineMode = actionButton.dataset.value === 'range' ? 'range' : 'single';
+      render();
+    } else if (action === 'ee-set-timeline-mode') {
+      if (editEntryDraft) {
+        editEntryDraft.timelineMode = actionButton.dataset.value === 'range' ? 'range' : 'single';
+        render();
+      }
     } else if (action === 'cp-toggle-section') {
       if (id === 'scope' || id === 'credits') {
         projectDetailsExpanded[id] = !projectDetailsExpanded[id];
@@ -6673,7 +6679,11 @@ app.addEventListener('click', async event => {
         body: finalBody,
         projectMeta: {
           eventType: pd.eventType || 'Other',
-          year: pd.year || String(pf.year || 2026),
+          timelineMode: pd.timelineMode || 'single',
+          timelineStart: pd.timelineStart || '',
+          timelineEnd: pd.timelineMode === 'range' ? (pd.timelineEnd || '') : '',
+          timeline: formatProjectTimeline(pd.timelineMode || 'single', pd.timelineStart, pd.timelineEnd, formatProductionDateRange(pf)),
+          year: '',
           guests: pd.guests || '',
           clientName: pd.clientName || '',
           organizingTeam: pd.organizingTeam || '',
@@ -6684,7 +6694,6 @@ app.addEventListener('click', async event => {
           sponsors: pd.sponsors ? pd.sponsors.split(',').map(s => s.trim()).filter(Boolean) : [],
           link: pd.link || '',
           vendors: Array.isArray(pd.vendors) ? pd.vendors : [],
-          timeline: `${formatProductionDateRange(pf)} · ${shift.shortLabel}`,
           team: taggedHandles.length ? taggedHandles.join(', ') : state.profile.name,
           deliverables: finalRole
         },
@@ -7511,7 +7520,8 @@ app.addEventListener('input', event => {
       if (cnt) cnt.textContent = `${editEntryDraft.body.length} / 160`;
     }
     else if (eid === 'ee-event-type') editEntryDraft.eventType = event.target.value;
-    else if (eid === 'ee-year') editEntryDraft.year = event.target.value;
+    else if (eid === 'ee-timeline-start') editEntryDraft.timelineStart = event.target.value;
+    else if (eid === 'ee-timeline-end') editEntryDraft.timelineEnd = event.target.value;
     else if (eid === 'ee-location') editEntryDraft.location = event.target.value;
     else if (eid === 'ee-role') editEntryDraft.role = event.target.value;
     else if (eid === 'ee-client') editEntryDraft.clientName = event.target.value;
@@ -7529,7 +7539,8 @@ app.addEventListener('input', event => {
     else if (id === 'cp-client') pd.clientName = event.target.value;
     else if (id === 'cp-org-team') pd.organizingTeam = event.target.value;
     else if (id === 'cp-event-type') pd.eventType = event.target.value;
-    else if (id === 'cp-year') pd.year = event.target.value;
+    else if (id === 'cp-timeline-start') pd.timelineStart = event.target.value;
+    else if (id === 'cp-timeline-end') pd.timelineEnd = event.target.value;
     else if (id === 'cp-location') pd.location = event.target.value;
     else if (id === 'cp-role') pd.role = event.target.value;
     else if (id === 'cp-guests') pd.guests = event.target.value;
