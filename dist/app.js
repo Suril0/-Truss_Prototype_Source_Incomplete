@@ -2,7 +2,7 @@
 
 const app = document.getElementById('app');
 const storageKey = 'truss-wireframes-v2';
-const defaultUserAvatar = 'assets/avatar-aarav.jpg';
+const defaultUserAvatar = 'assets/avatar-ansh.svg';
 const defaultCrewsSeed = [
   {
     id: 'crew-stage-rigging',
@@ -302,7 +302,7 @@ const crewPeople = [
   },
   {
     name: 'Rahul', handle: '@rahul.collective', role: 'Manager', city: 'New Delhi',
-    verified: true, image: 'assets/avatar-rohan.jpg',
+    verified: false, image: 'assets/avatar-rahul.svg',
     contacts: { instagram: '@rahul.collective', whatsapp: '+91 98100 55432', email: 'rahul@collective.in' },
     bioHtml: 'Organizer at <strong>Rahul Collective.</strong> Creative hackathons, venue ops &amp; production crews • New Delhi',
     bio: 'Organizer at Rahul Collective. Creative hackathons, venue ops & production crews • New Delhi',
@@ -310,20 +310,20 @@ const crewPeople = [
     mutualNames: '<strong>Ansh Kapadia</strong>, <strong>Sid</strong> &amp; 17 crew',
     interests: ['Hackathons', 'Stage ops', 'Community']
   },
-  { name: 'Sid', handle: '@sid.intent', role: 'Visual Designer', city: 'Delhi', verified: true, featuredDiscover: true, image: 'assets/profile.png' },
-  { name: 'Keshav', handle: '@keshav.sound', role: 'Musician', city: 'Mumbai', verified: true, image: 'assets/avatar-aarav.jpg' },
+  { name: 'Sid', handle: '@sid.intent', role: 'Visual Designer', city: 'Delhi', verified: false, featuredDiscover: true, image: 'assets/avatar-siddharth.svg' },
+  { name: 'Keshav', handle: '@keshav.sound', role: 'Musician', city: 'Mumbai', verified: false, image: 'assets/avatar-keshav.svg' },
   { name: 'Mohit' },
-  { name: 'Aradhya', handle: '@aradhya.live', role: 'Anchor', city: 'Bengaluru', verified: true },
+  { name: 'Aradhya', handle: '@aradhya.live', role: 'Anchor', city: 'Bengaluru', verified: false, image: 'assets/avatar-aradhya.svg' },
   { name: 'Rudra' },
   { name: 'Manvendra' },
   { name: 'Monty', online: true },
   { name: 'Ginni' },
   { name: 'Yash', handle: '@yash.hosts', role: 'Anchor', city: 'Bengaluru', verified: true },
   { name: 'Mi' },
-  { name: 'Kabir', handle: '@kabir.stage', role: 'Producer', city: 'Mumbai', verified: true },
+  { name: 'Kabir', handle: '@kabir.stage', role: 'Producer', city: 'Mumbai', verified: false, image: 'assets/avatar-kabir.svg' },
   { name: 'Uma' },
-  { name: 'Aditya', verified: true },
-  { name: 'Maya Sen', handle: '@maya.frames', role: 'Filmmaker', city: 'Delhi', verified: true },
+  { name: 'Aditya' },
+  { name: 'Maya Sen', handle: '@maya.frames', role: 'Filmmaker', city: 'Delhi', verified: false, image: 'assets/avatar-maya.svg' },
   { name: 'David Zhang' },
   { name: 'Tara Mehta', handle: '@tara.curates', role: 'Curator', city: 'Mumbai' },
   { name: 'Leo Vance' },
@@ -332,7 +332,7 @@ const crewPeople = [
   { name: 'Sofia', handle: '@sofia.type', role: 'Designer', city: 'Hyderabad', verified: true },
   { name: 'Vikram Patel', handle: '@vikram.lens', role: 'Photographer', city: 'Delhi' },
   { name: 'Varisha', verified: true },
-  { name: 'Anika Rao', handle: '@anika.design', role: 'Designer', city: 'Delhi', verified: true }
+  { name: 'Anika Rao', handle: '@anika.design', role: 'Designer', city: 'Delhi', verified: false, image: 'assets/avatar-anika.svg' }
 ];
 
 const crewProfileSamples = [
@@ -1503,7 +1503,7 @@ function discoveryBody() {
     const landingArtists = state.artists.filter(artist => matchesLocation(artist.city));
     const recents = state.recentSearches.map(item => `<button class="recent-chip" data-action="use-recent" data-value="${esc(item)}">⌕ ${esc(item)} <span>×</span></button>`).join('');
     const suggestedKeywords = ['Stage Design', 'Wedding Planner', 'Lighting Rig', 'FOH Audio', 'Corporate MICE', 'Live DJ', 'Drone Shoot', 'Festival Crew'];
-    const creatorPhotos = ['assets/avatar-rohan.jpg', 'assets/avatar-pooja.jpg', '', ''];
+    const creatorPhotos = ['assets/avatar-rahul.svg', 'assets/avatar-siddharth.svg', 'assets/avatar-keshav.svg', 'assets/avatar-anika.svg'];
     const creatorCards = landingArtists.slice(0, 4).map((artist, idx) => {
       const followed = state.following.includes(artist.id);
       const photo = creatorPhotos[idx] || '';
@@ -1512,7 +1512,6 @@ function discoveryBody() {
         <button class="discover-person-link" type="button" data-open="artist" data-id="${esc(artist.id)}" aria-label="View ${esc(artist.name)}'s profile">
           <span class="discover-avatar-wrap">
             ${photo ? `<img src="${esc(photo)}" alt="${esc(artist.name)}">` : `<span class="discover-avatar-fallback">${esc(initials(artist.name))}</span>`}
-            <span class="discover-verified" aria-label="Verified"><svg viewBox="0 0 12 10" aria-hidden="true"><path d="M1.5 5.2 4.5 8.2 10.5 2"/></svg></span>
           </span>
           <h3>${esc(artist.name.replace(/\b\w/g, c => c.toUpperCase()))}</h3>
           <span class="discover-primary-spec">${esc(primarySpec)}</span>
@@ -1988,14 +1987,32 @@ function profilePage() {
     <div class="up-scroll-body">
       ${profileSearchOpen ? `<div class="profile-inline-search">
         ${disciplineIcons.search}
-        <input id="own-profile-search" type="search" value="${esc(profileSearchQuery)}" placeholder="Search ${esc(state.profile.name)}’s works..." autocomplete="off">
+        <input id="own-profile-search" type="search" value="${esc(profileSearchQuery)}" placeholder="Search ${esc(state.profile.name)}’s posts &amp; projects..." autocomplete="off">
         ${profileSearchQuery ? '<button type="button" data-action="clear-own-profile-search" aria-label="Clear search">×</button>' : ''}
       </div>` : ''}
+      ${profileSearchOpen && pTerm ? (() => {
+        const ownWorks = state.feedPosts.filter(p => {
+          const isOwn = p.handle === '@you' || normalizeHandle(p.handle) === normalizeHandle(state.profile.handle || '@ansh.intent');
+          if (!isOwn) return false;
+          const m = p.projectMeta || {};
+          const hay = `${p.title || ''} ${p.body || ''} ${p.category || ''} ${p.location || ''} ${m.clientName || ''} ${m.organizingTeam || ''} ${(m.skills || []).join(' ')}`.toLowerCase();
+          return hay.includes(pTerm);
+        });
+        return `<div class="profile-live-results" role="region" aria-label="Profile search results">
+          <div class="plr-head">Matching posts &amp; projects (${ownWorks.length})</div>
+          ${ownWorks.length ? ownWorks.map(item => `<button class="plr-row" type="button" data-page="post" data-id="${esc(item.id)}">
+            <span class="plr-thumb">${item.image ? `<img src="${esc(item.image)}" alt="">` : ''}</span>
+            <span class="plr-copy">
+              <strong>${esc(item.title || 'Untitled')}</strong>
+              <small>${item.kind === 'post' ? 'Post' : 'Project'} · ${esc((item.body || '').slice(0, 64))}</small>
+            </span>
+          </button>`).join('') : '<div class="plr-empty">No posts or projects match “' + esc(profileSearchQuery) + '”.</div>'}
+        </div>`;
+      })() : ''}
       <section class="up-header-section">
         <div class="up-identity-row">
           <div class="up-avatar-wrap">
             <div class="up-avatar-circle">${hasAvatarImg ? `<img src="${esc(ownAvatarSrc)}" alt="${esc(state.profile.name)}">` : ownProfileIcons.avatarSilhouette}</div>
-            ${state.profile.showVerifiedBadge !== false ? `<span class="up-avatar-verified" aria-label="Verified">${ownProfileIcons.check}</span>` : ''}
           </div>
           <div class="up-identity-copy">
             <h1>${esc(state.profile.name)}</h1>
@@ -2589,16 +2606,6 @@ function editProfilePage() {
 
         <div class="ep-passport-row">
           <div class="ep-passport-copy">
-            <strong>Public Verified Badge</strong>
-            <small>Show verified checkmark on discovery feed and posts.</small>
-          </div>
-          <button class="ep-switch ${verifiedOn ? 'on' : ''}" type="button" role="switch" aria-checked="${verifiedOn}" data-action="toggle-edit-verified" aria-label="Toggle Public Verified Badge">
-            <span></span>
-          </button>
-        </div>
-
-        <div class="ep-passport-row ep-passport-divider">
-          <div class="ep-passport-copy">
             <strong>Profile Beacon QR</strong>
             <small>Offline scanning for direct spot-sharing.</small>
           </div>
@@ -2980,6 +2987,10 @@ function createProjectDetailsPage() {
           <label for="cp-description">Project description *</label>
           <textarea id="cp-description" rows="3" maxlength="500" placeholder="What you designed, produced, rigged, or delivered on site">${esc(pd.description)}</textarea>
         </div>
+        <div class="cp-field">
+          <label for="cp-skills">Skills used</label>
+          <input id="cp-skills" type="text" maxlength="120" value="${esc(pd.skills || '')}" placeholder="Stage Design, Lighting, Rigging">
+        </div>
       </div>
 
       <div class="cp-card cp-disclosure">
@@ -3214,6 +3225,10 @@ function editEntryPage() {
           <div class="cp-field">
             <label for="ee-body">Project description *</label>
             <textarea id="ee-body" rows="4" maxlength="500">${esc(d.body)}</textarea>
+          </div>
+          <div class="cp-field">
+            <label for="ee-skills">Skills used</label>
+            <input id="ee-skills" type="text" maxlength="120" value="${esc(d.skills || '')}" placeholder="Stage Design, Lighting, Rigging">
           </div>
         </div>
         <div class="cp-card">
@@ -4937,15 +4952,33 @@ function renderOtherProfilePage(profile) {
 
     ${otherProfileSearchOpen ? `<div class="profile-inline-search op-inline-search">
       ${disciplineIcons.search}
-      <input id="other-profile-search" type="search" value="${esc(otherProfileSearchQuery)}" placeholder="Search ${esc(profile.name)}’s portfolio..." autocomplete="off">
+      <input id="other-profile-search" type="search" value="${esc(otherProfileSearchQuery)}" placeholder="Search ${esc(profile.name)}’s posts &amp; projects..." autocomplete="off">
       ${otherProfileSearchQuery ? '<button type="button" data-action="clear-other-profile-search" aria-label="Clear search">×</button>' : ''}
     </div>` : ''}
+    ${otherProfileSearchOpen && oTerm ? (() => {
+      const normH = normalizeHandle(profile.handle);
+      const fName = String(profile.name || '').trim().toLowerCase().split(/\s+/)[0];
+      const matches = state.feedPosts.filter(p => {
+        const belongs = normalizeHandle(p.handle) === normH || String(p.author || '').trim().toLowerCase().startsWith(fName);
+        const hay = `${p.title || ''} ${p.body || ''} ${p.category || ''} ${p.location || ''}`.toLowerCase();
+        return belongs && hay.includes(oTerm);
+      });
+      return `<div class="profile-live-results" role="region" aria-label="Search results">
+        <div class="plr-head">Matching posts &amp; projects (${matches.length})</div>
+        ${matches.length ? matches.map(item => `<button class="plr-row" type="button" data-page="post" data-id="${esc(item.id)}">
+          <span class="plr-thumb">${item.image ? `<img src="${esc(item.image)}" alt="">` : ''}</span>
+          <span class="plr-copy">
+            <strong>${esc(item.title || 'Untitled')}</strong>
+            <small>${item.kind === 'post' ? 'Post' : 'Project'} · ${esc((item.body || '').slice(0, 64))}</small>
+          </span>
+        </button>`).join('') : '<div class="plr-empty">No posts or projects match “' + esc(otherProfileSearchQuery) + '”.</div>'}
+      </div>`;
+    })() : ''}
 
     <section class="op-identity">
       <div class="op-user-row">
         <div class="op-avatar-wrap">
           <div class="op-avatar-circle">${profile.avatar ? `<img src="${esc(profile.avatar)}" alt="${esc(profile.name)}">` : `<span>${esc(initials(profile.name))}</span>`}</div>
-          <span class="op-verified-badge" aria-label="Verified">${otherProfileIcons.check}</span>
         </div>
         <div class="op-user-meta">
           <h2>${esc(profile.name)}</h2>
@@ -5805,6 +5838,7 @@ app.addEventListener('click', async event => {
         organizingTeam: m.organizingTeam || '',
         guests: m.guests || '',
         theme: m.theme || '',
+        skills: Array.isArray(m.skills) ? m.skills.join(', ') : '',
         vendors: Array.isArray(m.vendors) ? m.vendors.map(v => ({ ...v })) : [],
         vendorOpen: false,
         vendorDraft: { name: '', category: vendorCategories[0] || 'Audio & Sound' },
@@ -5879,6 +5913,7 @@ app.addEventListener('click', async event => {
           organizingTeam: String(editEntryDraft.organizingTeam || '').trim(),
           guests: String(editEntryDraft.guests || '').trim(),
           theme: String(editEntryDraft.theme || '').trim(),
+          skills: String(editEntryDraft.skills || '').split(',').map(s => s.trim()).filter(Boolean),
           vendors: Array.isArray(editEntryDraft.vendors) ? editEntryDraft.vendors : [],
           link: String(editEntryDraft.link || '').trim()
         };
@@ -7383,6 +7418,7 @@ app.addEventListener('input', event => {
     else if (eid === 'ee-org-team') editEntryDraft.organizingTeam = event.target.value;
     else if (eid === 'ee-guests') editEntryDraft.guests = event.target.value;
     else if (eid === 'ee-theme') editEntryDraft.theme = event.target.value;
+    else if (eid === 'ee-skills') editEntryDraft.skills = event.target.value;
     else if (eid === 'ee-vendor-name') { if (editEntryDraft.vendorDraft) editEntryDraft.vendorDraft.name = event.target.value; }
     else if (eid === 'ee-vendor-cat') { if (editEntryDraft.vendorDraft) editEntryDraft.vendorDraft.category = event.target.value; }
     else if (eid === 'ee-link') editEntryDraft.link = event.target.value;
