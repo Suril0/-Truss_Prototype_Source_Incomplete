@@ -1159,32 +1159,41 @@ function postMoreMenuModal() {
       <div class="mm-list">
         ${isOwn ? `
           <button class="mm-row" type="button" data-action="more-edit-entry" data-id="${esc(post.id)}">
-            <span>Edit ${label}</span><small>Update details, description, or credits</small>
+            <span class="mm-row-icon" aria-hidden="true">${TRUSS_ICONS.pencil}</span>
+            <span class="mm-row-copy"><span>Edit ${label}</span><small>Update details, description, or credits</small></span>
           </button>
           <button class="mm-row" type="button" data-action="feed-save" data-id="${esc(post.id)}">
-            <span>${post.saved ? 'Remove from saved' : 'Save'}</span><small>${post.saved ? 'Currently in your Saved tab' : 'Bookmark to revisit later'}</small>
+            <span class="mm-row-icon" aria-hidden="true">${TRUSS_ICONS.bookmark}</span>
+            <span class="mm-row-copy"><span>${post.saved ? 'Remove from saved' : 'Save'}</span><small>${post.saved ? 'Currently in your Saved tab' : 'Bookmark to revisit later'}</small></span>
           </button>
           <button class="mm-row" type="button" data-action="feed-share" data-id="${esc(post.id)}">
-            <span>Share</span><small>Copy link to this ${label}</small>
+            <span class="mm-row-icon" aria-hidden="true">${TRUSS_ICONS.share2}</span>
+            <span class="mm-row-copy"><span>Share</span><small>Copy link to this ${label}</small></span>
           </button>
           <button class="mm-row danger" type="button" data-action="more-delete-entry" data-id="${esc(post.id)}">
-            <span>Delete ${label}</span><small>Permanently remove from your profile</small>
+            <span class="mm-row-icon" aria-hidden="true">${TRUSS_ICONS.trash2}</span>
+            <span class="mm-row-copy"><span>Delete ${label}</span><small>Permanently remove from your profile</small></span>
           </button>
         ` : `
           <button class="mm-row" type="button" data-action="more-interested" data-id="${esc(post.id)}">
-            <span>Interested</span><small>See more work like this in your feed</small>
+            <span class="mm-row-icon" aria-hidden="true">${TRUSS_ICONS.sparkles}</span>
+            <span class="mm-row-copy"><span>Interested</span><small>See more work like this in your feed</small></span>
           </button>
           <button class="mm-row" type="button" data-action="more-not-interested" data-id="${esc(post.id)}">
-            <span>Not interested</span><small>Hide this ${label} from your feed</small>
+            <span class="mm-row-icon" aria-hidden="true">${TRUSS_ICONS.x}</span>
+            <span class="mm-row-copy"><span>Not interested</span><small>Hide this ${label} from your feed</small></span>
           </button>
           <button class="mm-row" type="button" data-action="feed-save" data-id="${esc(post.id)}">
-            <span>${post.saved ? 'Remove from saved' : 'Save'}</span><small>${post.saved ? 'Currently in your Saved tab' : 'Bookmark to revisit later'}</small>
+            <span class="mm-row-icon" aria-hidden="true">${TRUSS_ICONS.bookmark}</span>
+            <span class="mm-row-copy"><span>${post.saved ? 'Remove from saved' : 'Save'}</span><small>${post.saved ? 'Currently in your Saved tab' : 'Bookmark to revisit later'}</small></span>
           </button>
           <button class="mm-row" type="button" data-action="feed-share" data-id="${esc(post.id)}">
-            <span>Share</span><small>Copy link to this ${label}</small>
+            <span class="mm-row-icon" aria-hidden="true">${TRUSS_ICONS.share2}</span>
+            <span class="mm-row-copy"><span>Share</span><small>Copy link to this ${label}</small></span>
           </button>
           <button class="mm-row danger" type="button" data-action="more-report" data-id="${esc(post.id)}">
-            <span>Report</span><small>Flag spam, wrong credit, or inappropriate content</small>
+            <span class="mm-row-icon" aria-hidden="true">${TRUSS_ICONS.alertTriangle}</span>
+            <span class="mm-row-copy"><span>Report</span><small>Flag spam, wrong credit, or inappropriate content</small></span>
           </button>
         `}
       </div>
@@ -4570,10 +4579,9 @@ function circlePage() {
             <button class="proj-top-save-btn" type="button" data-action="toggle-crew-more-menu" aria-label="More options" aria-expanded="${crewMoreMenuOpen}">${cardIcons.more}</button>
             ${crewMoreMenuOpen ? `
               <div class="crew-more-popover" role="menu">
-                ${selfIsAdmin ? `<button class="crew-more-item" type="button" role="menuitem" data-action="open-crew-settings" data-id="${esc(crew.id)}">${ownProfileIcons.settings}<span>Crew settings</span></button>` : ''}
-                <button class="crew-more-item" type="button" role="menuitem" data-action="circle-share" data-id="${esc(crew.id)}">${editProfileIcons.link}<span>Copy invite link</span></button>
-                ${joined ? `<button class="crew-more-item" type="button" role="menuitem" data-action="leave-crew" data-id="${esc(crew.id)}">${crewActionIcons.leave}<span>Leave group</span></button>` : ''}
-                ${selfIsAdmin ? `<button class="crew-more-item danger" type="button" role="menuitem" data-action="delete-crew" data-id="${esc(crew.id)}">${crewActionIcons.trash}<span>Delete crew</span></button>` : ''}
+                <button class="crew-more-item" type="button" role="menuitem" data-action="open-crew-settings" data-id="${esc(crew.id)}">${ownProfileIcons.settings}<span>Crew settings</span></button>
+                <button class="crew-more-item" type="button" role="menuitem" data-action="leave-crew" data-id="${esc(crew.id)}">${crewActionIcons.leave}<span>Leave crew</span></button>
+                <button class="crew-more-item danger" type="button" role="menuitem" data-action="delete-crew" data-id="${esc(crew.id)}">${crewActionIcons.trash}<span>Delete crew</span></button>
               </div>
             ` : ''}
           </div>
@@ -4873,7 +4881,7 @@ function crewsPage() {
 
 const otherProfileIcons = {
   back: TRUSS_ICONS.arrowLeft,
-  share: TRUSS_ICONS.share,
+  share: TRUSS_ICONS.share2,
   check: TRUSS_ICONS.check,
   userPlus: TRUSS_ICONS.userPlus,
   checkCircle: TRUSS_ICONS.checkCircle,
@@ -5094,11 +5102,10 @@ function renderOtherProfilePage(profile) {
     <header class="op-topbar">
       <div class="op-topbar-left">
         <button class="pf-icon-btn" type="button" data-action="back" aria-label="Go back">${TRUSS_ICONS.arrowLeft}</button>
-        <h1>${esc(profile.name)}</h1>
       </div>
       <div class="op-topbar-actions">
         <button class="op-icon-btn ${otherProfileSearchOpen ? 'active' : ''}" type="button" data-action="toggle-other-profile-search" aria-label="Search this profile">${disciplineIcons.search}</button>
-        <button class="op-icon-btn" type="button" data-action="share-other-profile" data-name="${esc(profile.name)}" data-handle="${esc(normalizeHandle(profile.handle))}" data-route="${esc(profile.shareRoute || 'crew-person')}" data-id="${esc(profile.id)}" aria-label="Share profile">${otherProfileIcons.share}</button>
+        <button class="op-icon-btn" type="button" data-action="share-other-profile" data-name="${esc(profile.name)}" data-handle="${esc(normalizeHandle(profile.handle))}" data-route="${esc(profile.shareRoute || 'crew-person')}" data-id="${esc(profile.id)}" aria-label="Share profile">${TRUSS_ICONS.share2}</button>
       </div>
     </header>
 
@@ -5168,24 +5175,24 @@ function renderOtherProfilePage(profile) {
 
       <div class="op-actions">
         <div class="op-circle-menu-wrap ${otherProfileCircleMenuOpen ? 'open' : ''}">
-          <button class="op-follow-pill ${followed ? 'in-circle' : ''}" type="button" data-action="toggle-other-circle-menu" aria-expanded="${Boolean(otherProfileCircleMenuOpen)}" aria-haspopup="menu">
-            <span>${followed ? 'In Circle' : 'Add to Circle'}</span>
-            <span class="op-chevron-down" aria-hidden="true">${otherProfileIcons.chevronDown}</span>
-          </button>
-          ${otherProfileCircleMenuOpen ? `<div class="op-circle-dropdown" role="menu">
-            <button class="op-circle-opt" type="button" role="menuitem" data-action="${esc(profile.followAction || 'follow-crew-person')}" data-id="${esc(profile.id)}">
-              <span>${followed ? 'Following' : 'Follow'}</span>
-              ${followed ? '<em>✓</em>' : ''}
+          ${followed ? `
+            <button class="op-follow-pill in-circle" type="button" data-action="toggle-other-circle-menu" aria-expanded="${Boolean(otherProfileCircleMenuOpen)}" aria-haspopup="menu">
+              <span>Following</span>
+              <span class="op-chevron-down" aria-hidden="true">${otherProfileIcons.chevronDown}</span>
             </button>
-            <button class="op-circle-opt" type="button" role="menuitem" data-action="${esc(profile.followAction || 'follow-crew-person')}" data-id="${esc(profile.id)}">
-              <span>${followed ? 'In your circle' : 'Add to circle'}</span>
-              ${followed ? '<em>✓</em>' : ''}
+            ${otherProfileCircleMenuOpen ? `<div class="op-circle-dropdown" role="menu">
+              <button class="op-circle-opt danger" type="button" role="menuitem" data-action="${esc(profile.followAction || 'follow-crew-person')}" data-id="${esc(profile.id)}">
+                ${TRUSS_ICONS.userMinus}<span>Unfollow</span>
+              </button>
+              <button class="op-circle-opt" type="button" role="menuitem" data-action="add-person-to-new-crew" data-id="${esc(profile.id)}" data-name="${esc(profile.name)}">
+                ${TRUSS_ICONS.users}<span>Add to group</span>
+              </button>
+            </div>` : ''}
+          ` : `
+            <button class="op-follow-pill" type="button" data-action="${esc(profile.followAction || 'follow-crew-person')}" data-id="${esc(profile.id)}">
+              <span>Follow</span>
             </button>
-            ${followed ? `<button class="op-circle-opt accent" type="button" role="menuitem" data-action="add-person-to-new-crew" data-id="${esc(profile.id)}" data-name="${esc(profile.name)}">
-              <span>Add to crew</span>
-              <em>+</em>
-            </button>` : ''}
-          </div>` : ''}
+          `}
         </div>
         <button class="op-connect-pill" type="button" data-action="open-connect-modal" data-id="${esc(profile.id)}" data-name="${esc(profile.name)}" data-handle="${esc(normalizeHandle(profile.handle))}" data-avatar="${esc(profile.avatar || '')}">
           <span>Connect</span>
@@ -7873,6 +7880,54 @@ app.addEventListener('change', event => {
     reader.readAsDataURL(file);
   }
 });
+
+/* Swipe / drag down on More bottom sheet (.mm-handle / .more-menu-sheet) to close */
+(() => {
+  let dragSheet = null;
+  let startY = 0;
+  let currentDy = 0;
+
+  const beginDrag = (sheet, clientY) => {
+    dragSheet = sheet;
+    startY = clientY;
+    currentDy = 0;
+    dragSheet.classList.add('is-dragging');
+  };
+  const moveDrag = (clientY) => {
+    if (!dragSheet) return;
+    currentDy = Math.max(0, clientY - startY);
+    dragSheet.style.transform = `translateY(${currentDy}px)`;
+  };
+  const endDrag = () => {
+    if (!dragSheet) return;
+    const sheet = dragSheet;
+    const dy = currentDy;
+    dragSheet = null;
+    currentDy = 0;
+    sheet.classList.remove('is-dragging');
+    if (dy > 60) {
+      sheet.style.transform = 'translateY(100%)';
+      window.setTimeout(() => {
+        moreMenuPostId = null;
+        crewMemberActionTarget = null;
+        render();
+      }, 160);
+    } else {
+      sheet.style.transform = '';
+    }
+  };
+
+  app.addEventListener('pointerdown', (e) => {
+    const handle = e.target.closest('.mm-handle, .mm-head');
+    if (!handle) return;
+    const sheet = handle.closest('.more-menu-sheet');
+    if (!sheet) return;
+    beginDrag(sheet, e.clientY);
+  });
+  window.addEventListener('pointermove', (e) => { if (dragSheet) moveDrag(e.clientY); });
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', endDrag);
+})();
 
 updateAndroidClock();
 window.setInterval(updateAndroidClock, 30000);
