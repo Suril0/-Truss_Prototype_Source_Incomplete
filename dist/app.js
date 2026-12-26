@@ -2,7 +2,7 @@
 
 const app = document.getElementById('app');
 const storageKey = 'truss-wireframes-v2';
-const defaultUserAvatar = 'assets/avatar-ansh.svg';
+const defaultUserAvatar = 'assets/avatar-ansh.jpg';
 
 /* ============================================================================
  * TRUSS UNIFIED ICON SYSTEM — Lucide 24x24 (Token-Scaled)
@@ -89,23 +89,24 @@ const TRUSS_ICONS = {
   idCard: lucide('<path d="M16 10h2"/><path d="M16 14h2"/><path d="M6.17 15a3 3 0 0 1 5.66 0"/><circle cx="9" cy="11" r="2"/><rect x="2" y="5" width="20" height="14" rx="2"/>', 'ic-md'),
   network: lucide('<rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/>', 'ic-md'),
   diamond: lucide('<path d="M2.7 10.3a2.41 2.41 0 0 0 0 3.41l7.59 7.59a2.41 2.41 0 0 0 3.41 0l7.59-7.59a2.41 2.41 0 0 0 0-3.41l-7.59-7.59a2.41 2.41 0 0 0-3.41 0Z"/>', 'ic-xs'),
+  briefcase: lucide('<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/>', 'ic-md'),
   star: lucide('<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>', 'ic-md')
 };
 const defaultCrewsSeed = [
   {
     id: 'crew-stage-rigging',
-    name: 'Stage Rigging Ops',
+    name: 'Event Setup & Decor Crew',
     photo: 'assets/post-flow/step1_media_picker_01.jpg',
-    description: '40-tonne modular aluminum truss, motor hang, and arena load-in specialists.',
+    description: 'Full-service event setup, stage decor, lighting, and venue production crew.',
     location: 'Mumbai, India',
     memberIds: ['ansh-kapadia', 'rohan-varma', 'kabir', 'aarav-mehta', 'rahul', 'pooja-sundaram'],
     adminId: 'ansh-kapadia'
   },
   {
     id: 'crew-foh-audio',
-    name: 'FOH Audio Lab',
+    name: 'Live Sound & DJ Crew',
     photo: 'assets/post-sound-stage.jpg',
-    description: 'Quadraphonic live mixing, acoustic calibration, and RF coordination.',
+    description: 'Live sound setup, music mixing, and audio production for weddings and events.',
     location: 'Bengaluru, India',
     memberIds: ['pooja-sundaram', 'keshav', 'ananya-roy', 'aarav-mehta'],
     adminId: 'pooja-sundaram'
@@ -319,99 +320,97 @@ const seed = {
 
 const homeFields = [
   'All Spots',
-  'Manager',
-  'Anchor',
-  'Designer',
-  'Musician',
-  'Photographer',
-  'Producer',
-  'Filmmaker',
-  'Curator',
-  'Sound Artist'
+  'Event Production',
+  'Event Design',
+  'Photography & Film',
+  'Entertainment',
+  'Beauty & Styling',
+  'Hospitality',
+  'Marketing & Media'
 ];
 
 const extraFieldDirectory = [
-  { name: 'Visual Artist', detail: 'Installations, murals, and exhibition design' },
-  { name: 'Stage Tech', detail: 'Lighting plots, rigging, and AV engineering' },
-  { name: 'Community Host', detail: 'Meetups, salons, and neighborhood pop-ups' },
-  { name: 'Stylist', detail: 'Wardrobe direction for shoots and live sets' }
+  { name: 'Wedding Planner', detail: 'End-to-end weddings, decor, and family coordination' },
+  { name: 'Lighting & Sound', detail: 'Event lighting, DJ setup, and live sound' },
+  { name: 'Corporate Events', detail: 'Conferences, product launches, and brand activations' },
+  { name: 'Makeup & Styling', detail: 'Bridal makeup, hair styling, and wardrobe direction' }
 ];
 
 const crewPeople = [
   {
-    name: 'Ansh Kapadia', handle: '@ansh.intent', role: 'Designer', city: 'Brooklyn, NY',
-    verified: true, image: defaultUserAvatar,
+    name: 'Ansh Kapadia', handle: '@ansh.intent', role: 'Event Design & Experience', city: 'Mumbai',
+    verified: false, image: defaultUserAvatar,
     contacts: { instagram: '@ansh.intent', whatsapp: '+1 917 555 0148', email: 'ansh@intentstudio.design' },
-    bioHtml: 'Founder of <strong>Intent Studio.</strong> Technical venue design, acoustic staging &amp; rigging specs • Brooklyn, NY',
-    bio: 'Founder of Intent Studio. Technical venue design, acoustic staging & rigging specs • Brooklyn, NY',
+    bioHtml: 'Founder of <strong>Intent Studio.</strong> Event design, venue styling &amp; creative direction • Mumbai',
+    bio: 'Founder of Intent Studio. Event design, venue styling & creative direction • Mumbai',
     stats: { spots: '42', followers: '3.4k', following: '582', mutuals: '21', curated: '18' },
     mutualNames: '<strong>Vikram Malhotra</strong>, <strong>Rahul</strong> &amp; 19 crew',
-    interests: ['Venue design', 'Acoustic staging', 'Rigging specs']
+    interests: ['Event Design', 'Lighting & Sound', 'Event Planning']
   },
   {
-    name: 'Aarav Mehta', handle: '@aarav.mehta', role: 'Creative Director', city: 'Mumbai',
-    verified: true, featuredDiscover: true, image: 'assets/avatar-aarav.jpg',
+    name: 'Aarav Mehta', handle: '@aarav.mehta', role: 'Event Design & Experience', city: 'Mumbai',
+    verified: false, featuredDiscover: true, image: 'assets/avatar-aarav.jpg',
     contacts: { instagram: '@aarav.mehta', whatsapp: '+91 98201 44120', email: 'aarav@studioform.in' },
-    bioHtml: 'Lead at <strong>Studio Form.</strong> Spatial visual identities, exhibition signage &amp; art direction • Mumbai',
-    bio: 'Lead at Studio Form. Spatial visual identities, exhibition signage & art direction • Mumbai',
+    bioHtml: 'Lead at <strong>Studio Form.</strong> Event branding, exhibition booths &amp; decor design • Mumbai',
+    bio: 'Lead at Studio Form. Event branding, exhibition booths & decor design • Mumbai',
     stats: { spots: '28', followers: '2.1k', following: '410', mutuals: '14', curated: '12' },
     mutualNames: '<strong>Ansh Kapadia</strong>, <strong>Pooja</strong> &amp; 12 crew',
-    interests: ['Brand systems', 'Spatial design', 'Creative direction']
+    interests: ['Event Design', 'Exhibition Booths', 'Brand Events']
   },
   {
-    name: 'Pooja Sundaram', handle: '@pooja.sundaram', role: 'Sound Designer', city: 'Bengaluru',
-    verified: true, featuredDiscover: true, image: 'assets/avatar-pooja.jpg',
+    name: 'Pooja Sundaram', handle: '@pooja.sundaram', role: 'Entertainment & Performing Arts', city: 'Bengaluru',
+    verified: false, featuredDiscover: true, image: 'assets/avatar-pooja.jpg',
     contacts: { instagram: '@pooja.wavecraft', email: 'pooja@wavecraft.in' },
-    bioHtml: 'Founder of <strong>Wavecraft Lab.</strong> Spatial soundscapes, live synth staging &amp; acoustics • Bengaluru',
-    bio: 'Founder of Wavecraft Lab. Spatial soundscapes, live synth staging & acoustics • Bengaluru',
+    bioHtml: 'Founder of <strong>Wavecraft Lab.</strong> Live music curation, DJs &amp; sound production • Bengaluru',
+    bio: 'Founder of Wavecraft Lab. Live music curation, DJs & sound production • Bengaluru',
     stats: { spots: '34', followers: '4.2k', following: '390', mutuals: '18', curated: '15' },
     mutualNames: '<strong>Ansh Kapadia</strong>, <strong>Rohan</strong> &amp; 16 crew',
-    interests: ['Spatial audio', 'Modular synth', 'Live sound']
+    interests: ['Live Music', 'Sound Setup', 'DJ Curation']
   },
   {
-    name: 'Rohan Varma', handle: '@rohan.varma', role: 'Stage Producer', city: 'New Delhi',
-    verified: true, featuredDiscover: true, image: 'assets/avatar-rohan.jpg',
+    name: 'Rohan Varma', handle: '@rohan.varma', role: 'Event Production & Planning', city: 'New Delhi',
+    verified: false, featuredDiscover: true, image: 'assets/avatar-rohan.jpg',
     contacts: { whatsapp: '+91 98112 77890', email: 'rohan@trussstageworks.in' },
-    bioHtml: 'Director at <strong>Truss Stageworks.</strong> Modular live stages, rigging plots &amp; crew ops • New Delhi',
-    bio: 'Director at Truss Stageworks. Modular live stages, rigging plots & crew ops • New Delhi',
+    bioHtml: 'Director at <strong>Truss Events.</strong> Weddings, corporate events &amp; full production • New Delhi',
+    bio: 'Director at Truss Events. Weddings, corporate events & full production • New Delhi',
     stats: { spots: '39', followers: '2.9k', following: '512', mutuals: '16', curated: '11' },
     mutualNames: '<strong>Vikram Malhotra</strong>, <strong>Ansh</strong> &amp; 14 crew',
-    interests: ['Stage builds', 'Lighting design', 'Live production']
+    interests: ['Event Production', 'Lighting Design', 'Corporate Events']
   },
   {
-    name: 'Elena Rostova', handle: '@elena.rostova', role: 'Exhibition Curator', city: 'Goa',
-    verified: true, featuredDiscover: true, image: 'assets/avatar-elena.jpg',
+    name: 'Elena Rostova', handle: '@elena.rostova', role: 'Photography & Filmmaking', city: 'Goa',
+    verified: false, featuredDiscover: true, image: 'assets/avatar-elena.jpg',
     contacts: { instagram: '@elena.saltline', whatsapp: '+91 98230 11204' },
-    bioHtml: 'Curator at <strong>Saltline Loft.</strong> Contemporary pop-up exhibitions &amp; light installations • Goa',
-    bio: 'Curator at Saltline Loft. Contemporary pop-up exhibitions & light installations • Goa',
+    bioHtml: 'Lead Photographer at <strong>Saltline Studio.</strong> Destination weddings &amp; event films • Goa',
+    bio: 'Lead Photographer at Saltline Studio. Destination weddings & event films • Goa',
     stats: { spots: '24', followers: '1.8k', following: '305', mutuals: '9', curated: '14' },
     mutualNames: '<strong>Tara Mehta</strong>, <strong>Pooja</strong> &amp; 7 crew',
-    interests: ['Curation', 'Contemporary art', 'Residencies']
+    interests: ['Wedding Photography', 'Event Films', 'Drone Coverage']
   },
   {
-    name: 'Rahul', handle: '@rahul.collective', role: 'Manager', city: 'New Delhi',
-    verified: false, image: 'assets/avatar-rahul.svg',
+    name: 'Rahul', handle: '@rahul.collective', role: 'Event Production & Planning', city: 'New Delhi',
+    verified: false, image: 'assets/avatar-rahul.jpg',
     contacts: { instagram: '@rahul.collective', whatsapp: '+91 98100 55432', email: 'rahul@collective.in' },
-    bioHtml: 'Organizer at <strong>Rahul Collective.</strong> Creative hackathons, venue ops &amp; production crews • New Delhi',
-    bio: 'Organizer at Rahul Collective. Creative hackathons, venue ops & production crews • New Delhi',
+    bioHtml: 'Organizer at <strong>Rahul Collective.</strong> Corporate events, venue ops &amp; production teams • New Delhi',
+    bio: 'Organizer at Rahul Collective. Corporate events, venue ops & production teams • New Delhi',
     stats: { spots: '31', followers: '1.9k', following: '448', mutuals: '19', curated: '10' },
     mutualNames: '<strong>Ansh Kapadia</strong>, <strong>Sid</strong> &amp; 17 crew',
-    interests: ['Hackathons', 'Stage ops', 'Community']
+    interests: ['Corporate Events', 'Event Operations', 'Community']
   },
-  { name: 'Sid', handle: '@sid.intent', role: 'Visual Designer', city: 'Delhi', verified: false, featuredDiscover: true, image: 'assets/avatar-siddharth.svg' },
-  { name: 'Keshav', handle: '@keshav.sound', role: 'Musician', city: 'Mumbai', verified: false, image: 'assets/avatar-keshav.svg' },
+  { name: 'Sid', handle: '@sid.intent', role: 'Event Design & Experience', city: 'Delhi', verified: false, featuredDiscover: true, image: 'assets/avatar-siddharth.jpg' },
+  { name: 'Keshav', handle: '@keshav.sound', role: 'Entertainment & Performing Arts', city: 'Mumbai', verified: false, image: 'assets/avatar-keshav.jpg' },
   { name: 'Mohit' },
-  { name: 'Aradhya', handle: '@aradhya.live', role: 'Anchor', city: 'Bengaluru', verified: false, image: 'assets/avatar-aradhya.svg' },
+  { name: 'Aradhya', handle: '@aradhya.live', role: 'Hospitality & Guest Experience', city: 'Bengaluru', verified: false, image: 'assets/avatar-aradhya.jpg' },
   { name: 'Rudra' },
   { name: 'Manvendra' },
   { name: 'Monty', online: true },
   { name: 'Ginni' },
-  { name: 'Yash', handle: '@yash.hosts', role: 'Anchor', city: 'Bengaluru', verified: true },
+  { name: 'Yash', handle: '@yash.hosts', role: 'Entertainment & Performing Arts', city: 'Bengaluru', verified: false },
   { name: 'Mi' },
-  { name: 'Kabir', handle: '@kabir.stage', role: 'Producer', city: 'Mumbai', verified: false, image: 'assets/avatar-kabir.svg' },
+  { name: 'Kabir', handle: '@kabir.stage', role: 'Event Production & Planning', city: 'Mumbai', verified: false, image: 'assets/avatar-kabir.jpg' },
   { name: 'Uma' },
   { name: 'Aditya' },
-  { name: 'Maya Sen', handle: '@maya.frames', role: 'Filmmaker', city: 'Delhi', verified: false, image: 'assets/avatar-maya.svg' },
+  { name: 'Maya Sen', handle: '@maya.frames', role: 'Photography & Filmmaking', city: 'Delhi', verified: false, image: 'assets/avatar-maya.jpg' },
   { name: 'David Zhang' },
   { name: 'Tara Mehta', handle: '@tara.curates', role: 'Curator', city: 'Mumbai' },
   { name: 'Leo Vance' },
@@ -420,7 +419,7 @@ const crewPeople = [
   { name: 'Sofia', handle: '@sofia.type', role: 'Designer', city: 'Hyderabad', verified: true },
   { name: 'Vikram Patel', handle: '@vikram.lens', role: 'Photographer', city: 'Delhi' },
   { name: 'Varisha', verified: true },
-  { name: 'Anika Rao', handle: '@anika.design', role: 'Designer', city: 'Delhi', verified: false, image: 'assets/avatar-anika.svg' }
+  { name: 'Anika Rao', handle: '@anika.design', role: 'Event Design & Experience', city: 'Delhi', verified: false, image: 'assets/avatar-anika.jpg' }
 ];
 
 const crewProfileSamples = [
@@ -838,7 +837,7 @@ const shareModalIcons = {
   x: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M12.6 2h2.2l-4.8 5.5L15.6 14h-4.4L7.8 9.9 4.2 14H2l5.1-5.9L1.7 2h4.5l3.1 3.8L12.6 2Zm-.8 10.8h1.2L5.6 3.1H4.3l7.5 9.7Z" fill="currentColor"/></svg>',
   telegram: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M17.4 3.6 2.8 9.3c-.9.4-.9 1-.1 1.2l3.7 1.2 8.6-5.4c.4-.3.8-.1.5.2l-7 6.3-.3 3.8c.4 0 .6-.2.8-.4l1.9-1.8 3.9 2.9c.7.4 1.2.2 1.4-.7l2.5-11.8c.2-1-.4-1.5-1.3-1.2Z" fill="currentColor"/></svg>',
   linkedin: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.2 5.9H2.1v7.6h2.1V5.9Zm-1.05-3.4a1.22 1.22 0 1 0 0 2.44 1.22 1.22 0 0 0 0-2.44ZM13.9 13.5V9.3c0-2.25-1.2-3.3-2.8-3.3-1.3 0-1.88.72-2.2 1.22V5.9H6.8c.03.65 0 7.6 0 7.6h2.1V9.25c0-.23.02-.45.09-.61.18-.45.6-.92 1.31-.92.92 0 1.29.7 1.29 1.72v4.06h2.31Z" fill="currentColor"/></svg>',
-  more: TRUSS_ICONS.moreHorizontal
+  more: TRUSS_ICONS.moreVertical
 };
 
 function generateUserQrSvg(seedText) {
@@ -907,7 +906,7 @@ function shareProfileModal() {
   const handle = normalizeHandle(shareModalProfile.handle || state.profile.handle || '@ansh.intent');
   const cleanHandle = handle.startsWith('@') ? handle : `@${handle}`;
   const directLink = `https://truss.network/${cleanHandle}`;
-  const subtitle = shareModalProfile.subtitle || `Share ${name}'s profile and verified rigging spots with your crew!`;
+  const subtitle = shareModalProfile.subtitle || `Share ${name}'s profile and portfolio & event projects with your crew!`;
 
   return `<div class="share-modal-overlay" data-action="close-share-modal" role="presentation">
     <section class="share-modal-sheet" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
@@ -1590,8 +1589,8 @@ function discoveryBody() {
   if (isLanding) {
     const landingArtists = state.artists.filter(artist => matchesLocation(artist.city));
     const recents = state.recentSearches.map(item => `<button class="recent-chip" data-action="use-recent" data-value="${esc(item)}">⌕ ${esc(item)} <span>×</span></button>`).join('');
-    const suggestedKeywords = ['Stage Design', 'Wedding Planner', 'Lighting Rig', 'FOH Audio', 'Corporate MICE', 'Live DJ', 'Drone Shoot', 'Festival Crew'];
-    const creatorPhotos = ['assets/avatar-rahul.svg', 'assets/avatar-siddharth.svg', 'assets/avatar-keshav.svg', 'assets/avatar-anika.svg'];
+    const suggestedKeywords = ['Wedding Planner', 'Event Designer', 'Event Photographer', 'Lighting & Sound', 'Corporate Events', 'DJ & Live Music', 'Makeup Artist', 'Venue Decor'];
+    const creatorPhotos = ['assets/avatar-rahul.jpg', 'assets/avatar-siddharth.jpg', 'assets/avatar-keshav.jpg', 'assets/avatar-anika.jpg'];
     const creatorCards = landingArtists.slice(0, 4).map((artist, idx) => {
       const followed = state.following.includes(artist.id);
       const photo = creatorPhotos[idx] || '';
@@ -1638,7 +1637,7 @@ function discovery() {
 
 const cardIcons = {
   check: TRUSS_ICONS.check,
-  more: TRUSS_ICONS.moreHorizontal,
+  more: TRUSS_ICONS.moreVertical,
   pin: TRUSS_ICONS.mapPin,
   bookmark: TRUSS_ICONS.bookmark,
   heart: TRUSS_ICONS.heart,
@@ -1716,7 +1715,6 @@ function feedPost(post) {
         <div class="feed-author-copy">
           <div class="feed-author-name-row">
             <strong>${esc(post.author)}</strong>
-            <span class="feed-verified-badge" aria-label="Verified">${cardIcons.check}</span>
           </div>
           <small>${esc(normalizeHandle(post.handle))} • ${esc(post.time)}</small>
         </div>
@@ -1750,15 +1748,14 @@ function discoverPeopleSection() {
       ${people.map(person => {
         const id = crewPersonId(person);
         const following = state.following.includes(`crew-${id}`);
-        const kwList = Array.from(new Set([person.role || 'Creator', ...(Array.isArray(person.interests) ? person.interests : [])].filter(Boolean))).slice(0, 2);
+        const primarySpec = String(person.role || 'Event Creator').split(/[·,/]/).map(s => s.trim()).filter(Boolean)[0] || 'Event Creator';
         return `<article class="discover-person-card" role="listitem">
           <button class="discover-person-link" type="button" data-page="crew-person" data-id="${esc(id)}" aria-label="View ${esc(person.name)}'s profile">
             <span class="discover-avatar-wrap">
               ${person.image ? `<img src="${esc(person.image)}" alt="${esc(person.name)}">` : `<span class="discover-avatar-fallback">${esc(initials(person.name))}</span>`}
-              ${person.verified ? `<span class="discover-verified" aria-label="Verified">${checkSvg}</span>` : ''}
             </span>
             <h3>${esc(person.name)}</h3>
-            <div class="discover-kw-row">${kwList.map(k => `<span class="discover-kw-pill">${esc(k)}</span>`).join('')}</div>
+            <span class="discover-primary-spec">${esc(primarySpec)}</span>
           </button>
           <button class="discover-follow-btn ${following ? 'following' : ''}" type="button" data-action="follow-crew-person" data-id="${esc(id)}" aria-pressed="${following}">${following ? 'Following' : 'Follow'}</button>
         </article>`;
@@ -2064,6 +2061,7 @@ function profilePage() {
 
   return `<div class="own-profile-screen">
     <header class="up-topbar">
+      <h1 class="up-topbar-title">Profile</h1>
       <div class="up-topbar-actions">
         <button class="up-notif-btn ${profileSearchOpen ? 'active' : ''}" type="button" data-action="toggle-own-profile-search" aria-label="Search this profile">${disciplineIcons.search}</button>
         <button class="up-notif-btn" type="button" data-page="notifications" aria-label="Notifications">
@@ -2931,7 +2929,7 @@ function createDefaultPostFlow() {
     eventSearch: 'Malhar Festival 2026',
     eventTier: 'All Tiers',
     customEvents: [],
-    credential: 'Stage Scenographer & Rigging Lead',
+    credential: 'Event Designer & Production Lead',
     venue: 'Jio World Convention Centre, BKC, Mumbai',
     monthIndex: 9, // October (0-indexed)
     year: 2026,
@@ -3002,19 +3000,28 @@ function createChooserPage() {
       </div>
       <div class="ch-cards">
         <button class="ch-card primary" type="button" data-page="create-project">
-          <div class="ch-card-badge">Portfolio · Real experience</div>
+          <div class="ch-card-head">
+            <span class="ch-card-icon" aria-hidden="true">${TRUSS_ICONS.briefcase}</span>
+            <div class="ch-card-badge">Portfolio · Real experience</div>
+          </div>
           <h3>Add project to portfolio</h3>
           <p>Showcase real-world experience you’ve delivered — start with the essentials and unfold client, team, and vendor details as needed.</p>
           <span class="ch-card-cta">Start with experience details</span>
         </button>
         <button class="ch-card" type="button" data-page="create-post-light">
-          <div class="ch-card-badge muted">Creative post</div>
+          <div class="ch-card-head">
+            <span class="ch-card-icon" aria-hidden="true">${TRUSS_ICONS.fileText}</span>
+            <div class="ch-card-badge muted">Creative post</div>
+          </div>
           <h3>Create a post</h3>
           <p>Smaller, quick update (up to 160 chars) for an idea, moodboard, or concept you’re exploring.</p>
           <span class="ch-card-cta">Write a quick post</span>
         </button>
         <button class="ch-card" type="button" data-action="open-create-crew">
-          <div class="ch-card-badge muted">Crew roster</div>
+          <div class="ch-card-head">
+            <span class="ch-card-icon" aria-hidden="true">${TRUSS_ICONS.users}</span>
+            <div class="ch-card-badge muted">Crew roster</div>
+          </div>
           <h3>Create a new crew</h3>
           <p>Build a crew with a photo, roles, and direct contact links for your production team — no group chat clutter.</p>
           <span class="ch-card-cta">Set up a new crew</span>
@@ -4267,10 +4274,9 @@ function postPage() {
         <button class="pf-icon-btn" type="button" data-action="back" aria-label="Go back">
           ${TRUSS_ICONS.arrowLeft}
         </button>
-        <h1>${post.kind === 'post' ? 'Post' : 'Project'}</h1>
+        ${post.kind === 'post' ? '<h1>Post</h1>' : ''}
       </div>
       <div class="uph-right">
-        ${isOwnPost ? `<button class="proj-top-save-btn" type="button" data-action="more-edit-entry" data-id="${esc(post.id)}" aria-label="Edit project" title="Edit project">${TRUSS_ICONS.pencil}</button>` : ''}
         <button class="proj-top-save-btn ${post.saved ? 'active' : ''}" type="button" data-action="feed-save" data-id="${esc(post.id)}" aria-label="${post.saved ? 'Remove bookmark' : 'Save project'}" aria-pressed="${Boolean(post.saved)}">${cardIcons.bookmark}</button>
         <button class="proj-top-save-btn" type="button" data-action="feed-more" data-id="${esc(post.id)}" aria-label="More options">${cardIcons.more}</button>
       </div>
@@ -4283,7 +4289,6 @@ function postPage() {
         <h1 class="project-title">${esc(post.title || 'Community Project')}</h1>
         <div class="project-sub-meta">
           <p class="location-line project-loc-clean">${cardIcons.pin}<span>${esc(displayLoc)}</span></p>
-          <span class="project-date-badge">${esc(formatMonthYear(meta.year || meta.timeline || post.time))}</span>
         </div>
       </div>
       <section class="project-story">
@@ -4793,7 +4798,7 @@ function crewsPage() {
 
   const personCards = filteredPeople.map(person => `<button class="people-card" data-page="crew-person" data-id="${esc(crewPersonId(person))}" aria-label="View ${esc(person.name)}'s profile">
     <span class="people-portrait tone-${crewPeople.indexOf(person) % 6}">${person.image ? `<img src="${esc(person.image)}" alt="">` : `<span>${esc(initials(person.name))}</span>`}
-      <span class="people-name">${esc(person.name)}</span>${person.verified ? '<span class="people-status verified" aria-label="Verified">✓</span>' : person.online ? '<span class="people-status online" aria-label="Available now"></span>' : ''}
+      <span class="people-name">${esc(person.name)}</span>${person.online ? '<span class="people-status online" aria-label="Available now"></span>' : ''}
     </span>
   </button>`).join('');
 
@@ -4801,11 +4806,11 @@ function crewsPage() {
   const showPeopleSection = normalizedTab !== 'Crews' && filteredPeople.length > 0;
   const hasResults = showCrewsSection || showPeopleSection;
 
-  return `<div class="people-crew-heading">
-      <div><span class="badge">COMMUNITY DIRECTORY</span><h1>Crew &amp; Circles</h1><p>Crews in circles, people in squares — tap to view info or connect.</p></div>
+  return `<header class="crews-topbar">
+      <h1>Crew &amp; Circles</h1>
       <button class="cc-open-btn" type="button" data-action="open-create-crew">${editProfileIcons.plusSmall}<span>New Crew</span></button>
-    </div>
-    <div class="people-search-row"><label class="people-search"><span aria-hidden="true">⌕</span><input id="crew-search" type="search" value="${esc(crewSearch)}" placeholder="Search crews, roles, names" aria-label="Search crews, roles, and names"></label><button class="people-filter-button ${crewVerifiedOnly ? 'active' : ''}" data-action="crew-toggle-verified" aria-label="${crewVerifiedOnly ? 'Show all profiles' : 'Show verified profiles'}" aria-pressed="${crewVerifiedOnly}" ${normalizedTab === 'Crews' ? 'disabled title="Verified filtering applies to people only"' : ''}>☷</button></div>
+    </header>
+    <div class="people-search-row"><label class="people-search"><span aria-hidden="true">${disciplineIcons.search}</span><input id="crew-search" type="search" value="${esc(crewSearch)}" placeholder="Search crews, event roles, names" aria-label="Search crews, event roles, and names"></label><button class="people-filter-button ${crewVerifiedOnly ? 'active' : ''}" data-action="crew-toggle-verified" aria-label="Filter people" aria-pressed="${crewVerifiedOnly}" ${normalizedTab === 'Crews' ? 'disabled' : ''}>${TRUSS_ICONS.listFilter}</button></div>
     <div class="people-tabs" role="group" aria-label="Directory type">${tabs}</div>
     ${hasResults ? `
       ${showCrewsSection ? `<div class="crews-sub-label">CREWS (${filteredCrews.length})</div><div class="crews-circle-grid">${crewCards}</div>` : ''}
@@ -5023,7 +5028,7 @@ function renderOtherProfilePage(profile) {
   const disciplineTags = Array.from(new Set(
     (Array.isArray(profile.disciplines) && profile.disciplines.length
       ? profile.disciplines
-      : [profile.role || 'Designer', 'Stage Scenographer', 'Production Lead']
+      : [profile.role || 'Event Designer', 'Event Production', 'Lighting & Sound']
     ).filter(Boolean)
   ));
   const locationList = Array.from(new Set(
@@ -5575,7 +5580,7 @@ function settingsPage() {
 
           <div class="st-toggle-row">
             <div class="st-toggle-copy">
-              <strong>Display Rigging &amp; Load Cell XP</strong>
+              <strong>Display Event &amp; Production Experience</strong>
               <small>Show audited metric tonnage totals and stage hours on your digital card</small>
             </div>
             ${switchBtn('loadCellXp', 'Display Rigging and Load Cell XP')}
@@ -5658,12 +5663,12 @@ function settingsPage() {
 
           <button class="st-export-btn" type="button" data-action="export-rigging-log">
             ${settingsIcons.download}
-            <span>Export Work Record &amp; Rigging Log (PDF/Audit CSV)</span>
+            <span>Export Portfolio &amp; Work Record (CSV)</span>
           </button>
 
           <div class="st-danger-actions">
             <button class="st-logout-btn" type="button" data-action="logout-terminals">Log Out of All Active On-Site Terminals</button>
-            <button class="st-archive-btn" type="button" data-action="archive-rigging-profile">${s.publicProfile ? 'Deactivate or Archive Rigging Profile' : 'Reactivate Rigging Profile'}</button>
+            <button class="st-archive-btn" type="button" data-action="archive-rigging-profile">${s.publicProfile ? 'Deactivate Public Profile' : 'Reactivate Public Profile'}</button>
           </div>
         </div>
       </section>
@@ -6320,7 +6325,7 @@ app.addEventListener('click', async event => {
       shareModalProfile = {
         name: actionButton.dataset.name || 'Truss Creator',
         handle: normalizeHandle(actionButton.dataset.handle || `@${String(actionButton.dataset.name || 'creator').toLowerCase().replace(/[^a-z0-9]+/g, '.')}`),
-        subtitle: `Share ${actionButton.dataset.name || 'this creator'}'s profile and verified rigging spots with your crew!`
+        subtitle: `Share ${actionButton.dataset.name || 'this creator'}'s profile and portfolio & event projects with your crew!`
       };
       render();
     } else if (action === 'close-share-modal') {
@@ -6996,7 +7001,7 @@ app.addEventListener('click', async event => {
       shareModalProfile = {
         name: draftName,
         handle: draftHandle,
-        subtitle: `Share ${draftName}'s profile and verified rigging spots with your crew!`
+        subtitle: `Share ${draftName}'s profile and portfolio & event projects with your crew!`
       };
       render();
     } else if (action === 'deactivate-profile') {
@@ -7260,7 +7265,7 @@ app.addEventListener('click', async event => {
         shareModalProfile = {
           name: state.profile.name || 'Ansh Kapadia',
           handle: ownHandle,
-          subtitle: `Share ${state.profile.name || 'Ansh Kapadia'}'s profile and verified rigging spots with your crew!`
+          subtitle: `Share ${state.profile.name || 'Ansh Kapadia'}'s profile and portfolio & event projects with your crew!`
         };
         render();
       }

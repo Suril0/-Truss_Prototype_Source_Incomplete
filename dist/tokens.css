@@ -134,4 +134,6 @@
   --icon-muted: var(--text-muted);
   --icon-accent: var(--accent-primary);
   --icon-danger: var(--status-critical);
+  --topbar-height: 56px;
+  --topbar-padding-x: 16px;
 }

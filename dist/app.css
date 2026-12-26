@@ -12008,3 +12008,102 @@ input[type="search"]::-webkit-search-results-decoration {
 .lucide.ic-md { width: var(--icon-size-md); height: var(--icon-size-md); }
 .lucide.ic-lg { width: var(--icon-size-lg); height: var(--icon-size-lg); }
 .lucide.ic-xl { width: var(--icon-size-xl); height: var(--icon-size-xl); }
+
+/* ============================================================================
+ * TRUSS v3.3 OVERRIDES:
+ * 1. Light gray location pins & text everywhere (zero red/orange)
+ * 2. Identical 56px top-bar dimensions & margins across all 4 major pages
+ * 3. Create Hub card icons (Project, Post, Crew)
+ * 4. Defense-in-depth removal of verification badges
+ * ========================================================================== */
+.feed-card-location,
+.feed-card-location span,
+.location-line,
+.location-line span,
+.project-loc-clean,
+.project-loc-clean span {
+  color: var(--text-muted, #8A8A8A) !important;
+}
+.feed-card-location svg,
+.location-line svg,
+.project-loc-clean svg {
+  fill: none !important;
+  stroke: var(--text-muted, #8A8A8A) !important;
+  color: var(--text-muted, #8A8A8A) !important;
+}
+
+/* Uniform 56px top bar across Home, Discover, Crews & Circles, Profile & sub-pages */
+.home-slider-header,
+.up-topbar,
+.unified-page-header,
+.pf-header,
+.pf-header-56,
+.crews-topbar {
+  height: 56px !important;
+  min-height: 56px !important;
+  padding: 0 16px !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  display: flex;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 25;
+  background: var(--bg-canvas-pure, #FFFFFF);
+  border-bottom: 1px solid var(--border-hairline, rgba(24, 24, 27, 0.08));
+}
+.up-topbar {
+  justify-content: space-between !important;
+}
+.up-topbar-title {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+  margin: 0;
+}
+.crews-topbar {
+  justify-content: space-between;
+  margin: 0 -16px 12px !important;
+}
+.crews-topbar h1 {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+  margin: 0;
+}
+.search-controls {
+  padding: 8px 0 12px !important;
+  margin: 0 !important;
+}
+
+/* Create Hub option icons (Project, Post, Crew) */
+.ch-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ch-card-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-chip, #F4F4F5);
+  color: var(--text-primary, #0F0F0F);
+  flex: 0 0 34px;
+}
+.ch-card.primary .ch-card-icon {
+  background: rgba(242, 101, 34, 0.12);
+  color: var(--accent, #F26522);
+}
+
+/* Zero verification badges platform-wide */
+.feed-verified-badge,
+.discover-verified,
+.people-status.verified,
+.up-avatar-verified {
+  display: none !important;
+}
