@@ -554,6 +554,7 @@ let savedTab = 'events';
 let circleTab = 'overview';
 let crewCategory = 'All';
 let crewSearch = '';
+let crewSearchOpen = false;
 let crewVerifiedOnly = false;
 let crewProfileTab = 'catalog';
 let crewProfileFilter = 'All';
@@ -740,7 +741,7 @@ function go(nextPage, id) {
   if (nextPage === 'search') { query = ''; searchCategory = 'All'; searchType = 'All'; searchCity = 'All locations'; searchSort = 'Relevance'; }
   if (nextPage === 'circle') { circleTab = 'overview'; crewInlineSearchOpen = false; crewInlineSearchQuery = ''; }
   if (nextPage === 'crew-add-people') { crewAddPeopleQuery = ''; }
-  if (nextPage === 'crews') { crewCategory = 'All'; crewSearch = ''; crewVerifiedOnly = false; }
+  if (nextPage === 'crews') { crewCategory = 'All'; crewSearch = ''; crewSearchOpen = false; crewVerifiedOnly = false; }
   if (nextPage === 'crew-person' || nextPage === 'artist') { crewProfileTab = 'catalog'; crewProfileFilter = 'All'; }
   historyStack.push({ page, id: selectedId });
   page = nextPage;
@@ -1624,8 +1625,16 @@ function discoveryBody() {
         <div class="section-heading"><div><h2>Suggested searches</h2><p>Popular event roles, gear, and production keywords</p></div></div>
         <div class="suggested-kw-list">${suggestedKeywords.map(kw => `<button class="suggested-kw-chip" type="button" data-action="use-recent" data-value="${esc(kw)}">${esc(kw)}</button>`).join('')}</div>
       </section>
-      ${sectionHeading('Recommended Creators', 'Verified event producers, designers, and crew', 'View all', 'artists')}
-      <div class="discover-people-carousel" role="list" aria-label="Recommended Creators">${creatorCards || '<div class="empty">No creators match this location.</div>'}</div>
+      <section class="discover-people-section search-rec-creators" aria-labelledby="rec-creators-heading">
+        <div class="discover-people-header">
+          <div>
+            <h2 id="rec-creators-heading">Recommended Creators</h2>
+            <p class="discover-sub">Verified event producers, designers, and crew</p>
+          </div>
+          <button class="discover-see-all" type="button" data-page="artists">View all</button>
+        </div>
+        <div class="discover-people-carousel" role="list" aria-label="Recommended Creators">${creatorCards || '<div class="empty">No creators match this location.</div>'}</div>
+      </section>
       <button class="crew-discovery-link" data-page="crews"><span class="crew-discovery-icon">♟</span><span><strong>Find your crew</strong><small>Explore open community circles and open roles</small></span><b>→</b></button>`;
   }
 
@@ -1752,7 +1761,7 @@ function discoverPeopleSection() {
   return `<section class="discover-people-section" aria-labelledby="discover-people-heading">
     <div class="discover-people-header">
       <h2 id="discover-people-heading">People to discover</h2>
-      <button class="discover-see-all" type="button" data-page="crews">See all</button>
+      <button class="discover-see-all" type="button" data-action="see-all-discover">See all</button>
     </div>
     <div class="discover-people-carousel" role="list" aria-label="Suggested professionals">
       ${people.map(person => {
@@ -4835,7 +4844,6 @@ function crewsPage() {
   const term = crewSearch.trim().toLowerCase();
   const filteredPeople = crewPeople.filter(person =>
     (!term || `${person.name} ${person.role || ''} crew production`.toLowerCase().includes(term)) &&
-    (!crewVerifiedOnly || person.verified) &&
     (crewCategory !== 'Crews')
   );
   const filteredCrews = allCrews.filter(crew =>
@@ -4867,15 +4875,23 @@ function crewsPage() {
   const showPeopleSection = normalizedTab !== 'Crews' && filteredPeople.length > 0;
   const hasResults = showCrewsSection || showPeopleSection;
 
-  return `<header class="crews-topbar">
-      <h1>Crew &amp; Circles</h1>
-      <button class="cc-open-btn" type="button" data-action="open-create-crew">${editProfileIcons.plusSmall}<span>New Crew</span></button>
+  return `<header class="crews-topbar ${crewSearchOpen ? 'search-open' : ''}">
+      ${crewSearchOpen
+        ? `<div class="crews-inline-search">
+            <span class="crews-search-icon" aria-hidden="true">${disciplineIcons.search}</span>
+            <input id="crew-search" type="search" enterkeyhint="search" value="${esc(crewSearch)}" placeholder="Search crews, event roles, or names" aria-label="Search crews, event roles, and names" autocomplete="off">
+            <button class="crews-search-close" type="button" data-action="close-crew-search" aria-label="Close search">×</button>
+          </div>`
+        : `<h1>Crew &amp; Circles</h1>
+          <div class="crews-topbar-actions">
+            <button class="crews-search-trigger" type="button" data-action="open-crew-search" aria-label="Search crews and people">${disciplineIcons.search}</button>
+            <button class="cc-open-btn" type="button" data-action="open-create-crew">${editProfileIcons.plusSmall}<span>New Crew</span></button>
+          </div>`}
     </header>
-    <div class="people-search-row"><label class="people-search"><span aria-hidden="true">${disciplineIcons.search}</span><input id="crew-search" type="search" value="${esc(crewSearch)}" placeholder="Search crews, event roles, names" aria-label="Search crews, event roles, and names"></label><button class="people-filter-button ${crewVerifiedOnly ? 'active' : ''}" data-action="crew-toggle-verified" aria-label="Filter people" aria-pressed="${crewVerifiedOnly}" ${normalizedTab === 'Crews' ? 'disabled' : ''}>${TRUSS_ICONS.listFilter}</button></div>
     <div class="people-tabs" role="group" aria-label="Directory type">${tabs}</div>
     ${hasResults ? `
-      ${showCrewsSection ? `<div class="crews-sub-label">CREWS (${filteredCrews.length})</div><div class="crews-circle-grid">${crewCards}</div>` : ''}
-      ${showPeopleSection ? `<div class="crews-sub-label">PEOPLE (${filteredPeople.length})</div><div class="people-grid">${personCards}</div>` : ''}
+      ${showCrewsSection ? `<div class="crews-sub-label">Crews (${filteredCrews.length})</div><div class="crews-circle-grid">${crewCards}</div>` : ''}
+      ${showPeopleSection ? `<div class="crews-sub-label">People (${filteredPeople.length})</div><div class="people-grid">${personCards}</div>` : ''}
     ` : '<div class="empty people-empty">No matches found. Try a different name or category.</div>'}
     <div class="people-directory-note">Create a crew with members and connect directly via Instagram, WhatsApp, or Mail.</div>`;
 }
@@ -6300,6 +6316,20 @@ app.addEventListener('click', async event => {
         if (navigator.clipboard && window.isSecureContext && value) await navigator.clipboard.writeText(value);
       } catch (_) {}
       toast(`${channel} copied: ${value}`);
+    } else if (action === 'open-crew-search') {
+      crewSearchOpen = true;
+      render();
+      const inp = document.getElementById('crew-search');
+      if (inp) inp.focus();
+    } else if (action === 'close-crew-search') {
+      crewSearchOpen = false;
+      crewSearch = '';
+      render();
+    } else if (action === 'see-all-discover') {
+      searchExpanded = true;
+      go('search');
+      const inp = document.getElementById('search');
+      if (inp) inp.focus();
     } else if (action === 'open-create-crew') {
       resetCrewDraft();
       go('create-crew');

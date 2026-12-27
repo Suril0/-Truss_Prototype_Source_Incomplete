@@ -11230,6 +11230,129 @@ button:not(:disabled):active, [role="button"]:active, .ch-card:active, .pd-cat-c
   text-align: center;
 }
 
+/* === Crews Expandable Search Bar, Unified Weights & Discover Card Parity === */
+.crews-topbar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.crews-search-trigger {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-canvas-form);
+  color: var(--text-primary);
+  display: grid;
+  place-items: center;
+}
+.crews-search-trigger svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  fill: none;
+}
+.crews-topbar.search-open {
+  gap: 8px;
+}
+.crews-inline-search {
+  width: 100%;
+  height: 38px;
+  padding: 0 6px 0 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-canvas-form);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transform-origin: right center;
+  transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+}
+@starting-style {
+  .crews-inline-search { opacity: 0; transform: scaleX(0.92); }
+}
+.crews-search-icon {
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+.crews-search-icon svg { width: 15px; height: 15px; }
+.crews-inline-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 16px;
+  color: var(--text-primary);
+}
+.crews-search-close {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+  border: 0;
+  background: var(--bg-chip);
+  color: var(--text-primary);
+  font-size: 16px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+/* Unified Button & Card Font Weights on Crews & Circles */
+.cc-open-btn {
+  font-weight: 600;
+  font-size: 13px;
+}
+.people-tabs button {
+  font-weight: 500;
+}
+.people-tabs button.active {
+  font-weight: 600;
+}
+.crews-sub-label {
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 14px;
+  color: var(--text-primary);
+}
+.people-card {
+  border: 1px solid var(--border-hairline);
+  border-radius: 16px;
+}
+.people-name {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+/* Exact Card Parity between People to Discover (Home) and Recommended Creators (Search) */
+.search-rec-creators {
+  margin-top: 20px;
+}
+.discover-sub {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+.discover-person-card {
+  justify-content: space-between;
+  min-height: 192px;
+}
+.discover-primary-spec {
+  display: block;
+  margin: 2px 0 12px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 @media (max-width: 599px) {
   #app { max-width: none; margin: 0; border-radius: 0; box-shadow: none; }
   .ep-bottom-bar, .pf-sticky-footer, .pf-ts-bottom-bar { width: 100%; }
