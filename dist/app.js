@@ -1783,34 +1783,65 @@ function discoverPeopleSection() {
   </section>`;
 }
 
+const fieldIllustrations = {
+  'Event Production': '<svg viewBox="0 0 180 120" fill="none" aria-hidden="true"><circle cx="136" cy="36" r="34" fill="#FEE2E2"/><path d="M92 120L124 28H146L178 120H92Z" fill="#F25C5C" opacity=".32"/><rect x="104" y="54" width="60" height="12" rx="4" fill="#0B0B0C"/><rect x="112" y="66" width="10" height="54" fill="#0B0B0C"/><rect x="148" y="66" width="10" height="54" fill="#0B0B0C"/><circle cx="135" cy="40" r="10" fill="#C81E1E"/></svg>',
+  'Event Design': '<svg viewBox="0 0 180 120" fill="none" aria-hidden="true"><circle cx="144" cy="42" r="30" fill="#FEE2E2"/><path d="M98 120V68C98 46 116 28 138 28C160 28 178 46 178 68V120H98Z" fill="#DCDCE2"/><path d="M116 120V76C116 62 126 52 138 52C150 52 160 62 160 76V120H116Z" fill="#C81E1E"/><circle cx="96" cy="84" r="18" fill="#0B0B0C"/></svg>',
+  'Photography & Film': '<svg viewBox="0 0 180 120" fill="none" aria-hidden="true"><circle cx="140" cy="44" r="34" fill="#FEE2E2"/><rect x="92" y="48" width="76" height="54" rx="12" fill="#0B0B0C"/><rect x="114" y="36" width="30" height="14" rx="5" fill="#C81E1E"/><circle cx="130" cy="75" r="18" fill="#F4F4F6"/><circle cx="130" cy="75" r="10" fill="#C81E1E"/></svg>',
+  Entertainment: '<svg viewBox="0 0 180 120" fill="none" aria-hidden="true"><circle cx="142" cy="40" r="32" fill="#FEE2E2"/><rect x="98" y="64" width="12" height="44" rx="6" fill="#DCDCE2"/><rect x="116" y="44" width="12" height="64" rx="6" fill="#C81E1E"/><rect x="134" y="28" width="12" height="80" rx="6" fill="#0B0B0C"/><rect x="152" y="52" width="12" height="56" rx="6" fill="#F25C5C"/></svg>',
+  'Beauty & Styling': '<svg viewBox="0 0 180 120" fill="none" aria-hidden="true"><circle cx="140" cy="42" r="32" fill="#FEE2E2"/><rect x="112" y="30" width="48" height="78" rx="24" fill="#DCDCE2"/><rect x="122" y="40" width="28" height="56" rx="14" fill="#FFFFFF"/><circle cx="102" cy="86" r="16" fill="#C81E1E"/><rect x="148" y="68" width="16" height="42" rx="6" fill="#0B0B0C"/></svg>',
+  Hospitality: '<svg viewBox="0 0 180 120" fill="none" aria-hidden="true"><circle cx="142" cy="38" r="30" fill="#FEE2E2"/><path d="M96 94C96 68 114 52 138 52C162 52 180 68 180 94H96Z" fill="#0B0B0C"/><circle cx="138" cy="44" r="8" fill="#C81E1E"/><rect x="92" y="96" width="88" height="10" rx="5" fill="#DCDCE2"/></svg>',
+  'Marketing & Media': '<svg viewBox="0 0 180 120" fill="none" aria-hidden="true"><circle cx="142" cy="44" r="32" fill="#FEE2E2"/><path d="M96 70L154 42V104L96 78V70Z" fill="#C81E1E"/><rect x="106" y="76" width="12" height="32" rx="5" fill="#0B0B0C"/><circle cx="164" cy="72" r="10" fill="#DCDCE2"/></svg>',
+  'Wedding Planner': '<svg viewBox="0 0 180 120" fill="none" aria-hidden="true"><circle cx="140" cy="42" r="32" fill="#FEE2E2"/><circle cx="122" cy="74" r="22" fill="#C81E1E"/><circle cx="148" cy="74" r="22" fill="#0B0B0C" opacity=".88"/><circle cx="135" cy="42" r="10" fill="#F25C5C"/></svg>',
+  'Lighting & Sound': '<svg viewBox="0 0 180 120" fill="none" aria-hidden="true"><circle cx="136" cy="36" r="28" fill="#FEE2E2"/><path d="M126 30L88 120H148L134 30H126Z" fill="#F25C5C" opacity=".35"/><rect x="114" y="42" width="46" height="68" rx="10" fill="#0B0B0C"/><circle cx="137" cy="64" r="10" fill="#DCDCE2"/><circle cx="137" cy="90" r="14" fill="#C81E1E"/></svg>',
+  'Corporate Events': '<svg viewBox="0 0 180 120" fill="none" aria-hidden="true"><circle cx="142" cy="38" r="30" fill="#FEE2E2"/><rect x="96" y="44" width="74" height="46" rx="8" fill="#0B0B0C"/><rect x="106" y="54" width="34" height="8" rx="4" fill="#C81E1E"/><rect x="106" y="68" width="52" height="8" rx="4" fill="#DCDCE2"/><rect x="118" y="90" width="30" height="26" rx="4" fill="#DCDCE2"/></svg>',
+  'Makeup & Styling': '<svg viewBox="0 0 180 120" fill="none" aria-hidden="true"><circle cx="140" cy="42" r="32" fill="#FEE2E2"/><rect x="98" y="62" width="66" height="44" rx="12" fill="#0B0B0C"/><circle cx="116" cy="84" r="10" fill="#C81E1E"/><circle cx="140" cy="84" r="10" fill="#F25C5C"/><rect x="150" y="34" width="14" height="36" rx="6" fill="#DCDCE2"/></svg>',
+  emptyField: '<svg viewBox="0 0 140 100" fill="none" aria-hidden="true"><circle cx="70" cy="46" r="36" fill="#FEF2F2"/><rect x="34" y="34" width="72" height="48" rx="12" fill="#F4F4F6"/><rect x="44" y="46" width="36" height="8" rx="4" fill="#0B0B0C"/><rect x="44" y="60" width="52" height="8" rx="4" fill="#DCDCE2"/><circle cx="98" cy="34" r="12" fill="#C81E1E"/></svg>'
+};
+
 function home() {
   const posts = state.feedPosts.filter(post => !mutedPostIds.includes(post.id) && (homeFilter === 'All Spots' || post.audience === homeFilter));
+  const emptyCard = `<section class="home-empty-state" aria-label="Empty category">
+      <div class="home-empty-art">${fieldIllustrations.emptyField}</div>
+      <h3>No ${esc(homeFilter)} projects yet</h3>
+      <p>Be the first to showcase real work in ${esc(homeFilter)} on Truss.</p>
+      <button class="primary-button home-empty-cta" type="button" data-action="create-project-from-field" data-field="${esc(homeFilter)}">Add first project</button>
+    </section>`;
   const feedContent = posts.length
     ? `${profileCompletionCard()}${feedPost(posts[0])}${discoverPeopleSection()}${posts.slice(1).map(feedPost).join('')}`
-    : `${profileCompletionCard()}<div class="empty">No ${esc(homeFilter.toLowerCase())} spots yet.<br><button class="inline-action" data-action="${homeFilter === 'Anchor' ? 'create-spot' : 'create-post'}" data-audience="${esc(homeFilter)}">Add the first one</button></div>${discoverPeopleSection()}`;
+    : `${profileCompletionCard()}${emptyCard}${discoverPeopleSection()}`;
   return `<div class="home-feed">${feedContent}</div>`;
 }
 
 function fieldsPage() {
+  const fieldDetailsMap = {
+    'Event Production': 'Weddings, corporate, festivals & live ops',
+    'Event Design': 'Stage, floral, 3D & spatial lighting',
+    'Photography & Film': 'Stills, cinema, drone & video editing',
+    Entertainment: 'DJs, live music, emcees & stage acts',
+    'Beauty & Styling': 'Makeup, hair, mehndi & bridal styling',
+    Hospitality: 'Guest relations, hosts & client service',
+    'Marketing & Media': 'Social, PR, copy & partnerships'
+  };
   const primaryFields = homeFields.filter(item => item !== 'All Spots').map(name => ({
     name,
     count: state.feedPosts.filter(post => post.audience === name).length,
-    detail: {
-      Designer: 'Product, visual, typography & spatial design',
-      Manager: 'Event ops, hackathons, and community logistics',
-      Anchor: 'Stage hosts, moderators, and live speakers',
-      Musician: 'Live performers, bands, and indie sets',
-      Photographer: 'Editorial portraits, photowalks, and event stills',
-      Producer: 'Stage builds, show direction, and creative production',
-      Filmmaker: 'Short films, reels, and documentary crews',
-      Curator: 'Pop-up galleries, exhibitions, and lineups',
-      'Sound Artist': 'Modular synths, spatial sound, and audio design'
-    }[name] || 'Creative projects and community spots'
+    detail: fieldDetailsMap[name] || 'Creative projects and community spots'
   }));
   const extraFields = extraFieldDirectory.map(item => ({
     ...item,
     count: state.feedPosts.filter(post => post.audience === item.name).length
   }));
+  const renderFieldCard = field => {
+    const art = fieldIllustrations[field.name] || fieldIllustrations['Event Design'];
+    const countLabel = field.count ? `${field.count} ${field.count === 1 ? 'project' : 'projects'}` : 'Explore';
+    return `<button class="field-card field-card-illustrated ${homeFilter === field.name ? 'active' : ''}" data-action="select-field" data-value="${esc(field.name)}">
+      <span class="field-card-art" aria-hidden="true">${art}</span>
+      <div class="field-card-content">
+        <div class="field-card-top"><strong>${esc(field.name)}</strong><span>${countLabel}</span></div>
+        <small>${esc(field.detail)}</small>
+      </div>
+    </button>`;
+  };
   return `${backButton('Home')}
     <div class="page-heading"><h1>Explore Fields</h1><p>Choose a creative discipline to filter the feed or discover collaborators.</p></div>
     <button class="fields-all-card ${homeFilter === 'All Spots' ? 'active' : ''}" data-action="select-field" data-value="All Spots">
@@ -1818,19 +1849,9 @@ function fieldsPage() {
       <span>${state.feedPosts.length} projects →</span>
     </button>
     <div class="fields-section-label">Active fields</div>
-    <div class="fields-grid">${primaryFields.map(field => `
-      <button class="field-card ${homeFilter === field.name ? 'active' : ''}" data-action="select-field" data-value="${esc(field.name)}">
-        <div class="field-card-top"><strong>${esc(field.name)}</strong><span>${field.count} ${field.count === 1 ? 'post' : 'posts'}</span></div>
-        <small>${esc(field.detail)}</small>
-      </button>`).join('')}
-    </div>
+    <div class="fields-grid">${primaryFields.map(renderFieldCard).join('')}</div>
     <div class="fields-section-label">More disciplines</div>
-    <div class="fields-grid">${extraFields.map(field => `
-      <button class="field-card ${homeFilter === field.name ? 'active' : ''}" data-action="select-field" data-value="${esc(field.name)}">
-        <div class="field-card-top"><strong>${esc(field.name)}</strong><span>${field.count ? `${field.count} posts` : 'Explore'}</span></div>
-        <small>${esc(field.detail)}</small>
-      </button>`).join('')}
-    </div>
+    <div class="fields-grid">${extraFields.map(renderFieldCard).join('')}</div>
     <div class="fields-quick-links">
       <button class="secondary-button" data-page="search">Search Truss</button>
       <button class="primary-button" data-page="crews">Browse Crew</button>
@@ -7114,9 +7135,25 @@ app.addEventListener('click', async event => {
     else if (action === 'close-filters' || action === 'apply-filters') { showFilterSheet = false; render(); }
     else if (action === 'reset-filters') { searchCity = 'All locations'; searchSort = 'Relevance'; showFilterSheet = false; render(); }
     else if (action === 'hidden-spot' || action === 'create-spot') go('create-spot');
+    else if (action === 'create-project-from-field') {
+      resetPostFlowState();
+      const pf = getPostFlow();
+      const fieldName = actionButton.dataset.field || '';
+      if (fieldName && fieldName !== 'All Spots') {
+        pf.projectDetails.role = fieldName;
+        pf.credential = fieldName;
+      }
+      go('create-project');
+    }
     else if (action === 'create-post') {
-      createAudience = ['Designer', 'Manager', 'Anchor'].includes(actionButton.dataset.audience) ? actionButton.dataset.audience : 'Designer';
-      go('create-post');
+      resetPostFlowState();
+      const pf = getPostFlow();
+      const aud = actionButton.dataset.audience || '';
+      if (aud && aud !== 'All Spots') {
+        pf.projectDetails.role = aud;
+        pf.credential = aud;
+      }
+      go('create-project');
     }
     else if (action === 'focus-search') {
       const input = document.getElementById('search');
